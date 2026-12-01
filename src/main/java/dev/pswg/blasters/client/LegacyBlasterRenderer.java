@@ -7,6 +7,7 @@ import dev.pswg.blasters.BlasterDefinitions;
 import dev.pswg.blasters.BlasterItem;
 import dev.pswg.blasters.Blasters;
 import dev.pswg.blasters.LegacyBlaster;
+import dev.pswg.rendering.g3d.G3dWornArmor;
 import dev.pswg.rendering.p3d.P3dModel;
 import dev.pswg.rendering.p3d.P3dRenderer;
 import dev.pswg.rendering.p3d.P3dResources;
@@ -20,6 +21,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.PlayerModelPart;
@@ -167,7 +169,8 @@ final class LegacyBlasterRenderer extends BlockEntityWithoutLevelRenderer
 		pose.last().pose().scale(mirror, 1, 1).mul(socket)
 				.scale(4, 4, -4).translate(0, -0.625F, 0).scale(mirror, 1, 1);
 		renderArmPart(leftHanded ? body.rightArm : body.leftArm, pose, buffers, RenderType.entitySolid(skin), light);
-		if (player.isModelPartShown(leftHanded ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE))
+		if (!G3dWornArmor.hidesSkinOverlay(player.getItemBySlot(EquipmentSlot.CHEST))
+				&& player.isModelPartShown(leftHanded ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE))
 			renderArmPart(leftHanded ? body.rightSleeve : body.leftSleeve, pose, buffers, RenderType.entityTranslucent(skin), light);
 		pose.popPose();
 	}
