@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public record P3dModel(List<Part> roots, Map<String, Socket> sockets, AABB bounds)
+public record P3dModel(List<Part> roots, Map<String, Socket> sockets, AABB bounds, AABB modelBounds)
 {
 	public static P3dModel read(InputStream stream, boolean geometry) throws IOException
 	{
@@ -39,7 +39,12 @@ public record P3dModel(List<Part> roots, Map<String, Socket> sockets, AABB bound
 		var bounds = new Bounds();
 		for (int i = 0; i < rootCount; i++)
 			roots.add(part(input, sockets, null, geometry, 0, bounds));
-		var model = new P3dModel(List.copyOf(roots), Map.copyOf(sockets), bounds.box());
+		var modelBounds = new Bounds();
+		var identity = new Matrix4f();
+		var position = new Vector3f();
+		for (var root : roots)
+			modelBounds.include(root, identity, position);
+		var model = new P3dModel(List.copyOf(roots), Map.copyOf(sockets), bounds.box(), modelBounds.box());
 		for (String name : model.sockets.keySet())
 			if (model.transform(name) == null)
 				throw new IOException("Missing or circular ancestry for " + name);
@@ -65,7 +70,7 @@ public record P3dModel(List<Part> roots, Map<String, Socket> sockets, AABB bound
 			{
 				var vertex = new Vertex(stream.readFloat(), stream.readFloat(), stream.readFloat(), stream.readFloat(), 1F - stream.readFloat());
 				vertices[j] = vertex;
-				bounds.include(vertex);
+				bounds.include(vertex.x(), vertex.y(), vertex.z());
 			}
 			faces.add(new Face(normal, vertices));
 		}
@@ -147,7 +152,7 @@ public record P3dModel(List<Part> roots, Map<String, Socket> sockets, AABB bound
 		return value;
 	}
 
-	// The Fabric item renderer framed P3D icons using all raw vertices, including optional parts.
+	// Legacy item framing uses raw bounds. World placement uses the transformed model bounds.
 	private static final class Bounds
 	{
 		private float minX = Float.POSITIVE_INFINITY;
@@ -157,14 +162,27 @@ public record P3dModel(List<Part> roots, Map<String, Socket> sockets, AABB bound
 		private float maxY = Float.NEGATIVE_INFINITY;
 		private float maxZ = Float.NEGATIVE_INFINITY;
 
-		private void include(Vertex vertex)
+		private void include(float x, float y, float z)
 		{
-			minX = Math.min(minX, vertex.x());
-			minY = Math.min(minY, vertex.y());
-			minZ = Math.min(minZ, vertex.z());
-			maxX = Math.max(maxX, vertex.x());
-			maxY = Math.max(maxY, vertex.y());
-			maxZ = Math.max(maxZ, vertex.z());
+			minX = Math.min(minX, x);
+			minY = Math.min(minY, y);
+			minZ = Math.min(minZ, z);
+			maxX = Math.max(maxX, x);
+			maxY = Math.max(maxY, y);
+			maxZ = Math.max(maxZ, z);
+		}
+
+		private void include(Part part, Matrix4f parent, Vector3f position)
+		{
+			var transform = new Matrix4f(parent).mul(part.transform());
+			for (var face : part.faces())
+				for (var vertex : face.vertices())
+				{
+					transform.transformPosition(position.set(vertex.x(), vertex.y(), vertex.z()));
+					include(position.x, position.y, position.z);
+				}
+			for (var child : part.children())
+				include(child, transform, position);
 		}
 
 		private AABB box()

@@ -88,7 +88,7 @@ final class PlateRenderer extends BlockEntityWithoutLevelRenderer
 		{
 			var dishes = tier.stream().map(PlateRenderer::dish).filter(Objects::nonNull).toList();
 			double rise = dishes.stream().mapToDouble(Dish::rise).max().orElse(0);
-			double height = dishes.stream().mapToDouble(dish -> dish.model().bounds().getYsize()).max().orElse(0);
+			double height = dishes.stream().mapToDouble(dish -> dish.model().modelBounds().getYsize()).max().orElse(0);
 			layers.add(new Layer(dishes, rise, height));
 		}
 		return layers;
@@ -111,7 +111,7 @@ final class PlateRenderer extends BlockEntityWithoutLevelRenderer
 			case "pswg:meiloorun", "pswg:pallie_fruit" -> 5 / 16D;
 			case "pswg:bantha_cookie" -> 3 / 16D;
 			case "pswg:deb_deb" -> 8 / 16D;
-			default -> model.bounds().getYsize();
+			default -> model.modelBounds().getYsize();
 		};
 		return new Dish(model, texture(modelId), rise);
 	}
@@ -143,7 +143,7 @@ final class PlateRenderer extends BlockEntityWithoutLevelRenderer
 			{
 				var dish = layer.dishes().get(i);
 				pose.pushPose();
-				pose.translate(0, y - dish.model().bounds().minY, 0);
+				pose.translate(0, y - dish.model().modelBounds().minY, 0);
 				if (count > 1)
 				{
 					pose.mulPose(Axis.YP.rotationDegrees(360F * (i + 1) / count));

@@ -182,7 +182,11 @@ public final class PlateGameTests
 			var id = food.unwrapKey().orElseThrow().location();
 			try (var input = Galaxies.class.getResourceAsStream("/assets/" + id.getNamespace() + "/models/block/food/" + id.getPath() + ".p3d"))
 			{
-				test.assertTrue(input != null && P3dModel.read(input, true).bounds().getYsize() > 0, "The serving has its authored model");
+				test.assertTrue(input != null, "The serving has its authored model");
+				var bounds = P3dModel.read(input, true).modelBounds();
+				test.assertTrue(bounds.getYsize() > 0, "The serving has visible height");
+				if (stack.is(GalaxiesItems.COOKED_EOPIE_LOIN.get()))
+					test.assertTrue(Math.abs(bounds.getYsize() - 3 / 16D) < 0.001, "Tier height uses the upright Eopie model");
 			}
 			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 			test.useBlock(PLATE_POS, player);
