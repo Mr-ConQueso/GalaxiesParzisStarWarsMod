@@ -27,7 +27,7 @@ abstract class BlasterItemRendererMixin
 		if (holder == null || !BlasterItem.isBlaster(stack))
 			original.call(renderer, stack, display, left, pose, buffers, light, overlay, model);
 		else
-			BlasterClient.withHeldItem(holder, stack, display, left, pose, buffers, model,
+			BlasterClient.withHeldItem(holder,
 					() -> original.call(renderer, stack, display, left, pose, buffers, light, overlay, model));
 	}
 }

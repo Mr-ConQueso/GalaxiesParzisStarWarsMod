@@ -40,7 +40,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -518,31 +517,16 @@ public final class PortGameTests
 	}
 
 	@GameTest(template = "port_test_empty")
-	public static void blasterPresetAndModelRigsLoadOnServer(GameTestHelper test)
+	public static void blasterDefinitionsAndFallbackRigLoadOnServer(GameTestHelper test)
 	{
 		var definitions = BlasterDefinitions.SERVER.definitions();
-		var definition = definitions.get(ResourceLocation.fromNamespaceAndPath("pswg_blasters", "test_blaster"));
-		test.assertTrue(definition != null, "The pinned blaster datapack definition loads");
-		test.assertValueEqual(definition.stats().damage(), 8.0F, "Blaster damage matches the preset");
-		test.assertValueEqual(definition.stats().heat().perRound(), 20, "Heat data matches the preset");
-		test.assertValueEqual(definition.attachments().options().size(), 6, "All attachment options load");
-		var barrel = ResourceLocation.fromNamespaceAndPath("pswg_blasters", "barrel_slot");
-		var bipod = ResourceLocation.fromNamespaceAndPath("pswg_blasters", "e11/bipod");
-		test.assertValueEqual(definition.attachments().defaults().get(barrel), bipod, "The original bipod mounts by default");
-		test.assertTrue(definition.attachments().options().get(bipod).slots().contains(barrel), "The bipod fits the barrel slot");
-		test.assertValueEqual(definition.attachments().options().get(Blasters.id("e11/scope_d")).scope().orElseThrow(),
-				BlasterDefinition.Scope.STANDARD, "The 1.5x optic uses the standard scope");
-		test.assertValueEqual(definition.attachments().options().get(Blasters.id("e11/scope_x")).scope().orElseThrow(),
-				BlasterDefinition.Scope.SNIPER, "The 2.5x optic uses the sniper scope");
+		var definition = definitions.get(Galaxies.id("e11"));
+		test.assertTrue(definition != null && definition.legacy().isPresent(), "The released E-11 definition loads");
 		var json = BlasterDefinition.CODEC.encodeStart(JsonOps.INSTANCE, definition).getOrThrow();
 		test.assertValueEqual(BlasterDefinition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(), definition, "Datapack definition codec round-trips");
-
-		var rig = G3dResources.SERVER.get(ResourceLocation.fromNamespaceAndPath("pswg_blasters", "item/e11d")).orElseThrow();
-		test.assertTrue(rig.nodeIndex("barrel") >= 0 && rig.nodeIndex("stock") >= 0, "E-11D parts are available on the dedicated server");
-		var muzzle = rig.socket("muzzle_flash");
-		test.assertValueEqual(muzzle.node(), rig.nodeIndex("barrel"), "Muzzle socket belongs to the barrel");
-		test.assertValueEqual(muzzle.localTransform().translation().z(), rig.nodes().get(muzzle.node()).bounds().min().z(),
-				"E-11D muzzle sits at the end of the barrel mesh");
+		test.assertTrue(!definitions.containsKey(Blasters.id("test_blaster")), "The test blaster is absent from the bundled definitions");
+		var rig = G3dResources.SERVER.get(Blasters.id("item/blaster")).orElseThrow();
+		test.assertTrue(!rig.nodes().isEmpty(), "The generic blaster rig is available on the dedicated server");
 		test.succeed();
 	}
 
@@ -556,10 +540,12 @@ public final class PortGameTests
 		player.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		player.setYHeadRot(-90F);
 		player.setXRot(0F);
-		var id = Blasters.id("test_blaster");
+		var id = Galaxies.id("e11");
 		var definition = BlasterDefinitions.SERVER.definitions().get(id);
+		float shotHeat = definition.stats().heat().perRound();
 		var blaster = BlasterItem.createStack(id, definition);
 		blaster.set(Blasters.SERIAL.get(), 11L);
+		blaster.set(Blasters.AMMO.get(), 10);
 		player.setItemInHand(InteractionHand.OFF_HAND, blaster);
 
 		BlasterNetwork.handleAction(player, new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.PRESS, 10L));
@@ -567,7 +553,7 @@ public final class PortGameTests
 		BlasterNetwork.handleAction(player, new BlasterNetwork.Action(InteractionHand.MAIN_HAND, BlasterNetwork.Input.PRESS, 11L));
 		test.assertValueEqual(BlasterItem.state(blaster), BlasterState.DEFAULT, "Only the active hand can fire");
 		BlasterNetwork.handleAction(player, new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.PRESS, 11L));
-		test.assertValueEqual(BlasterItem.state(blaster).lastTotalHeat(), 20F, "A valid offhand shot adds 20 heat");
+		test.assertValueEqual(BlasterItem.state(blaster).lastTotalHeat(), shotHeat, "A valid offhand shot adds the preset heat");
 		var bolt = level.getEntitiesOfClass(dev.pswg.blasters.BlasterBolt.class, player.getBoundingBox().inflate(1),
 				entity -> entity.getOwner() == player).stream().findFirst().orElseThrow();
 		var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
@@ -585,13 +571,14 @@ public final class PortGameTests
 		test.assertValueEqual(tracked.handModel(), id, "The tracking client gets the fired model identifier");
 		test.assertValueEqual(tracked.launchPoint(), player.getEyePosition(), "The visual offset starts from the server hit trajectory");
 		BlasterNetwork.handleAction(player, new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.REPEAT, 11L));
-		test.assertValueEqual(BlasterItem.state(blaster).lastTotalHeat(), 20F, "The repeat delay is enforced on the server");
+		test.assertValueEqual(BlasterItem.state(blaster).lastTotalHeat(), shotHeat, "The repeat delay is enforced on the server");
 
 		BlasterNetwork.handleAction(player, new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.VENT, 11L));
 		test.assertValueEqual(BlasterItem.state(blaster).mode(), BlasterState.Mode.REQUESTED_BYPASS, "Venting enters the manual cooling state");
 		long now = level.getGameTime();
-		blaster.set(Blasters.STATE.get(), new BlasterState(false, now - 30, now - 26, now - 30,
-				0F, 100F, BlasterState.Mode.OVERHEAT, 0, -1));
+		float bypassHeat = definition.stats().heat().capacity() * definition.stats().cooling().primaryBypassTime();
+		blaster.set(Blasters.STATE.get(), BlasterItem.state(blaster).withFireCooldown(now)
+				.withCooling(BlasterState.Mode.OVERHEAT, now, bypassHeat));
 		BlasterNetwork.handleAction(player, new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.REPEAT, 11L));
 		test.assertValueEqual(BlasterItem.state(blaster).mode(), BlasterState.Mode.OVERHEAT, "A held trigger cannot activate the cooling bypass");
 		BlasterNetwork.handleAction(player, new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.PRESS, 11L));

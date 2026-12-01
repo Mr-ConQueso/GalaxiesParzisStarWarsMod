@@ -3,13 +3,7 @@ package dev.pswg.blasters.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -44,7 +37,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -81,10 +73,7 @@ public final class BlasterClient
 		@SubscribeEvent
 		public static void reload(RegisterClientReloadListenersEvent event)
 		{
-			event.registerReloadListener((ResourceManagerReloadListener) resources -> {
-				BlasterFlash.reload();
-				BlasterMuzzle.reload(resources);
-			});
+			event.registerReloadListener((ResourceManagerReloadListener) resources -> BlasterFlash.reload());
 		}
 
 		@SubscribeEvent
@@ -124,21 +113,9 @@ public final class BlasterClient
 		{
 			event.register(BlasterWorkbench.MENU.get(), BlasterWorkbenchScreen::new);
 		}
-
-		@SubscribeEvent
-		public static void setup(FMLClientSetupEvent event)
-		{
-			event.enqueueWork(() -> ItemProperties.register(Blasters.ITEM.get(), Blasters.id("bipod"),
-					(stack, level, entity, seed) -> {
-						var definition = BlasterDefinitions.client().get(stack.get(Blasters.ID.get()));
-						var equipped = BlasterItem.attachments(stack, definition).applied();
-						return Blasters.id("e11/bipod").equals(equipped.get(Blasters.id("barrel_slot"))) ? 1F : 0F;
-					}));
-		}
 	}
 
-	public static void withHeldItem(LivingEntity holder, ItemStack stack, ItemDisplayContext display, boolean left,
-	                                PoseStack pose, MultiBufferSource buffers, BakedModel model, Runnable render)
+	public static void withHeldItem(LivingEntity holder, Runnable render)
 	{
 		var previous = LegacyBlasterRenderer.holder;
 		LegacyBlasterRenderer.holder = holder;
@@ -149,16 +126,6 @@ public final class BlasterClient
 		finally
 		{
 			LegacyBlasterRenderer.holder = previous;
-		}
-		if (holder != null && stack.is(Blasters.ITEM.get()) &&
-				(display == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || display == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND))
-		{
-			pose.pushPose();
-			ClientHooks.handleCameraTransforms(pose, model, display, left);
-			pose.translate(-0.5F, -0.5F, -0.5F);
-			BlasterMuzzle.current(holder, left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, stack, pose, buffers, false,
-					Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
-			pose.popPose();
 		}
 	}
 
@@ -202,7 +169,7 @@ public final class BlasterClient
 			var flags = client.level.enabledFeatures();
 			boolean operator = player.canUseGameMasterBlocks();
 			if (!CreativeModeTabs.tryRebuildTabContents(flags, operator, client.level.registryAccess()))
-				BuiltInRegistries.CREATIVE_MODE_TAB.get(CreativeModeTabs.COMBAT)
+				BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(Blasters.BLASTERS_TAB)
 						.buildContents(new CreativeModeTab.ItemDisplayParameters(flags, operator, client.level.registryAccess()));
 		}
 

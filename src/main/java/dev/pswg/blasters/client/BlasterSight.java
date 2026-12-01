@@ -257,7 +257,7 @@ public final class BlasterSight
 		float kick = shotKick(BlasterMuzzle.shotAge(player, arm, stack, partial));
 		var pose = event.getPoseStack();
 		pose.pushPose();
-		// The G3D barrel is centered around x = 0.5. Align it in the fixed hand projection.
+		// Center the model in the fixed hand projection while aiming.
 		pose.translate(side * Mth.lerp(ads, 0.38F, 0F),
 				Mth.lerp(ads, -0.21F, -0.035F) - 0.6F * event.getEquipProgress(), -0.73F + 0.12F * kick);
 		pose.mulPose(Axis.YP.rotationDegrees(side * Mth.lerp(ads, 8F, 0F)));
@@ -267,8 +267,6 @@ public final class BlasterSight
 		var model = renderer.getModel(stack, player.level(), player, player.getId());
 		renderer.render(stack, ItemDisplayContext.NONE, false, pose, event.getMultiBufferSource(),
 				event.getPackedLight(), OverlayTexture.NO_OVERLAY, model);
-		pose.translate(-0.5F, -0.5F, -0.5F);
-		BlasterMuzzle.current(player, arm, stack, pose, event.getMultiBufferSource(), true, partial);
 		pose.popPose();
 	}
 

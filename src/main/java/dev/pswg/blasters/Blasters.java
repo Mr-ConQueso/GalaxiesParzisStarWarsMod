@@ -7,18 +7,17 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -31,6 +30,7 @@ import java.util.function.Supplier;
 public final class Blasters
 {
 	public static final String NAMESPACE = "pswg_blasters";
+	public static final ResourceKey<CreativeModeTab> BLASTERS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("blasters"));
 	public static final ResourceLocation DEFAULT_HUD = id("default");
 	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NAMESPACE);
 	private static final DeferredRegister.Items LEGACY_ITEMS = DeferredRegister.createItems(Galaxies.MODID);
@@ -75,13 +75,16 @@ public final class Blasters
 
 	static
 	{
-		TABS.register("blasters", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.pswg.blasters"))
+		TABS.register(BLASTERS_TAB.location().getPath(), () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.pswg.blasters"))
 				.icon(() -> PRESETS.get(Galaxies.id("e11")).toStack())
 				.displayItems((parameters, output) -> {
+					var definitions = BlasterDefinitions.client();
 					PRESETS.forEach((id, item) -> {
-						var definition = BlasterDefinitions.client().get(id);
+						var definition = definitions.get(id);
 						output.accept(definition != null ? BlasterItem.createStack(id, definition) : item.toStack());
 					});
+					definitions.entrySet().stream().filter(entry -> !PRESETS.containsKey(entry.getKey())).sorted(Map.Entry.comparingByKey())
+							.forEach(entry -> output.accept(BlasterItem.createStack(entry.getKey(), entry.getValue())));
 					output.accept(SMALL_POWER_PACK.get());
 				}).build());
 		for (String name : new String[]{"fire.e11", "reload", "dryfire", "bypass.primary", "bypass.secondary",
@@ -122,16 +125,8 @@ public final class Blasters
 		SOUNDS.register(bus);
 		LEGACY_SOUNDS.register(bus);
 		bus.addListener(BlasterNetwork::register);
-		bus.addListener(Blasters::populateCombatTab);
 		NeoForge.EVENT_BUS.addListener(BlasterNetwork::syncDefinitions);
 		NeoForge.EVENT_BUS.addListener(BlasterNetwork::syncPatrol);
-	}
-
-	private static void populateCombatTab(BuildCreativeModeTabContentsEvent event)
-	{
-		if (event.getTabKey().equals(CreativeModeTabs.COMBAT))
-			BlasterDefinitions.client().entrySet().stream().filter(entry -> !PRESETS.containsKey(entry.getKey())).sorted(Map.Entry.comparingByKey())
-					.forEach(entry -> event.accept(BlasterItem.createStack(entry.getKey(), entry.getValue())));
 	}
 
 	private static Map<ResourceLocation, DeferredItem<BlasterItem>> legacyPresets()

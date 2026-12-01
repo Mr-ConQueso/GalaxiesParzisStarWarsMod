@@ -1,9 +1,9 @@
 package dev.pswg.jetpacks;
 
 import dev.pswg.Galaxies;
+import dev.pswg.container.GalaxiesItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -65,7 +65,7 @@ public final class Jetpacks
 		ATTACHMENTS.register(bus);
 		bus.addListener(JetpackNetwork::register);
 		bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-			if (event.getTabKey().equals(CreativeModeTabs.COMBAT))
+			if (event.getTabKey().equals(GalaxiesItems.GEAR_TAB))
 			{
 				PACKS.forEach(item -> event.accept(item.get()));
 				ACCESSORIES.forEach(item -> event.accept(item.get()));

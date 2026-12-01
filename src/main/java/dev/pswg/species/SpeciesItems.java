@@ -2,6 +2,7 @@ package dev.pswg.species;
 
 import dev.pswg.Galaxies;
 import dev.pswg.container.GalaxiesBlocks;
+import dev.pswg.container.GalaxiesItems;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +15,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -87,7 +87,7 @@ public final class SpeciesItems
 		bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
 			if (event.getTabKey().equals(GalaxiesBlocks.CONSTRUCTION_TAB))
 				event.accept(MANNEQUIN.get());
-			if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES))
+			if (event.getTabKey().equals(GalaxiesItems.ITEMS_TAB))
 				event.accept(WIZARD.get());
 		});
 	}

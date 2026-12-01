@@ -39,6 +39,7 @@ public final class GalaxiesItems
 {
 	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Galaxies.MODID);
 	private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Galaxies.MODID);
+	public static final ResourceKey<CreativeModeTab> ITEMS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("items"));
 	public static final ResourceKey<CreativeModeTab> GEAR_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("gear"));
 	private static final List<DeferredItem<Item>> FOODS = new ArrayList<>();
 	private static final List<DeferredItem<? extends DiggerItem>> GEAR_TOOLS = new ArrayList<>();
@@ -185,7 +186,7 @@ public final class GalaxiesItems
 		for (DyeColor color : DyeColor.values())
 			ITEMS.register(color.getName() + "_door_insert", () -> new DoorInsertItem(color, new Item.Properties()));
 
-		TABS.register("items", () -> CreativeModeTab.builder()
+		TABS.register(ITEMS_TAB.location().getPath(), () -> CreativeModeTab.builder()
 				.title(net.minecraft.network.chat.Component.translatable("pswg.item_group"))
 				.icon(DURASTEEL_ROD::toStack)
 				.displayItems((parameters, output) -> {

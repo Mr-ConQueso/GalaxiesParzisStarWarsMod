@@ -2,13 +2,13 @@ package dev.pswg.utilities;
 
 import dev.pswg.Galaxies;
 import dev.pswg.container.GalaxiesBlocks;
+import dev.pswg.container.GalaxiesItems;
 import dev.pswg.gadgets.WorkstationRecipes;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -97,7 +97,7 @@ public final class LegacyUtilities
 		bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
 			if (event.getTabKey().equals(GalaxiesBlocks.CONSTRUCTION_TAB))
 				BLOCKS.getEntries().forEach(block -> event.accept(block.get()));
-			if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES))
+			if (event.getTabKey().equals(GalaxiesItems.ITEMS_TAB))
 				event.accept(CABLE.get());
 		});
 	}

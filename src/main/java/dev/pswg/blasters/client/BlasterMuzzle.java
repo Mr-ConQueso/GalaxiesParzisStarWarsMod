@@ -2,23 +2,17 @@ package dev.pswg.blasters.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.pswg.Galaxies;
 import dev.pswg.blasters.BlasterBolt;
 import dev.pswg.blasters.BlasterDefinition;
 import dev.pswg.blasters.BlasterItem;
 import dev.pswg.blasters.BlasterNetwork.MuzzleShot;
 import dev.pswg.blasters.Blasters;
-import dev.pswg.model.g3d.G3dFiles;
-import dev.pswg.model.g3d.G3dPose;
-import dev.pswg.model.g3d.G3dResources;
 import dev.pswg.particle.GalaxiesParticles;
 import dev.pswg.rendering.p3d.P3dModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +22,6 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.io.IOException;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -36,8 +29,6 @@ import java.util.WeakHashMap;
 public final class BlasterMuzzle
 {
 	private static final Map<LivingEntity, Map<HumanoidArm, Hand>> HANDS = new WeakHashMap<>();
-	private static final ResourceLocation E11D = Blasters.id("item/e11d");
-	private static Matrix4f e11dSocket;
 	private static final Matrix4f WORLD_FROM_CLIP = new Matrix4f();
 
 	private static final class Hand
@@ -90,32 +81,6 @@ public final class BlasterMuzzle
 				muzzle = alternate;
 		}
 		return muzzle;
-	}
-
-	static void reload(ResourceManager resources)
-	{
-		e11dSocket = null;
-		var file = G3dResources.MODEL_FILES.idToFile(E11D);
-		try (var input = resources.getResourceOrThrow(file).open())
-		{
-			var model = G3dFiles.readRig(input);
-			e11dSocket = new G3dPose(model).socketMatrix("muzzle_flash", new Matrix4f());
-		}
-		catch (IOException | IllegalArgumentException exception)
-		{
-			Galaxies.LOGGER.warn("Could not load E-11D muzzle socket from {}", file, exception);
-		}
-	}
-
-	static void current(LivingEntity holder, HumanoidArm arm, ItemStack stack, PoseStack pose, MultiBufferSource buffers,
-	                    boolean firstPerson, float partial)
-	{
-		if (e11dSocket == null)
-			return;
-		pose.mulPose(e11dSocket);
-		float flashScale = 0.2F / pose.last().pose().getScale(new Vector3f()).x;
-		pose.scale(flashScale, flashScale, flashScale);
-		render(holder, arm, stack, pose, buffers, OverlayTexture.NO_OVERLAY, 0xFF2244, firstPerson, partial);
 	}
 
 	static void render(LivingEntity holder, HumanoidArm arm, ItemStack stack, PoseStack pose, MultiBufferSource buffers,

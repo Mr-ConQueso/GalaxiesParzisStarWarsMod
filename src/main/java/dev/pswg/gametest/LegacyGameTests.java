@@ -18,6 +18,7 @@ import dev.pswg.jetpacks.JetpackNetwork;
 import dev.pswg.jetpacks.Jetpacks;
 import dev.pswg.mobs.Creatures;
 import dev.pswg.mobs.Astromech;
+import dev.pswg.mobs.Worrt;
 import dev.pswg.rendering.p3d.P3dModel;
 import dev.pswg.rendering.p3d.P3dResources;
 import dev.pswg.sabers.SaberForge;
@@ -92,6 +93,51 @@ public final class LegacyGameTests
 		var player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "legacy-test"), ClientInformation.createDefault());
 		player.setPos(Vec3.atBottomCenterOf(test.absolutePos(new BlockPos(2, 1, 2))));
 		return player;
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void droidEggsSpawnTheirVariantsAndWorrtsLoad(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var floor = new BlockPos(2, 0, 2);
+		test.setBlock(floor, Blocks.STONE);
+		var clicked = test.absolutePos(floor);
+		var start = Vec3.atBottomCenterOf(clicked.above());
+		var bounds = new AABB(clicked.above());
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		player.setPos(start.add(0, 0, -2));
+		var hit = new BlockHitResult(start, Direction.UP, clicked, false);
+		var presets = List.of("r2d2", "r2q5", "r2kp", "r2r7", "r2y10", "qtkt");
+		for (int index = 0; index < Creatures.DROIDS.size(); index++)
+		{
+			var droid = Creatures.DROIDS.get(index);
+			var stack = new ItemStack(droid.egg().get());
+			player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+			test.assertTrue(stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit)).consumesAction() && stack.isEmpty(),
+					"Using a droid spawn egg consumes it in survival");
+			var spawned = level.getEntities(droid.type().get(), bounds, entity -> true);
+			test.assertValueEqual(spawned.size(), 1, "The egg spawns the matching droid entity type");
+			test.assertValueEqual(spawned.getFirst().paint().paintPreset(), presets.get(index), "The spawned droid keeps its livery");
+			spawned.getFirst().discard();
+		}
+
+		var source = level.getServer().createCommandSourceStack().withLevel(level).withPosition(start).withSuppressedOutput();
+		level.getServer().getCommands().performPrefixedCommand(source, "summon pswg:worrt ~ ~ ~");
+		var worrts = level.getEntities(Creatures.WORRT.get(), bounds, entity -> true);
+		test.assertValueEqual(worrts.size(), 1, "The Worrt can be summoned through the NBT load path");
+		var worrt = worrts.getFirst();
+		test.assertValueEqual(worrt.getMaxHealth(), 4F, "The Worrt keeps its original health");
+		test.assertValueEqual(worrt.getAttributeValue(Attributes.MOVEMENT_SPEED), 1D, "The Worrt keeps its original movement speed");
+		var restored = Creatures.WORRT.get().create(level);
+		restored.load(worrt.saveWithoutId(new CompoundTag()));
+		test.assertTrue(restored.getAttribute(Attributes.ATTACK_DAMAGE) != null, "Rabbit's variant loader has its required attribute");
+		worrt.discard();
+		var egg = new ItemStack(BuiltInRegistries.ITEM.get(Galaxies.id("spawn_worrt")));
+		player.setItemInHand(InteractionHand.MAIN_HAND, egg);
+		test.assertTrue(egg.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit)).consumesAction() && egg.isEmpty(),
+				"The Worrt egg also spawns and consumes one item");
+		test.assertValueEqual(level.getEntitiesOfClass(Worrt.class, bounds).size(), 1, "The egg spawns one Worrt");
+		test.succeed();
 	}
 
 	@GameTest(template = "port_test_empty")

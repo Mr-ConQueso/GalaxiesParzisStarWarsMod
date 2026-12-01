@@ -14,8 +14,6 @@ import dev.pswg.rendering.p3d.P3dGeometry;
 import dev.pswg.rendering.p3d.P3dResources;
 import dev.pswg.rendering.nem.NemModels;
 import dev.pswg.screen.CorrugatedCrateScreen;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -36,16 +34,6 @@ public final class GalaxiesClient
 		event.register(Galaxies.id("p3d"), P3dGeometry.LOADER);
 		event.register(Galaxies.id("extraction_drill"), DrillGeometry.LOADER);
 		event.register(Galaxies.id("connected_texture"), ConnectedTextureGeometry.LOADER);
-	}
-
-	@SubscribeEvent
-	public static void registerBlasterModels(ModelEvent.RegisterAdditional event)
-	{
-		for (String name : new String[] { "galaar15", "e11d", "e11d_counter", "e11d_flashlight" })
-		{
-			var id = ResourceLocation.fromNamespaceAndPath("pswg_blasters", "item/" + name);
-			event.register(ModelResourceLocation.standalone(id));
-		}
 	}
 
 	@SubscribeEvent

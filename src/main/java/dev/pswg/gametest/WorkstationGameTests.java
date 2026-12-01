@@ -17,7 +17,11 @@ import dev.pswg.gadgets.drill.DrillParts;
 import dev.pswg.gadgets.drill.ExtractionDrill;
 import dev.pswg.gadgets.scrapping.ScrappingMenu;
 import dev.pswg.gadgets.scrapping.ScrappingTable;
+import dev.pswg.jetpacks.Jetpacks;
 import dev.pswg.model.g3d.G3dResources;
+import dev.pswg.mobs.Creatures;
+import dev.pswg.species.SpeciesItems;
+import dev.pswg.utilities.LegacyUtilities;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -96,6 +100,38 @@ public final class WorkstationGameTests
 				&& tab.contains(Workstations.CALIBRATOR.toStack()), "Gear includes the three scrapping tools");
 		for (var parts : DrillParts.creativeVariants())
 			test.assertTrue(tab.contains(ExtractionDrill.configuredStack(parts)), "Gear includes every configured extractor");
+		for (var pack : Jetpacks.PACKS)
+			test.assertTrue(tab.contains(pack.toStack()), "Gear includes " + pack.getId());
+		for (var accessory : Jetpacks.ACCESSORIES)
+			test.assertTrue(tab.contains(accessory.toStack()), "Gear includes " + accessory.getId());
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void creativeItemsUsePswgTabs(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var parameters = new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), false, level.registryAccess());
+		var registry = BuiltInRegistries.CREATIVE_MODE_TAB;
+		var eggs = registry.getOrThrow(Creatures.SPAWN_EGGS_TAB);
+		eggs.buildContents(parameters);
+		test.assertValueEqual(eggs.getDisplayItems().size(), 11, "Spawn Eggs has the five creature eggs and six droid eggs");
+		for (var droid : Creatures.DROIDS)
+			test.assertTrue(eggs.contains(new ItemStack(droid.egg().get())), "Spawn Eggs includes every droid variant");
+		var items = registry.getOrThrow(GalaxiesItems.ITEMS_TAB);
+		items.buildContents(parameters);
+		for (var item : java.util.List.of(Creatures.FAA_BUCKET.get(), Creatures.LAA_BUCKET.get(), LegacyUtilities.CABLE.get(), SpeciesItems.WIZARD.get()))
+			test.assertTrue(items.contains(new ItemStack(item)), "PSWG Items includes the relocated utility " + item);
+		for (var entry : registry.entrySet())
+		{
+			var tab = entry.getValue();
+			if (!entry.getKey().location().getNamespace().equals("minecraft") || tab.getType() != CreativeModeTab.Type.CATEGORY)
+				continue;
+			tab.buildContents(parameters);
+			test.assertTrue(tab.getDisplayItems().stream().noneMatch(stack ->
+					BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().startsWith("pswg")),
+					"No PSWG items in the vanilla " + entry.getKey().location() + " category");
+		}
 		test.succeed();
 	}
 
