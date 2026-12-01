@@ -517,6 +517,21 @@ public final class PortGameTests
 	}
 
 	@GameTest(template = "port_test_empty")
+	public static void collectionArmorResolvesEachWornAnchor(GameTestHelper test)
+	{
+		for (var entry : java.util.Map.of("helmet", "head", "chestplate", "body", "leggings", "left_leg", "boots", "left_boot").entrySet())
+		{
+			var id = Galaxies.id("clone_trooper_" + entry.getKey());
+			var item = BuiltInRegistries.ITEM.get(id);
+			test.assertTrue(item instanceof net.minecraft.world.item.ArmorItem, id + " is wearable");
+			var appearance = ArmorContent.appearance(id);
+			var rig = G3dResources.SERVER.get(appearance.model()).orElseThrow();
+			test.assertTrue(rig.nodeIndex(entry.getValue()) >= 0, id + " has its worn anchor");
+		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
 	public static void blasterDefinitionsAndFallbackRigLoadOnServer(GameTestHelper test)
 	{
 		var definitions = BlasterDefinitions.SERVER.definitions();

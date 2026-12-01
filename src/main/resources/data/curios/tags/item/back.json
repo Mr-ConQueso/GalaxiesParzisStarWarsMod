@@ -3,7 +3,10 @@
   "values": [
     "pswg:artillerytrooper_backpack",
     "pswg:brown_specialist_backpack",
+    "pswg:chrome_jt12_jetpack",
+    "pswg:cj32_jetpack",
     "pswg:cj33_jetpack",
+    "pswg:clone_backpack",
     "pswg:green_heavy_backpack",
     "pswg:green_light_backpack",
     "pswg:green_specialist_backpack",
@@ -16,6 +19,7 @@
     "pswg:tan_light_backpack",
     "pswg:white_heavy_backpack",
     "pswg:white_light_backpack",
+    "pswg:white_z6_jetpack",
     "pswg:z6_jetpack"
   ]
 }

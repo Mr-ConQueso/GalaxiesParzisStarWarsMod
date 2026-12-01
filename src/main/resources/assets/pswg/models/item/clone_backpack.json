@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/clone_backpack",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/armor/clone_backpack",
+    "texture": "pswg:item/collection/armor/clone_backpack"
+  }
+}

@@ -450,7 +450,9 @@ public final class LegacyGameTests
 		NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
 		test.assertTrue(!Jetpacks.hasJetpack(player) && !Jetpacks.authorizedFlight(player)
 				&& ItemStack.matches(armor, player.getItemBySlot(EquipmentSlot.CHEST)), "Removing the pack cancels thrust and leaves chest armor equipped");
-		test.assertValueEqual(Jetpacks.ACCESSORIES.size(), 11, "Every released decorative back item is registered");
+		for (var variant : Jetpacks.PACKS)
+			test.assertTrue(CuriosApi.isStackValid(back, variant.toStack()), "Every jetpack fits the Curios Back slot");
+		test.assertValueEqual(Jetpacks.ACCESSORIES.size(), 12, "Released back items and the Clone backpack are registered");
 		for (var item : Jetpacks.ACCESSORIES)
 		{
 			test.assertTrue(CuriosApi.isStackValid(back, item.toStack()), "Decorative equipment belongs in the Curios Back slot");

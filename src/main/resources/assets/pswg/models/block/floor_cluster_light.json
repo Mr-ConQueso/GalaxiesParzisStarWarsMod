@@ -1,0 +1,9 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/floor_cluster_light",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/floor_cluster_light",
+    "texture": "pswg:block/collection/floor_cluster_light"
+  }
+}

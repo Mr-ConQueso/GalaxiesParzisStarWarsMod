@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/isb_agent_jacket",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/isbagent",
+    "texture": "pswg:armor/collection/isbagent"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/senate_commando_helmet",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/senate_commando",
+    "texture": "pswg:armor/collection/senate_commando"
+  }
+}

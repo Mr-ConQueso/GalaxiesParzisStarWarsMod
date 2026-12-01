@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/republic_honor_guard_helmet",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/republic_honor_guard",
+    "texture": "pswg:armor/collection/republic_honor_guard"
+  }
+}

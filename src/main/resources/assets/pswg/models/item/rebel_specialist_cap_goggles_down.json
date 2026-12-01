@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/rebel_specialist_cap_goggles_down",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/rebel_specialist_cap_goggles_down",
+    "texture": "pswg:armor/collection/rebel_specialist_cap_goggles_down"
+  }
+}

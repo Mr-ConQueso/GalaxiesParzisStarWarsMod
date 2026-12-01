@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/white_rebel_hoth_trooper_jacket",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/white_rebel_hoth_trooper",
+    "texture": "pswg:armor/collection/white_rebel_hoth_trooper"
+  }
+}

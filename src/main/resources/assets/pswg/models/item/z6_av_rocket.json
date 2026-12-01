@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/z6_av_rocket",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/armor/z6_av_rocket",
+    "texture": "pswg:item/collection/armor/z6_av_rocket"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/jedi_commander_gorget",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/jedi_commander",
+    "texture": "pswg:armor/collection/jedi_commander"
+  }
+}

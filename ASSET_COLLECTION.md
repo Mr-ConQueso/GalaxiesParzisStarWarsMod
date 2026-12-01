@@ -1,6 +1,6 @@
 # Asset collection integration
 
-The audit compares the source archive in `asset-collection/resources` with the NeoForge port at `995ac2178`. The archive contains 10,893 paths spanning 6,840 unique exported blobs. Its `asset-inventory.csv` and `asset-versions.csv` preserve the Git provenance. The tables here group the files by usable game asset so that UV guides, layers, duplicates, and alternate export formats stay associated with their model.
+The audit compares the source archive in `asset-collection/resources` with the NeoForge port at `995ac2178`. The archive contains 10,893 paths spanning 6,840 unique exported blobs. Its `asset-inventory.csv` and `asset-versions.csv` preserve the Git provenance. Comparing blob IDs against 5,155 baseline resource paths found 481 exact source-path matches across 374 distinct blobs. The family comparison also traces converted models, renamed assets, and texture layers whose bytes differ from the runtime files.
 
 The new content uses the source art and the port's existing NeoForge registries and renderers. The source archive remains outside the JAR. See [the port matrix](PORT_PARITY.md) for verification and the status of the original baselines.
 
@@ -49,12 +49,12 @@ The three new creatures are available through the PSWG Spawn Eggs tab and `/summ
 | --- | --- |
 | `models/Blocks/Antenna`, `Beds`, `Ceiling Light`, `ClothingRack`, `Dish`, and `Table&Chair` | Gray and brown antennas, the bunk, ceiling panel light, clothing rack, satellite dish, cantina table, chair, table set and centerpiece. The stool and unassigned workshop bench also have block items. |
 | `models/Blocks/Imperial Console`, `Tall Console`, `Wall Consoles`, and `Vases` | Three Imperial consoles, two tall consoles, four wall consoles, seven standard vase models, and two smaller Vase 3 models. |
-| Crate, utility, and light models | Companion and Double Companion crates, Padded Crate, Imperial Cube Crate, Octagonal Crate, Waffle Crate, Mos Eisley Barrel, Large Square Pipe, Tube Machine, Imperial Door, Hoth Ceiling Light, Seismic Sensor, GX-1 and GX-7. The last three machines and the Hoth light use recolored source UV templates. The Waffle Crate uses the port's Imperial metal texture. The Tube Machine uses the 1.7.10 runtime model and texture. |
+| Crate, utility, and light models | Companion and Double Companion crates, Padded Crate, Imperial Cube Crate, Octagonal Crate, Waffle Crate, Mos Eisley Barrel, Large Square Pipe, Tube Machine, both doors, Floor Cluster Light, Hoth Ceiling Light, Seismic Sensor, GX-1 and GX-7. The Tatooine Home Door uses `door2x3.fbx` and its mapped texture at a two-block scale. The three outdoor machines, Hoth light and Scrap Heap use recolored UV templates. The Waffle Crate and floor light use existing PSWG surfaces. The Tube Machine uses the 1.7.10 runtime model and texture. |
 | `models/items` and `textures/items/Paint Gun` | Bacta Bomb, C1 Personal Commlink, Commtech Reader, Electrobinoculars, Sonic Imploder, Tracking Fob, and 17 paint gun appearances. |
 | `models/blasters` | Sixteen display replicas, including A280C, DC-17m, E-11D, E-22, Galaar-15, both WESTAR models, the BARM-ST12, CR-2, LL-30, SX-21, CX-55, both Relby models, TL-50, and Z-6. The E-11D replica uses the authored mesh and has no test preset. |
 | `models/sabers` | Padawan Kenobi, Malachor, Old Republic, Stellan Gios, and Senate hilts, plus the four emitter and three grip models. The Stellan and `highRepSaber` projects use the same modeled hilt. |
 
-The new blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The modeled items are in Items. The collection does not supply recipes for them.
+The 47 modeled blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The 53 modeled props are in Items. Survival recipes need acquisition design.
 
 | Remaining behavior or source | Missing pieces and implementation path |
 | --- | --- |
@@ -62,4 +62,33 @@ The new blocks appear in Construction. They have placement rotation, modeled bou
 | GX-1, GX-7, antenna, dish, seismic sensor, consoles, and workshop bench | Decide the production recipes, signal range, redstone behavior, and/or UI. The GX-8 controller already supplies moisture generation and persistence. The existing cutter, mixer, and workbench provide placement and menu patterns. |
 | Handheld gadgets | The Bacta Bomb needs an effect and delivery rules. The Sonic Imploder needs a charge definition, sound, and effect. The comlink, Commtech Reader and Tracking Fob need interaction targets and tracked state. Electrobinoculars need a zoom overlay and controls. The paint gun needs a palette, target validation, and a way to acquire or spend paint. |
 | New blaster and saber models | Build blaster definitions and attachment fits with aligned muzzle and support-hand sockets, and record recoil, reload, sound, and FX choices. The WESTAR example supplies a datapack starting point. New functional sabers need emitter sockets, blade style and forge presets. The emitter and grip parts also need an assembly format. |
-| Existing blocks and items with multiple exports | The plate, 23 servings, 33 current drink pairs, drills and parts, grenade piles, current workbenches, crates, repeller, lamp, scaffold, hangar and cluster lights, and cable coupling already have runtime models. The collected `.blend`, `.bbmodel`, OBJ, P3D, and identical aliases are useful to edit the same families. The EMP art is a sprite without a dedicated mesh or gameplay definition. The `junk_1` project needs a surface and a defined role as salvage or scenery. |
+| Existing blocks and items with multiple exports | The plate, 23 servings, 33 current drink pairs, drills and parts, grenade piles, current workbenches, crates, repeller, lamp, scaffold, hangar and cluster lights, and cable coupling already have runtime models. The collected `.blend`, `.bbmodel`, OBJ, P3D, and identical aliases are useful to edit the same families. The EMP art is a sprite without a dedicated mesh or gameplay definition. |
+
+## Wearables
+
+| Models under `models/armor & clothing` | Result in the port |
+| --- | --- |
+| Empire | ISB Agent, Imperial Army Trooper with raised and lowered goggles, and four-piece Snowtrooper equipment. |
+| Rebel | Hoth coat and hood, beige and white Hoth trooper equipment, four crew kits with visor positions, two beanies, seven vest models with their alternate palettes, and officer and specialist caps. |
+| Republic | Clone Trooper with Phase I and II helmets, both Spec Ops helmets, Airborne helmet, Clone Commando, Senate Commando, Republic Honor Guard, and Jedi Commander gorget. The Clone Backpack fits the Curios Back slot. |
+| Mandalorians | Three helmet styles and two armor palettes. The chest and leg items use the source arm and greave geometry. |
+| Jetpacks and rockets | The CJ-32, Chrome JT-12, and White Z-6 use current jetpack flight. The MM9 and Z-6 A-V rockets have collectible models in Items. |
+
+The 68 new armor pieces and four Back items appear in Gear. The new cloth and metal equipment use leather and iron attributes respectively. The body rigs map source parts to the port's G3D anchors, including distinct slim and wide sleeves where authored. When the source supplied only one sleeve width, the port fitted a counterpart. Editable G3D sources regenerate the bundled meshes and rigs through `runData`.
+
+## Other source material
+
+| Source | Missing pieces and implementation path |
+| --- | --- |
+| `species` and `textures/species` | The 16 current species already resolve in the wizard and renderer. Arcona, Gotal, Gran, Mimbanese, Mon Calamari, and Ongree have authoring files or texture sets. They need complete variant profiles and texture-layer maps, baked humanoid rigs, portraits, descriptions, and space in the wizard atlas. Duros, Iktotchi, Kyuzo, and Trandoshan need the same integration for their additional model and paint layouts. Legacy folders with alternate layers can be normalized to the current UV canvases. |
+| Wearable sprites and clothing layers | Texture-only outfits and hats need a matching worn anchor or a confirmed match to the wizard's layered body layout. Historical armor previews include hidden geometry and alternate poses. Finish the slot partitions and export each intended set before registration. A separate boot item for armor authored as full-length legs requires separating the boot surfaces from the greaves. |
+| `textures/blocks`, `textures/items`, and `textures/particles` | Texture-only concepts need an assigned block/item model, recipe or creative entry, or a registered particle emitter. Existing atlas and item sprites are already loaded via the Core and Gadgets resources. The `_GENERATED`, UV and source layer files define how to rebuild their final maps. |
+| Structures and terrain | Corellia and the CR90, Hammerhead, Imperial Star Destroyer, Nebulon-B, Venator, trees and hut are schematic or editor files. Convert their block palettes to 1.21.1 IDs and split large structures into sized templates. Decide whether to distribute each as a map, a structure-command template, or as worldgen with placement, biome tags, and loot. |
+| UI packs, GUIs and example packs | The Cresh and Galaxy UI trees target several different Minecraft versions. Port the chosen version to the 1.21.1 sprite atlas and resource-pack layout. Archive mockups need screens, keybinds, and data if used in gameplay. Keep the example packs as integration examples until translated to the current datapack and resource schemas. |
+| Audio, images, guides, printable meshes and tools | Audio for unimplemented content needs event assignments, runtime encoding, attenuation and subtitles. The image references, layered art, print meshes, helper binaries, exporter plugins, and editable terrain are production inputs. Their runtime output depends on the selected models and behaviors. |
+
+## Verification
+
+The Java 21 build and all 63 dedicated GameTests passed on NeoForge 21.1.93. Both repeat datagen passes left the 1,103 generated files byte-identical. The JAR contains the registered block, item, armor, creature and vehicle assets and the NeoForge metadata.
+
+A packaged pilot used the Phoenix 2 spawner, and a second client rendered the resulting livery and sample worn kits. The local dedicated server restored the livery and hound skin after a restart. The final JAR also accepted TIE/LN flight input and rendered the last three decorations and the held Tracking Fob. [In-game captures](run/client/screenshots/asset-collection)

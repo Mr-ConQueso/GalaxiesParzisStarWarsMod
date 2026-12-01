@@ -65,6 +65,78 @@ public final class ArmorContent
 	public static final DeferredItem<ArmorItem> REBEL_FLEET_TROOPER_JACKET = piece("rebel_fleet_trooper_jacket", ArmorMaterials.DIAMOND, ArmorItem.Type.CHESTPLATE, "armor/rebel_fleet_trooper", null, true);
 	public static final DeferredItem<ArmorItem> REBEL_HONOR_GUARD = piece("rebel_honor_guard_helmet", ArmorMaterials.DIAMOND, ArmorItem.Type.HELMET, "armor/rebel_honor_guard", null, true);
 
+	static
+	{
+		collectionPiece("isb_agent_hat", "isbagent", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("isb_agent_jacket", "isbagent", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("imperial_army_trooper_hat", "imperial_army_trooper", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("imperial_army_trooper_jacket", "imperial_army_trooper", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("imperial_army_trooper_goggles_up", "imperial_army_trooper_goggles_up", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("snowtrooper_helmet", "snowtrooper", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("snowtrooper_chestplate", "snowtrooper", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("snowtrooper_leggings", "snowtrooper", ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS);
+		collectionPiece("snowtrooper_boots", "snowtrooper", ArmorMaterials.IRON, ArmorItem.Type.BOOTS);
+		collectionPiece("hoth_coat_hood", "hoth_coat", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("hoth_coat", "hoth_coat", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("beige_rebel_hoth_trooper_hat", "beige_rebel_hoth_trooper", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("beige_rebel_hoth_trooper_jacket", "beige_rebel_hoth_trooper", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("white_rebel_hoth_trooper_hat", "white_rebel_hoth_trooper", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("white_rebel_hoth_trooper_jacket", "white_rebel_hoth_trooper", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_crewman_hat", "rebel_crewman", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_crewman_jacket", "rebel_crewman", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_crewman_visor_down", "rebel_crewman_visor_down", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_crew_tech_hat", "rebel_crew_tech", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_crew_tech_jacket", "rebel_crew_tech", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_crew_tech_visor_down", "rebel_crew_tech_visor_down", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_crew_sergeant_hat", "rebel_crew_sergeant", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_crew_sergeant_jacket", "rebel_crew_sergeant", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_crew_sergeant_visor_down", "rebel_crew_sergeant_visor_down", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_crew_captain_hat", "rebel_crew_captain", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_crew_captain_jacket", "rebel_crew_captain", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_crew_captain_visor_down", "rebel_crew_captain_visor_down", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_helmet_2", "rebel_helmet_2", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_helmet_3", "rebel_helmet_3", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_vest_1", "rebel_vest_1", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_vest_2", "rebel_vest_2", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_vest_3", "rebel_vest_3", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_vest_4", "rebel_vest_4", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_vest_5", "rebel_vest_5", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_vest_6", "rebel_vest_6", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_vest_7", "rebel_vest_7", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("tan_rebel_vest_4", "tan_rebel_vest_4", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("black_rebel_vest_5", "black_rebel_vest_5", ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("rebel_officer_cap", "rebel_officer_cap", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_specialist_cap_goggles_up", "rebel_specialist_cap_goggles_up", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("rebel_specialist_cap_goggles_down", "rebel_specialist_cap_goggles_down", ArmorMaterials.LEATHER, ArmorItem.Type.HELMET);
+		collectionPiece("clone_trooper_helmet", "clone_trooper", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("clone_trooper_chestplate", "clone_trooper", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("clone_trooper_leggings", "clone_trooper", ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS);
+		collectionPiece("clone_trooper_boots", "clone_trooper", ArmorMaterials.IRON, ArmorItem.Type.BOOTS);
+		collectionPiece("clone_trooper_phase_2_helmet", "clone_trooper_phase_2", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("spec_ops_trooper_phase_1_helmet", "spec_ops_trooper_phase_1", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("spec_ops_trooper_phase_2_helmet", "spec_ops_trooper_phase_2", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("airborne_trooper_helmet", "airborne_trooper", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("clone_commando_helmet", "clone_commando", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("clone_commando_chestplate", "clone_commando", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("clone_commando_leggings", "clone_commando", ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS);
+		collectionPiece("senate_commando_helmet", "senate_commando", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("senate_commando_chestplate", "senate_commando", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("senate_commando_leggings", "senate_commando", ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS);
+		collectionPiece("senate_commando_boots", "senate_commando", ArmorMaterials.IRON, ArmorItem.Type.BOOTS);
+		collectionPiece("republic_honor_guard_helmet", "republic_honor_guard", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("republic_honor_guard_chestplate", "republic_honor_guard", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("republic_honor_guard_leggings", "republic_honor_guard", ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS);
+		collectionPiece("republic_honor_guard_boots", "republic_honor_guard", ArmorMaterials.IRON, ArmorItem.Type.BOOTS);
+		collectionPiece("jedi_commander_gorget", "jedi_commander", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("mandalorian_helmet_1", "mandalorian_helmet_1", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("mandalorian_helmet_2", "mandalorian_helmet_2", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("mandalorian_helmet_3", "mandalorian_helmet_3", ArmorMaterials.IRON, ArmorItem.Type.HELMET);
+		collectionPiece("mandalorian_armor_1_chestplate", "mandalorian_armor_1", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("mandalorian_armor_1_leggings", "mandalorian_armor_1", ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS);
+		collectionPiece("mandalorian_armor_2_chestplate", "mandalorian_armor_2", ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE);
+		collectionPiece("mandalorian_armor_2_leggings", "mandalorian_armor_2", ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS);
+	}
+
 	public static void register(IEventBus bus)
 	{
 		ITEMS.register(bus);
@@ -97,8 +169,13 @@ public final class ArmorContent
 	{
 		APPEARANCES.put(Galaxies.id(id), new Appearance(Galaxies.id(model),
 				override == null ? null : Galaxies.id(override), hideOverlay));
-		int durabilityFactor = material == ArmorMaterials.DIAMOND ? 33 : 5;
+		int durabilityFactor = material == ArmorMaterials.DIAMOND ? 33 : material == ArmorMaterials.IRON ? 15 : 5;
 		return ITEMS.register(id, () -> new ArmorItem(material, type, new Item.Properties().durability(type.getDurability(durabilityFactor))));
+	}
+
+	private static void collectionPiece(String id, String model, Holder<ArmorMaterial> material, ArmorItem.Type type)
+	{
+		piece(id, material, type, "armor/collection/" + model, null, true);
 	}
 
 	public record Appearance(ResourceLocation model, @Nullable ResourceLocation baseTexture, boolean hideOverlay)

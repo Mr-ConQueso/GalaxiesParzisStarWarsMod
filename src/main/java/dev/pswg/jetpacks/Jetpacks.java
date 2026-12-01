@@ -29,7 +29,8 @@ public final class Jetpacks
 	private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Galaxies.MODID);
 
 	public static final List<DeferredItem<Jetpack>> PACKS = List.of(pack("jumptrooper_jetpack"), pack("cj33_jetpack"),
-			pack("jt12_jetpack"), pack("z6_jetpack"), pack("rebel_jump_pack"));
+			pack("jt12_jetpack"), pack("z6_jetpack"), pack("rebel_jump_pack"), pack("cj32_jetpack"),
+			pack("chrome_jt12_jetpack", "jt12_jetpack", "chrome_jt12_jetpack"), pack("white_z6_jetpack", "z6_jetpack", "white_z6_jetpack"));
 	public static final List<DeferredItem<BackEquipment>> ACCESSORIES = List.of(
 			accessory("artillerytrooper_backpack", "artillerytrooper", "legacy/artillerytrooper"),
 			accessory("sandtrooper_backpack", "sandtrooper", "legacy/sandtrooper"),
@@ -37,7 +38,8 @@ public final class Jetpacks
 			accessory("brown_specialist_backpack", "specialist_backpack"), accessory("green_specialist_backpack", "specialist_backpack"),
 			accessory("white_light_backpack", "light_backpack"), accessory("green_light_backpack", "light_backpack"),
 			accessory("tan_light_backpack", "light_backpack"), accessory("white_heavy_backpack", "heavy_backpack"),
-			accessory("green_heavy_backpack", "heavy_backpack"), accessory("tan_heavy_backpack", "heavy_backpack"));
+			accessory("green_heavy_backpack", "heavy_backpack"), accessory("tan_heavy_backpack", "heavy_backpack"),
+			accessory("clone_backpack", "clone_backpack"));
 	static final Supplier<AttachmentType<Flight>> FLIGHT = ATTACHMENTS.register("jetpack_flight",
 			() -> AttachmentType.builder(Flight::new).build());
 
@@ -46,7 +48,12 @@ public final class Jetpacks
 	private static DeferredItem<Jetpack> pack(String id)
 	{
 		var model = id.equals("jumptrooper_jetpack") ? "jumptrooper" : id;
-		return ITEMS.register(id, () -> new Jetpack(model));
+		return pack(id, model, model);
+	}
+
+	private static DeferredItem<Jetpack> pack(String id, String model, String texture)
+	{
+		return ITEMS.register(id, () -> new Jetpack(model, texture));
 	}
 
 	private static DeferredItem<BackEquipment> accessory(String id, String model)
@@ -175,7 +182,7 @@ public final class Jetpacks
 
 	public static final class Jetpack extends BackEquipment
 	{
-		private Jetpack(String model) { super(model, model, "jetpack"); }
+		private Jetpack(String model, String texture) { super(model, texture, "jetpack"); }
 	}
 
 	static final class Flight

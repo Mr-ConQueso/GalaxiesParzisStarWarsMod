@@ -1,6 +1,6 @@
 # Galaxies: Parzi’s Star Wars Mod for NeoForge
 
-This fork is building a native NeoForge port for Minecraft 1.21.1. The target combines the current PSWG development bundle and playable content from the Fabric 1.20.1 release. The port is in progress. See [the parity matrix](PORT_PARITY.md) for implemented and pending features.
+This fork is building a native NeoForge port for Minecraft 1.21.1. The target combines the current PSWG development bundle and playable content from the Fabric 1.20.1 release. See [the parity matrix](PORT_PARITY.md) for the port status and [the asset collection audit](ASSET_COLLECTION.md) for the recovered vehicles, creatures, wearables, and modeled props.
 
 ## Installation
 

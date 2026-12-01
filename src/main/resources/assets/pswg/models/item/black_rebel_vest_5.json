@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/black_rebel_vest_5",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/black_rebel_vest_5",
+    "texture": "pswg:armor/collection/black_rebel_vest_5"
+  }
+}

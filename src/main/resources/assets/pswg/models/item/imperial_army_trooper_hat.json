@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/imperial_army_trooper_hat",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/imperial_army_trooper",
+    "texture": "pswg:armor/collection/imperial_army_trooper"
+  }
+}

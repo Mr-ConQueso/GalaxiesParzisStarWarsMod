@@ -70,6 +70,9 @@ public final class DecorativeContent
 		block("waffle_crate", SoundType.METAL, 0, Block.box(1.99, 0, 0, 14, 4.45, 16));
 		block("large_square_pipe", SoundType.METAL, 0, Block.box(0, 0, 0, 16, 16, 16));
 		block("tube_machine", SoundType.METAL, 0, Shapes.block());
+		column("tatooine_home_door", SoundType.METAL, Block.box(3.99, 0, 0, 12, 16, 16), Block.box(3.99, 0, 0, 12, 8, 16));
+		block("scrap_heap", SoundType.METAL, 0, Block.box(0.5, 0, 1.03, 15.5, 4.04, 14.97));
+		block("floor_cluster_light", SoundType.METAL, 13, Block.box(0, 0, 2.58, 16, 6.76, 13.42));
 
 		for (String id : List.of(
 				"bacta_bomb", "c1_personal_commlink", "commtech_reader", "electrobinoculars", "sonic_imploder", "tracking_fob",
@@ -80,7 +83,7 @@ public final class DecorativeContent
 				"barm_st12_replica", "cr_2_replica", "ll_30_replica", "sx_21_replica", "cx_55_replica", "relby_k_23_replica",
 				"relby_v_10_replica", "tl_50_replica", "z_6_replica", "a280c_replica", "padawan_kenobi_hilt", "malachor_hilt",
 				"old_republic_hilt", "stellan_gios_hilt", "senate_hilt", "saber_emitter_1", "saber_emitter_2", "saber_emitter_3",
-				"saber_emitter_4", "saber_grip_1", "saber_grip_2", "saber_grip_3"))
+				"saber_emitter_4", "saber_grip_1", "saber_grip_2", "saber_grip_3", "mm9_rocket", "z6_av_rocket"))
 			ITEMS.registerSimpleItem(id);
 	}
 

@@ -65,7 +65,7 @@ public final class ConstructionGameTests
 		var player = test.makeMockPlayer(GameType.SURVIVAL);
 		var anchor = new BlockPos(2, 1, 2);
 		test.setBlock(anchor.below(), Blocks.STONE);
-		for (String id : List.of("bunk", "tall_console"))
+		for (String id : List.of("bunk", "tall_console", "tatooine_home_door"))
 		{
 			var block = (MultipartBlock<?>) BuiltInRegistries.BLOCK.get(Galaxies.id(id));
 			var extension = anchor.offset(block.eastFacingOffset(1));

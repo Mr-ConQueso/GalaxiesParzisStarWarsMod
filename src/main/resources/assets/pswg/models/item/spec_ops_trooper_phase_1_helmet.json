@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/spec_ops_trooper_phase_1_helmet",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/spec_ops_trooper_phase_1",
+    "texture": "pswg:armor/collection/spec_ops_trooper_phase_1"
+  }
+}

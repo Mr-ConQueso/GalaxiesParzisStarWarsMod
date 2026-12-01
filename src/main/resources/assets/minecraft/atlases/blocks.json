@@ -9,6 +9,11 @@
 			"prefix": "ship/"
 		},
 		{
+			"type": "directory",
+			"source": "armor/collection",
+			"prefix": "armor/collection/"
+		},
+		{
 			"type": "paletted_permutations",
 			"textures": [
 				"pswg:trims/blocks/model/segmented_crate"

@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/clone_trooper_chestplate",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/clone_trooper",
+    "texture": "pswg:armor/collection/clone_trooper"
+  }
+}

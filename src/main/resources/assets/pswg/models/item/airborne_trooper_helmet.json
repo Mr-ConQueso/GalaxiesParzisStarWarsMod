@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/armor/airborne_trooper_helmet",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:armor/collection/airborne_trooper",
+    "texture": "pswg:armor/collection/airborne_trooper"
+  }
+}

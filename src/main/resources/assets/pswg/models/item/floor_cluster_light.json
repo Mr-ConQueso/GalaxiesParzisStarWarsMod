@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/floor_cluster_light",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:block/collection/floor_cluster_light",
+    "texture": "pswg:block/collection/floor_cluster_light"
+  }
+}
