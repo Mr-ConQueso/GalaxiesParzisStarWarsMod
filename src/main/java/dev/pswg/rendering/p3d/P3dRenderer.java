@@ -25,18 +25,40 @@ public final class P3dRenderer
 	public static void render(P3dModel model, PoseStack pose, MultiBufferSource buffers, Function<String, ResourceLocation> textures,
 	                          Function<String, Matrix4f> transforms, int light, int overlay)
 	{
+		render(model, pose, part -> buffers.getBuffer(layer(part.material(), textures.apply(part.name()))), transforms, light, overlay);
+	}
+
+	public static void render(P3dModel model, PoseStack pose, VertexConsumer vertices,
+	                          Function<String, Matrix4f> transforms, int light, int overlay)
+	{
+		render(model, pose, part -> vertices, transforms, light, overlay);
+	}
+
+	private static void render(P3dModel model, PoseStack pose, Function<P3dModel.Part, VertexConsumer> consumers,
+	                           Function<String, Matrix4f> transforms, int light, int overlay)
+	{
 		for (var root : model.roots())
-			renderPart(root, pose, buffers, textures, transforms, light, overlay, null);
+			renderPart(root, pose, consumers, transforms, light, overlay, null);
 	}
 
 	/** Draw a model part up to a plane in its local coordinates. */
 	public static void renderClipped(P3dModel.Part part, PoseStack pose, MultiBufferSource buffers, ResourceLocation texture,
 	                                 float maxX, int light, int overlay)
 	{
-		renderPart(part, pose, buffers, name -> texture, name -> new Matrix4f(), light, overlay, maxX);
+		renderPart(part, pose, child -> buffers.getBuffer(layer(child.material(), texture)), name -> new Matrix4f(), light, overlay, maxX);
 	}
 
-	private static void renderPart(P3dModel.Part part, PoseStack pose, MultiBufferSource buffers, Function<String, ResourceLocation> textures,
+	private static RenderType layer(int material, ResourceLocation texture)
+	{
+		return switch (material)
+		{
+			case 2 -> RenderType.entityTranslucent(texture);
+			case 3 -> RenderType.entityTranslucentEmissive(texture);
+			default -> RenderType.entityCutoutNoCull(texture);
+		};
+	}
+
+	private static void renderPart(P3dModel.Part part, PoseStack pose, Function<P3dModel.Part, VertexConsumer> consumers,
 	                               Function<String, Matrix4f> transforms, int light, int overlay, Float maxX)
 	{
 		var transform = transforms.apply(part.name());
@@ -49,14 +71,7 @@ public final class P3dRenderer
 		var entry = pose.last();
 		if (!part.faces().isEmpty())
 		{
-			var texture = textures.apply(part.name());
-			var type = switch (part.material())
-			{
-				case 2 -> RenderType.entityTranslucent(texture);
-				case 3 -> RenderType.entityTranslucentEmissive(texture);
-				default -> RenderType.entityCutoutNoCull(texture);
-			};
-			var vertices = buffers.getBuffer(type);
+			var vertices = consumers.apply(part);
 			int brightness = part.material() == 3 ? LightTexture.FULL_BRIGHT : light;
 			var normal = new Vector3f();
 			for (var face : part.faces())
@@ -78,7 +93,7 @@ public final class P3dRenderer
 			}
 		}
 		for (var child : part.children())
-			renderPart(child, pose, buffers, textures, transforms, light, overlay, maxX);
+			renderPart(child, pose, consumers, transforms, light, overlay, maxX);
 		pose.popPose();
 	}
 	private static void emitVertex(VertexConsumer vertices, PoseStack.Pose entry, P3dModel.Vertex vertex,

@@ -34,6 +34,7 @@ import dev.pswg.utilities.LegacyUtilities;
 import dev.pswg.utilities.MoistureVaporator;
 import dev.pswg.utilities.PowerCoupling;
 import dev.pswg.utilities.SlidingDoor;
+import dev.pswg.vehicles.Ship;
 import dev.pswg.vehicles.VehicleNetwork;
 import dev.pswg.vehicles.Vehicles;
 import net.minecraft.core.BlockPos;
@@ -43,9 +44,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -54,6 +60,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
@@ -61,6 +68,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -235,6 +243,98 @@ public final class LegacyGameTests
 			test.assertTrue(ship.getPassengers().isEmpty(), "Dismount clears all seats");
 		}
 		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void aWingSpawnsAndUsesItsFlightRig(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var kind = Vehicles.Kind.A_WING;
+		var type = Vehicles.type(kind);
+		var item = Vehicles.spawner(kind).toStack();
+		test.assertValueEqual(BuiltInRegistries.ENTITY_TYPE.getKey(type), Galaxies.id("awing_rz1"), "Original A-wing entity ID");
+		test.assertValueEqual(BuiltInRegistries.ITEM.getKey(item.getItem()), Galaxies.id("spawn_awing_rz1"), "Original A-wing spawn item ID");
+
+		var floor = new BlockPos(2, 0, 2);
+		test.setBlock(floor, Blocks.STONE);
+		var clicked = test.absolutePos(floor);
+		var start = Vec3.atBottomCenterOf(clicked.above());
+		var pilot = serverPlayer(test);
+		pilot.setYRot(0);
+		pilot.setItemInHand(InteractionHand.MAIN_HAND, item);
+		var context = new UseOnContext(pilot, InteractionHand.MAIN_HAND, new BlockHitResult(start, Direction.UP, clicked, false));
+		test.setBlock(floor.above(), Blocks.STONE);
+		test.assertValueEqual(item.useOn(context), InteractionResult.FAIL, "A block in the vanilla box prevents spawning");
+		test.assertValueEqual(item.getCount(), 1, "An obstruction preserves the spawner");
+		test.setBlock(floor.above(), Blocks.AIR);
+		test.setBlock(floor.east(4).above(2), Blocks.STONE);
+		test.assertTrue(item.useOn(context).consumesAction() && item.isEmpty(), "Spawning checks the center box and consumes the survival item");
+		var ships = level.getEntities(type, new AABB(clicked.above()), ship -> true);
+		test.assertValueEqual(ships.size(), 1, "The spawner creates one A-wing");
+		var ship = ships.getFirst();
+		test.assertValueEqual(ship.position(), start, "The vanilla box starts at the landing surface");
+		var rig = P3dResources.RIGS.get(ship.model());
+		for (String source : List.of("CannonLeft", "CannonRight", "EngineLeft", "EngineRight", "EngineMiddle"))
+			test.assertTrue(rig.transform(source) != null, "A-wing rig includes wake source " + source);
+
+		new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), pilot,
+				CommonListenerCookie.createInitial(pilot.getGameProfile(), false));
+		test.assertTrue(ship.interact(pilot, InteractionHand.MAIN_HAND).consumesAction(), "The pilot can board the A-wing");
+		test.assertValueEqual(pilot.position(), start.add(0, 2, 0), "The pilot is seated inside the cockpit");
+		VehicleNetwork.handle(serverPlayer(test), new VehicleNetwork.Control(ship.getId(), VehicleNetwork.FIRE | VehicleNetwork.RIGHT, 0, 0));
+		ship.tick();
+		test.assertValueEqual(ship.saveWithoutId(new CompoundTag()).getInt("Cannon"), 0, "A non-pilot cannot fire the cannons");
+
+		VehicleNetwork.handle(pilot, new VehicleNetwork.Control(ship.getId(), VehicleNetwork.FIRE | VehicleNetwork.RIGHT, 0, 0));
+		ship.tick();
+		assertAwingShot(test, ship, pilot, rig, "CannonLeft");
+		test.runAfterDelay(1, () -> VehicleNetwork.handle(pilot, new VehicleNetwork.Control(ship.getId(), 0, 0, 0)));
+		test.runAfterDelay(6, () -> {
+			VehicleNetwork.handle(pilot, new VehicleNetwork.Control(ship.getId(), VehicleNetwork.FIRE, 0, 0));
+			ship.tick();
+			assertAwingShot(test, ship, pilot, rig, "CannonRight");
+
+			var snapshot = ship.saveWithoutId(new CompoundTag());
+			int gear = snapshot.getInt("LandingGear");
+			test.assertTrue(gear > 0 && gear < 40 && snapshot.getBoolean("GearRetracted"), "The gear is retracting over forty ticks");
+			var restored = type.create(level);
+			restored.load(snapshot);
+			test.assertTrue(restored.partTransform("FrontLegTop", 1).equals(ship.partTransform("FrontLegTop", 1), 0.0001F),
+					"A partially retracted leg reloads at its saved angle");
+			test.assertValueEqual(restored.saveWithoutId(new CompoundTag()).getInt("Cannon"), 2, "Cannon order persists");
+			for (int tick = gear; tick < 40; tick++)
+				restored.tick();
+			test.assertValueEqual(restored.saveWithoutId(new CompoundTag()).getInt("LandingGear"), 40, "Reloaded gear finishes retracting");
+		});
+		test.runAfterDelay(7, () -> {
+			var position = ship.position();
+			VehicleNetwork.handle(pilot, new VehicleNetwork.Control(ship.getId(), VehicleNetwork.FORWARD | VehicleNetwork.ROLL, 24, 12));
+			ship.tick();
+			test.assertTrue(ship.throttle() > 0 && ship.getY() > position.y && Math.abs(ship.rotated(new Vec3(0, 1, 0)).x) > 0.3,
+					"Pilot input applies throttle, pitch, and roll");
+			ship.positionRider(pilot);
+			test.assertTrue(pilot.position().distanceToSqr(ship.pilotPosition(1, 0)) < 0.0001, "The seat follows the banked ship");
+			pilot.stopRiding();
+			ship.discard();
+			test.succeed();
+		});
+	}
+
+	private static void assertAwingShot(GameTestHelper test, Ship ship, ServerPlayer pilot, P3dModel rig, String socket)
+	{
+		var anchor = rig.transform(socket);
+		var center = ship.position().add(0, ship.modelHeight(), 0);
+		var muzzle = center.add(ship.rotated(new Vec3(anchor.m30(), anchor.m31(), anchor.m32())));
+		var bolts = test.getLevel().getEntitiesOfClass(BlasterBolt.class, AABB.ofSize(muzzle, 0.1, 0.1, 0.1), bolt -> bolt.getOwner() == pilot);
+		test.assertValueEqual(bolts.size(), 1, "A bolt originates at " + socket);
+		var bolt = bolts.getFirst();
+		var convergence = center.add(ship.rotated(new Vec3(0, 0, -40)));
+		var expected = convergence.subtract(muzzle).normalize().scale(5);
+		test.assertTrue(expected.distanceToSqr(bolt.getDeltaMovement()) < 0.0001, "The bolt converges at forty blocks at full speed");
+		var state = bolt.saveWithoutId(new CompoundTag());
+		test.assertTrue(state.getBoolean("IgnoresWater") && state.getFloat("Damage") == 50 && state.getDouble("Range") == 100,
+				"The cannon retains the original water behavior, damage, and range");
+		bolt.discard();
 	}
 
 	@GameTest(template = "port_test_empty")

@@ -65,12 +65,13 @@ public final class BlasterBolt extends Projectile implements IEntityWithComplexS
 		launch(owner, damage, range);
 	}
 
-	public void launchFrom(LivingEntity owner, Vec3 origin, Vec3 direction, float damage, int range)
+	public void launchFrom(LivingEntity owner, Vec3 origin, Vec3 direction, float damage, int range, boolean ignoresWater)
 	{
 		float pitch = (float) -Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()));
 		float yaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
 		launch(owner, damage, range, pitch, yaw, SPEED);
 		color = Mth.hsvToRgb(0.98F, 1, 1);
+		this.ignoresWater = ignoresWater;
 		setPos(origin);
 	}
 

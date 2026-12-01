@@ -11,6 +11,7 @@ import dev.pswg.vehicles.Vehicles;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -27,6 +28,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
@@ -37,6 +40,7 @@ public final class VehicleClient
 {
 	private static final KeyMapping ROLL = new KeyMapping("key.pswg.ship_roll", InputConstants.Type.KEYSYM,
 			InputConstants.KEY_C, "category.pswg.keybinds");
+	private static final RenderType A_WING_LAYER = RenderType.entityTranslucent(Galaxies.id("textures/ship/awing_rz1.png"));
 	private static float yaw;
 	private static float pitch;
 	private static final Map<Ship, EngineSound> ENGINES = new HashMap<>();
@@ -50,11 +54,22 @@ public final class VehicleClient
 		public static void keys(RegisterKeyMappingsEvent event) { event.register(ROLL); }
 
 		@SubscribeEvent
+		public static void buffers(RegisterRenderBuffersEvent event) { event.registerRenderBuffer(A_WING_LAYER); }
+
+		@SubscribeEvent
 		public static void renderer(EntityRenderersEvent.RegisterRenderers event)
 		{
 			for (var kind : Vehicles.Kind.values())
 				event.registerEntityRenderer(Vehicles.type(kind), context -> new ShipRenderer(context, kind));
 		}
+	}
+
+	@SubscribeEvent
+	public static void finishAwingRender(RenderLevelStageEvent event)
+	{
+		// Blend the canopy over the pilot and other opaque geometry.
+		if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)
+			Minecraft.getInstance().renderBuffers().bufferSource().endBatch(A_WING_LAYER);
 	}
 
 	public static boolean collectMouse(double horizontal, double vertical)
@@ -102,7 +117,7 @@ public final class VehicleClient
 		ENGINES.values().removeIf(EngineSound::isStopped);
 		if (client.level != null && player != null)
 			for (var entity : client.level.entitiesForRendering())
-				if (entity instanceof Ship ship && ship.kind().flying() && ship.throttle() > 0.05F && !ENGINES.containsKey(ship)
+				if (entity instanceof Ship ship && ship.kind() == Vehicles.Kind.X_WING && ship.throttle() > 0.05F && !ENGINES.containsKey(ship)
 						&& ship.distanceToSqr(player) < 4096)
 				{
 					var sound = new EngineSound(ship);
@@ -130,14 +145,12 @@ public final class VehicleClient
 	private static final class ShipRenderer extends EntityRenderer<Ship>
 	{
 		private final Vehicles.Kind kind;
-		private final ResourceLocation model;
 		private final ResourceLocation texture;
 
 		private ShipRenderer(EntityRendererProvider.Context context, Vehicles.Kind kind)
 		{
 			super(context);
 			this.kind = kind;
-			model = Galaxies.id("ship/" + kind.id);
 			texture = Galaxies.id("textures/ship/" + kind.id + ".png");
 		}
 
@@ -150,12 +163,16 @@ public final class VehicleClient
 		@Override
 		public void render(Ship ship, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light)
 		{
-			var asset = P3dResources.MODELS.get(model);
+			var asset = P3dResources.MODELS.get(ship.model());
 			if (asset != null)
 			{
 				pose.pushPose();
+				pose.translate(0, ship.modelHeight(), 0);
 				pose.mulPose(ship.orientation(partial));
-				P3dRenderer.render(asset, pose, buffers, part -> texture, part -> ship.partTransform(part, partial), light, OverlayTexture.NO_OVERLAY);
+				if (kind == Vehicles.Kind.A_WING)
+					P3dRenderer.render(asset, pose, buffers.getBuffer(A_WING_LAYER), part -> ship.partTransform(part, partial), light, OverlayTexture.NO_OVERLAY);
+				else
+					P3dRenderer.render(asset, pose, buffers, part -> texture, part -> ship.partTransform(part, partial), light, OverlayTexture.NO_OVERLAY);
 				pose.popPose();
 			}
 		}

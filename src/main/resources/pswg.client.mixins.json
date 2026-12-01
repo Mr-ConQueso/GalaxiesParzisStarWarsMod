@@ -12,6 +12,7 @@
     "BlasterItemRendererMixin",
     "BlasterPlayerPoseMixin",
     "PlateArmPoseMixin",
+    "AwingPilotPoseMixin",
     "VehicleCameraMixin",
     "VehicleMouseMixin",
     "SpeciesPlayerRendererMixin",

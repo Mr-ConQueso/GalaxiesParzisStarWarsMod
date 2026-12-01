@@ -38,7 +38,8 @@ public final class Vehicles
 		for (Kind kind : Kind.values())
 		{
 			TYPES.put(kind, ENTITIES.register(kind.id, () -> EntityType.Builder.<Ship>of((type, level) -> new Ship(type, level, kind), MobCategory.MISC)
-					.sized(1F, 1F).eyeHeight(0.8F).clientTrackingRange(8).updateInterval(1).build(Galaxies.id(kind.id).toString())));
+					.sized(1F, kind == Kind.A_WING ? 4F : 1F).eyeHeight(kind == Kind.A_WING ? 3.8F : 0.8F)
+					.clientTrackingRange(8).updateInterval(1).build(Galaxies.id(kind.id).toString())));
 			SPAWNERS.put(kind, ITEMS.register("spawn_" + kind.id, () -> new Spawner(kind)));
 		}
 		TABS.register("vehicles", () -> CreativeModeTab.builder()
@@ -62,7 +63,8 @@ public final class Vehicles
 
 	public enum Kind
 	{
-		X_WING("xwing_t65b", 1, 0), LANDSPEEDER("landspeeder_x34", 2, 0.4), ZEPHYR("zephyr_j", 1, 0);
+		X_WING("xwing_t65b", 1, 0), LANDSPEEDER("landspeeder_x34", 2, 0.4), ZEPHYR("zephyr_j", 1, 0),
+		A_WING("awing_rz1", 1, 0);
 
 		public final String id;
 		public final int seats;
@@ -75,13 +77,14 @@ public final class Vehicles
 			this.hover = hover;
 		}
 
-		public boolean flying() { return this == X_WING; }
+		public boolean flying() { return this == X_WING || this == A_WING; }
 
 		Vec3 seat(int index)
 		{
 			return switch (this)
 			{
 				case X_WING -> new Vec3(0, 0, 3);
+				case A_WING -> new Vec3(0, -1, 0);
 				case LANDSPEEDER -> new Vec3(index == 0 ? -0.5 : 0.5, 0.1, 1.25);
 				case ZEPHYR -> new Vec3(0, 0.13, 0.45);
 			};
@@ -109,10 +112,10 @@ public final class Vehicles
 				var ship = type(kind).create(level);
 				if (ship == null)
 					return InteractionResult.FAIL;
-				var point = Vec3.atBottomCenterOf(context.getClickedPos().relative(context.getClickedFace())).add(0, kind.flying() ? 3 : 0, 0);
+				var point = Vec3.atBottomCenterOf(context.getClickedPos().relative(context.getClickedFace())).add(0, kind == Kind.X_WING ? 3 : 0, 0);
 				ship.setPos(point);
 				ship.setHeading(context.getRotation());
-				if (!ship.hullClear(point) || !level.addFreshEntity(ship))
+				if (!ship.canSpawn() || !level.addFreshEntity(ship))
 					return InteractionResult.FAIL;
 				context.getItemInHand().consume(1, context.getPlayer());
 			}

@@ -1,6 +1,7 @@
 package dev.pswg.mixin.client;
 
 import dev.pswg.vehicles.Ship;
+import dev.pswg.vehicles.Vehicles;
 import dev.pswg.vehicles.client.VehicleClient;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
@@ -25,7 +26,8 @@ public abstract class VehicleCameraMixin
 		if (!(entity.getVehicle() instanceof Ship ship) || !ship.kind().flying())
 			return;
 		var view = VehicleClient.view(ship, partial);
-		var cockpit = entity.getEyePosition(partial);
+		var cockpit = ship.kind() == Vehicles.Kind.A_WING
+				? ship.pilotPosition(partial, entity.getEyeHeight()) : entity.getEyePosition(partial);
 		setPosition(cockpit.x, cockpit.y, cockpit.z);
 		if (front)
 			setRotation(view.yaw() + 180, -view.pitch(), -view.roll());

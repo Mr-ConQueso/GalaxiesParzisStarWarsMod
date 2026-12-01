@@ -42,26 +42,33 @@ public final class Ship extends Entity
 	private static final EntityDataAccessor<Float> THROTTLE = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> WINGS = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> COCKPIT = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
-	private static final String[] CANNONS = { "CannonTopLeft", "CannonBottomLeft", "CannonTopRight", "CannonBottomRight" };
+	private static final EntityDataAccessor<Integer> LANDING_GEAR = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
+	private static final int GEAR_ANIMATION_TICKS = 40;
+	private static final String[] X_WING_CANNONS = { "CannonTopLeft", "CannonBottomLeft", "CannonTopRight", "CannonBottomRight" };
 	private static final String[] X_WING_WAKE_SOURCES = { "CannonTopLeft", "CannonBottomLeft", "CannonTopRight", "CannonBottomRight",
 			"EngineTopLeft", "EngineBottomLeft", "EngineTopRight", "EngineBottomRight" };
-	private static final ResourceLocation X_WING_MODEL = Galaxies.id("ship/xwing_t65b");
+	private static final String[] A_WING_CANNONS = { "CannonLeft", "CannonRight" };
+	private static final String[] A_WING_WAKE_SOURCES = { "CannonLeft", "CannonRight", "EngineLeft", "EngineRight", "EngineMiddle" };
 	private static final Vec3[] X_WING_HULL = { new Vec3(0, 0, -4.3), new Vec3(0, 0, -2), new Vec3(0, 0, 3.2),
 			new Vec3(-4.1, 0, -1.8), new Vec3(4.1, 0, -1.8), new Vec3(-2.2, 0, 0), new Vec3(2.2, 0, 0) };
 	private static final Vec3[] SPEEDER_HULL = { new Vec3(0, 0, -1.2), new Vec3(0, 0, 1.35) };
 
 	private final Vehicles.Kind kind;
+	private final ResourceLocation model;
 	private Quaternionf previousRotation = new Quaternionf();
 	private Quaternionf viewRotation = new Quaternionf();
 	private int previousWings;
 	private int previousCockpit;
+	private int previousGear;
 	private int clientWings;
 	private int clientCockpit;
+	private int clientGear;
 	private int cannon;
 	private int controls;
 	private float turnMomentum;
 	private boolean wingsOpen;
 	private boolean canopyOpen;
+	private boolean gearRetracted;
 	private long lastInput = -100;
 	private long lastShot = -100;
 	private Vec3 lerpTarget;
@@ -71,18 +78,26 @@ public final class Ship extends Entity
 	{
 		super(type, level);
 		this.kind = kind;
+		model = Galaxies.id("ship/" + kind.id);
 		blocksBuilding = true;
 		setNoGravity(true);
 	}
 
 	public Vehicles.Kind kind() { return kind; }
+	public ResourceLocation model() { return model; }
 	public float throttle() { return entityData.get(THROTTLE); }
 	public Entity pilot() { return getFirstPassenger(); }
+
+	public double modelHeight()
+	{
+		// The A-wing model pivots three blocks above its extended landing feet.
+		return kind == Vehicles.Kind.A_WING ? 3 : 0;
+	}
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder)
 	{
-		builder.define(ROTATION, new Quaternionf()).define(THROTTLE, 0F).define(WINGS, 0).define(COCKPIT, 0);
+		builder.define(ROTATION, new Quaternionf()).define(THROTTLE, 0F).define(WINGS, 0).define(COCKPIT, 0).define(LANDING_GEAR, 0);
 	}
 
 	@Override
@@ -119,12 +134,23 @@ public final class Ship extends Entity
 	}
 
 	@Override
+	protected void removePassenger(Entity passenger)
+	{
+		if (pilot() == passenger)
+		{
+			controls = 0;
+			lastInput = -100;
+		}
+		super.removePassenger(passenger);
+	}
+
+	@Override
 	protected void positionRider(Entity passenger, MoveFunction move)
 	{
 		int seat = getPassengers().indexOf(passenger);
 		if (seat < 0)
 			return;
-		var point = position().add(rotated(kind.seat(seat)));
+		var point = position().add(0, modelHeight(), 0).add(rotated(kind.seat(seat)));
 		move.accept(passenger, point.x, point.y, point.z);
 		if (kind.flying())
 		{
@@ -134,6 +160,12 @@ public final class Ship extends Entity
 		}
 		else if (passenger instanceof LivingEntity rider)
 			rider.setYBodyRot(getYRot());
+	}
+
+	public Vec3 pilotPosition(float partial, double height)
+	{
+		var offset = kind.seat(0).add(0, height, 0);
+		return getPosition(partial).add(0, modelHeight(), 0).add(new Vec3(orientation(partial).transform(offset.toVector3f())));
 	}
 
 	@Override
@@ -177,6 +209,23 @@ public final class Ship extends Entity
 	public Matrix4f partTransform(String name, float partial)
 	{
 		var transform = new Matrix4f();
+		if (kind == Vehicles.Kind.A_WING)
+		{
+			float angle = switch (name)
+			{
+				case "FrontLegTop" -> -100F;
+				case "FrontLegMid" -> 115F;
+				case "FrontLegBottom" -> -5.5F;
+				case "LeftLegTop", "RightLegTop" -> 70F;
+				case "LeftLegMid", "RightLegMid" -> -115F;
+				case "LeftLegBottom", "RightLegBottom" -> 45F;
+				case "FrontTrapdoor" -> 119F;
+				case "LeftTrapdoor", "RightTrapdoor" -> -110.1F;
+				default -> 0F;
+			};
+			float progress = eased(Mth.lerp(partial, previousGear, entityData.get(LANDING_GEAR)) / GEAR_ANIMATION_TICKS);
+			return transform.rotateX(angle * progress * Mth.DEG_TO_RAD);
+		}
 		if (!kind.flying())
 			return transform;
 		float open = eased(Mth.lerp(partial, previousWings, entityData.get(WINGS)) / 40F);
@@ -205,6 +254,7 @@ public final class Ship extends Entity
 		{
 			previousWings = entityData.get(WINGS);
 			previousCockpit = entityData.get(COCKPIT);
+			previousGear = entityData.get(LANDING_GEAR);
 			tickServer(server);
 		}
 		else
@@ -213,11 +263,13 @@ public final class Ship extends Entity
 			previousCockpit = clientCockpit;
 			clientWings = entityData.get(WINGS);
 			clientCockpit = entityData.get(COCKPIT);
+			previousGear = tickCount <= 1 ? entityData.get(LANDING_GEAR) : clientGear;
+			clientGear = entityData.get(LANDING_GEAR);
 			if (lerpSteps > 0)
 			{
 				var start = position();
 				setPos(start.lerp(lerpTarget, 1D / lerpSteps--));
-				if (kind == Vehicles.Kind.X_WING)
+				if (kind.flying())
 					wake(start, position());
 				else if (throttle() > 0.5F)
 					speederWake();
@@ -237,8 +289,13 @@ public final class Ship extends Entity
 
 		if (kind.flying())
 		{
-			wingsOpen = animate(WINGS, 40, wingsOpen, (input & VehicleNetwork.RIGHT) != 0);
-			canopyOpen = animate(COCKPIT, 20, canopyOpen, (input & VehicleNetwork.LEFT) != 0);
+			if (kind == Vehicles.Kind.A_WING)
+				gearRetracted = animate(LANDING_GEAR, GEAR_ANIMATION_TICKS, gearRetracted, (input & VehicleNetwork.RIGHT) != 0);
+			else
+			{
+				wingsOpen = animate(WINGS, 40, wingsOpen, (input & VehicleNetwork.RIGHT) != 0);
+				canopyOpen = animate(COCKPIT, 20, canopyOpen, (input & VehicleNetwork.LEFT) != 0);
+			}
 			if ((input & VehicleNetwork.FIRE) != 0 && pilot() instanceof Player player)
 				fire(level, player);
 		}
@@ -259,16 +316,25 @@ public final class Ship extends Entity
 		var speed = kind.flying() ? direction.scale(throttle)
 				: new Vec3(direction.x * throttle / 2, hoverMotion(direction, throttle), direction.z * throttle / 2);
 		var start = position();
-		int steps = Math.max(1, Mth.ceil(speed.length() / 0.35));
-		var step = speed.scale(1D / steps);
-		for (int i = 0; i < steps; i++)
+		if (kind == Vehicles.Kind.A_WING)
 		{
-			if (!hullClear(position().add(step)))
-			{
+			move(MoverType.SELF, speed);
+			if (horizontalCollision || verticalCollision)
 				entityData.set(THROTTLE, 0F);
-				break;
+		}
+		else
+		{
+			int steps = Math.max(1, Mth.ceil(speed.length() / 0.35));
+			var step = speed.scale(1D / steps);
+			for (int i = 0; i < steps; i++)
+			{
+				if (!hullClear(position().add(step)))
+				{
+					entityData.set(THROTTLE, 0F);
+					break;
+				}
+				move(MoverType.SELF, step);
 			}
-			move(MoverType.SELF, step);
 		}
 		setDeltaMovement(position().subtract(start));
 	}
@@ -282,7 +348,12 @@ public final class Ship extends Entity
 		return open;
 	}
 
-	boolean hullClear(Vec3 center)
+	boolean canSpawn()
+	{
+		return kind == Vehicles.Kind.A_WING ? level().noCollision(this, getBoundingBox()) : hullClear(position());
+	}
+
+	private boolean hullClear(Vec3 center)
 	{
 		if (!level().hasChunkAt(BlockPos.containing(center)) || !level().getWorldBorder().isWithinBounds(BlockPos.containing(center)))
 			return false;
@@ -319,17 +390,18 @@ public final class Ship extends Entity
 		int maxParticles = (int) (15 * speed * speed);
 		if (maxParticles == 0)
 			return;
-		var rig = P3dResources.MODELS.get(X_WING_MODEL);
+		var rig = P3dResources.MODELS.get(model);
 		if (rig == null)
 			return;
+		var emitters = kind == Vehicles.Kind.A_WING ? A_WING_WAKE_SOURCES : X_WING_WAKE_SOURCES;
 		double steps = 5 * speed + 1;
 		var offset = new Vector3f();
 		for (int step = 0; step <= steps; step++)
 		{
 			float partial = (float) (step / steps);
-			var center = from.lerp(to, partial);
+			var center = from.lerp(to, partial).add(0, modelHeight(), 0);
 			var rotation = orientation(partial);
-			for (String emitter : X_WING_WAKE_SOURCES)
+			for (String emitter : emitters)
 			{
 				var socket = rig.transform(emitter, part -> partTransform(part, partial));
 				if (socket == null)
@@ -418,17 +490,26 @@ public final class Ship extends Entity
 		if (level.getGameTime() - lastShot < 5)
 			return;
 		lastShot = level.getGameTime();
-		var rig = P3dResources.RIGS.get(Galaxies.id("ship/" + kind.id));
-		var matrix = rig == null ? null : rig.transform(CANNONS[cannon & 3], name -> partTransform(name, 1F));
-		var anchor = matrix == null ? new Vec3((cannon & 2) == 0 ? 4.2 : -4.2, 0.2, -4.8)
+		boolean aWing = kind == Vehicles.Kind.A_WING;
+		var cannons = aWing ? A_WING_CANNONS : X_WING_CANNONS;
+		int index = Math.floorMod(cannon, cannons.length);
+		var rig = P3dResources.RIGS.get(model);
+		var matrix = rig == null ? null : rig.transform(cannons[index], name -> partTransform(name, 1F));
+		if (matrix == null && aWing)
+			return;
+		var anchor = matrix == null ? new Vec3(index < 2 ? 4.2 : -4.2, 0.2, -4.8)
 				: new Vec3(matrix.m30(), matrix.m31(), matrix.m32());
 		cannon++;
-		var start = position().add(rotated(anchor));
-		var target = position().add(rotated(new Vec3(0, 0, -40)));
+		var center = position().add(0, modelHeight(), 0);
+		var start = center.add(rotated(anchor));
+		var target = center.add(rotated(new Vec3(0, 0, -40)));
 		var bolt = new BlasterBolt(Blasters.BOLT.get(), level);
-		bolt.launchFrom(player, start, target.subtract(start), 50, 100);
+		bolt.launchFrom(player, start, target.subtract(start), 50, 100, aWing);
 		if (level.addFreshEntity(bolt))
-			level.playSound(null, blockPosition(), Vehicles.CANNON.get(), SoundSource.PLAYERS, 1, 1);
+		{
+			float pitch = aWing ? 1 + (float) random.nextGaussian() / 10 : 1;
+			level.playSound(null, BlockPos.containing(center), Vehicles.CANNON.get(), SoundSource.PLAYERS, 1, pitch);
+		}
 	}
 
 	@Override
@@ -454,6 +535,11 @@ public final class Ship extends Entity
 		tag.putBoolean("WingsOpen", wingsOpen);
 		tag.putBoolean("CanopyOpen", canopyOpen);
 		tag.putInt("Cannon", cannon);
+		if (kind == Vehicles.Kind.A_WING)
+		{
+			tag.putInt("LandingGear", entityData.get(LANDING_GEAR));
+			tag.putBoolean("GearRetracted", gearRetracted);
+		}
 	}
 
 	@Override
@@ -470,5 +556,12 @@ public final class Ship extends Entity
 		wingsOpen = tag.contains("WingsOpen") ? tag.getBoolean("WingsOpen") : entityData.get(WINGS) == 40;
 		canopyOpen = tag.contains("CanopyOpen") ? tag.getBoolean("CanopyOpen") : entityData.get(COCKPIT) == 20;
 		cannon = tag.getInt("Cannon");
+		if (kind == Vehicles.Kind.A_WING)
+		{
+			int frame = Mth.clamp(tag.getInt("LandingGear"), 0, GEAR_ANIMATION_TICKS);
+			entityData.set(LANDING_GEAR, frame);
+			previousGear = frame;
+			gearRetracted = tag.getBoolean("GearRetracted");
+		}
 	}
 }
