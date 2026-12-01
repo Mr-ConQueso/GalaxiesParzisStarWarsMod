@@ -1,8 +1,10 @@
 package dev.pswg.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.JsonOps;
 import dev.pswg.Galaxies;
 import dev.pswg.blasters.BlasterBolt;
+import dev.pswg.blasters.BlasterDefinition;
 import dev.pswg.blasters.BlasterItem;
 import dev.pswg.blasters.BlasterNetwork;
 import dev.pswg.blasters.BlasterState;
@@ -80,6 +82,7 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
 
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -145,7 +148,7 @@ public final class LegacyGameTests
 	public static void legacyBlastersLoadAndUsePowerPacksAndOriginalModes(GameTestHelper test) throws IOException
 	{
 		var level = test.getLevel();
-		test.assertValueEqual(Blasters.PRESETS.size(), 17, "Every master blaster is registered");
+		test.assertValueEqual(Blasters.PRESETS.size() - Blasters.ARCHIVE_PRESETS.size(), 17, "Every master blaster is registered");
 		for (var entry : Blasters.PRESETS.entrySet())
 		{
 			var stack = entry.getValue().toStack();
@@ -184,6 +187,104 @@ public final class LegacyGameTests
 		float heat = BlasterItem.heat(stack, definition, now, 0);
 		test.assertTrue(heat > 0 && BlasterItem.heat(stack, definition, now + 150, 0) == 0, "Venting drains the legacy heat pool");
 		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void archivedBlastersHaveDistinctProfilesAndGripSockets(GameTestHelper test) throws IOException
+	{
+		var level = test.getLevel();
+		var damage = new HashSet<Float>();
+		var reloadTimes = new HashSet<Integer>();
+		int supportGrips = 0;
+		for (var name : Blasters.ARCHIVE_PRESETS)
+		{
+			var stack = Blasters.PRESETS.get(Galaxies.id(name)).toStack();
+			var definition = BlasterItem.definition(level, stack);
+			var encoded = BlasterDefinition.CODEC.encodeStart(JsonOps.INSTANCE, definition).getOrThrow();
+			test.assertValueEqual(BlasterDefinition.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow(), definition, name + " definition round trip");
+			var profile = definition.reload().orElseThrow();
+			test.assertTrue(reloadTimes.add(profile.ticks()) && damage.add(definition.stats().damage()), name + " has unique timing and damage");
+			test.assertTrue(BuiltInRegistries.ITEM.containsKey(profile.ammo()), name + " has registered ammunition");
+			test.assertTrue(BuiltInRegistries.ITEM.get(Galaxies.id(name + "_replica")) == stack.getItem(),
+					name + " resolves its old registry ID to the playable stack");
+			try (var stream = LegacyGameTests.class.getResourceAsStream("/assets/pswg/models/item/blaster/" + name + ".p3d"))
+			{
+				var mesh = P3dModel.read(stream, true);
+				var muzzle = mesh.transform("muzzle_flash");
+				test.assertTrue(muzzle != null && Math.abs(muzzle.m32() - mesh.modelBounds().minZ) < 0.02,
+						name + " has a forward muzzle seated at the barrel");
+				boolean hasSupport = mesh.transform("support_grip") != null;
+				test.assertTrue(hasSupport != definition.legacy().orElseThrow().oneHanded(), name + " grip matches its profile");
+				if (hasSupport)
+					supportGrips++;
+			}
+		}
+		test.assertValueEqual(reloadTimes.size(), 15, "All fifteen models are playable");
+		test.assertValueEqual(supportGrips, 11, "Eleven blasters have a support grip");
+		test.assertTrue(BuiltInRegistries.ITEM.get(Galaxies.id("a280c_replica")) == Blasters.PRESETS.get(Galaxies.id("a280")).get(),
+				"The duplicate A280C is an alias of the A-280");
+
+		var savedReplica = new CompoundTag();
+		savedReplica.putString("id", "pswg:westar_35_replica");
+		savedReplica.putInt("count", 2);
+		var restored = ItemStack.parse(level.registryAccess(), savedReplica).orElseThrow();
+		var player = serverPlayer(test);
+		player.setItemInHand(InteractionHand.MAIN_HAND, restored);
+		restored.getItem().inventoryTick(restored, level, player, 0, true);
+		test.assertTrue(restored.is(Blasters.PRESETS.get(Galaxies.id("westar_35")).get()) && restored.getCount() == 1
+				&& player.getInventory().countItem(restored.getItem()) == 2, "Saved replica stacks separate into working blasters");
+		var smallPack = CraftingInput.of(2, 1, List.of(new ItemStack(Items.COPPER_INGOT), new ItemStack(Items.REDSTONE)));
+		var heavyPack = CraftingInput.of(3, 1, List.of(Blasters.SMALL_POWER_PACK.toStack(), Blasters.SMALL_POWER_PACK.toStack(),
+				new ItemStack(Items.IRON_INGOT)));
+		for (var input : List.of(smallPack, heavyPack))
+		{
+			var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow();
+			var wanted = input == smallPack ? Blasters.SMALL_POWER_PACK : Blasters.HEAVY_POWER_PACK;
+			test.assertTrue(recipe.value().assemble(input, level.registryAccess()).is(wanted.get()), "Survival can craft " + wanted.getId());
+		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void archivedBlasterReloadsWithCorrectAmmoAndKeepsItsTimer(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var player = serverPlayer(test);
+		var stack = Blasters.PRESETS.get(Galaxies.id("z_6")).toStack();
+		var definition = BlasterItem.definition(level, stack);
+		player.setItemInHand(InteractionHand.OFF_HAND, stack);
+		stack.set(Blasters.SERIAL.get(), 91L);
+		var reload = new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.RELOAD, 91L);
+		var press = new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.PRESS, 91L);
+		player.getInventory().setItem(12, Blasters.SMALL_POWER_PACK.toStack(2));
+		BlasterNetwork.handleAction(player, reload);
+		test.assertTrue(!stack.has(Blasters.RELOAD_END.get()) && player.getInventory().getItem(12).getCount() == 2, "Wrong pack cannot reload");
+		player.getInventory().setItem(13, Blasters.HEAVY_POWER_PACK.toStack(2));
+		BlasterNetwork.handleAction(player, new BlasterNetwork.Action(InteractionHand.OFF_HAND, BlasterNetwork.Input.RELOAD, 90L));
+		test.assertTrue(!stack.has(Blasters.RELOAD_END.get()), "Stale serial cannot reload");
+		BlasterNetwork.handleAction(player, press);
+		int ticks = definition.reload().orElseThrow().ticks();
+		test.assertValueEqual(stack.get(Blasters.RELOAD_END.get()), level.getGameTime() + ticks, "Empty trigger starts the Z-6 timer");
+		BlasterNetwork.handleAction(player, press);
+		BlasterNetwork.handleAction(player, reload);
+		test.assertTrue(BlasterItem.state(stack).lastFired() == 0L && player.getInventory().getItem(13).getCount() == 1,
+				"An active reload consumes only one pack and prevents firing");
+		var restored = ItemStack.parse(level.registryAccess(), stack.save(level.registryAccess())).orElseThrow();
+		player.setItemInHand(InteractionHand.OFF_HAND, restored);
+		test.assertValueEqual(restored.get(Blasters.RELOAD_END.get()), stack.get(Blasters.RELOAD_END.get()), "Reload survives stack save and load");
+		test.runAfterDelay(ticks, () -> {
+			BlasterNetwork.handleAction(player, press);
+			test.assertValueEqual(restored.get(Blasters.AMMO.get()), definition.legacy().orElseThrow().mechanics().magazine() - 1,
+					"Reload completion fills the magazine and the shot uses one round");
+			var bolt = level.getEntitiesOfClass(BlasterBolt.class, player.getBoundingBox().inflate(2), entity -> entity.getOwner() == player)
+					.stream().findFirst().orElseThrow();
+			test.assertValueEqual(bolt.saveWithoutId(new CompoundTag()).getFloat("Damage"), definition.stats().damage(),
+					"The fired bolt carries the authored damage");
+			BlasterNetwork.handleAction(player, reload);
+			test.assertTrue(BlasterItem.reloading(restored, level.getGameTime()) && player.getInventory().getItem(13).isEmpty(),
+					"Manual reload accepts a partial magazine");
+			test.succeed();
+		});
 	}
 
 	@GameTest(template = "port_test_empty")

@@ -8,6 +8,8 @@ Use a fresh world with Minecraft 1.21.1 and Java 21. Put the PSWG JAR and Curios
 
 Equip jetpacks and backpacks in the Back slot in the Curios inventory. By default, G opens Curios and B toggles blaster patrol posture.
 
+Find the 15 archived blasters in the PSWG Blasters tab. J reloads them in survival, and pressing the trigger with an empty magazine also starts a reload. Ammo types and reload times are listed in the [blaster profiles](ASSET_COLLECTION.md#blasters).
+
 ## Development
 
 Use Java 21 and the included Gradle wrapper.

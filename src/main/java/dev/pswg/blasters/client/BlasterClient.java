@@ -28,6 +28,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -56,6 +57,8 @@ public final class BlasterClient
 			InputConstants.Type.KEYSYM, InputConstants.KEY_V, "category.pswg.keybinds");
 	private static final KeyMapping LEGACY_VENT = new KeyMapping("key.pswg.legacy_blaster_vent",
 			InputConstants.Type.KEYSYM, InputConstants.KEY_R, "category.pswg.keybinds");
+	private static final KeyMapping RELOAD = new KeyMapping("key.pswg.blaster_reload",
+			InputConstants.Type.KEYSYM, InputConstants.KEY_J, "category.pswg.keybinds");
 	private static final KeyMapping MODE = new KeyMapping("key.pswg.blaster_mode",
 			InputConstants.Type.KEYSYM, InputConstants.KEY_Z, "category.pswg.keybinds");
 	private static final KeyMapping PATROL = new KeyMapping("key.pswg.toggle_patrol_posture",
@@ -81,6 +84,7 @@ public final class BlasterClient
 		{
 			event.register(VENT);
 			event.register(LEGACY_VENT);
+			event.register(RELOAD);
 			event.register(MODE);
 			event.register(PATROL);
 		}
@@ -178,6 +182,7 @@ public final class BlasterClient
 			attackDown = false;
 			while (VENT.consumeClick()) {}
 			while (LEGACY_VENT.consumeClick()) {}
+			while (RELOAD.consumeClick()) {}
 			while (MODE.consumeClick()) {}
 			while (PATROL.consumeClick()) {}
 			return;
@@ -187,6 +192,8 @@ public final class BlasterClient
 			send(player, BlasterNetwork.Input.VENT);
 		if (LEGACY_VENT.consumeClick())
 			ventLegacy(player);
+		if (RELOAD.consumeClick())
+			send(player, BlasterNetwork.Input.RELOAD);
 		if (PATROL.consumeClick())
 			send(player, BlasterNetwork.Input.PATROL);
 		if (MODE.consumeClick() && !dev.pswg.sabers.client.SaberClient.send(player))
@@ -209,7 +216,7 @@ public final class BlasterClient
 			attackDown = true;
 			nextRepeat = now + 1;
 		}
-		else if (now >= nextRepeat && BlasterItem.state(stack).fireCooldown() <= now)
+		else if (now >= nextRepeat && BlasterItem.state(stack).fireCooldown() <= now && !BlasterItem.reloading(stack, now))
 		{
 			var definition = BlasterItem.definition(client.level, stack);
 			if (definition != null)
@@ -348,11 +355,24 @@ public final class BlasterClient
 				graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-90));
 				drawHeat(graphics, LEGACY_HUD, 0, 0, held, heldDefinition, time, partial);
 				graphics.pose().popPose();
+				if (!player.hasInfiniteMaterials() && heldDefinition.reload().isPresent())
+					drawAmmo(graphics, held, time, hand == InteractionHand.MAIN_HAND ? 34 : width - 34, (height + HUD_WIDTH) / 2 + 5);
 			}
 		}
 		else
+		{
 			drawHeat(graphics, texture, (width - HUD_WIDTH) / 2, height / 2 + 30, stack, definition, time, partial);
+			if (!player.hasInfiniteMaterials() && definition.reload().isPresent())
+				drawAmmo(graphics, stack, time, width / 2, height / 2 + 35);
+		}
 		RenderSystem.disableBlend();
+	}
+
+	private static void drawAmmo(GuiGraphics graphics, ItemStack stack, long time, int x, int y)
+	{
+		var label = BlasterItem.reloading(stack, time) ? Component.translatable("hud.pswg.blaster.reloading")
+				: Component.literal(Integer.toString(stack.getOrDefault(Blasters.AMMO.get(), 0)));
+		graphics.drawCenteredString(Minecraft.getInstance().font, label, x, y, 0xFFFFFF);
 	}
 
 	private static void drawHeat(GuiGraphics graphics, ResourceLocation texture, int x, int y, ItemStack stack,
@@ -361,11 +381,18 @@ public final class BlasterClient
 		var state = BlasterItem.state(stack);
 		float heat = BlasterItem.heat(stack, definition, time, partial);
 		float overcharge = BlasterItem.overcharge(state, definition, time, partial);
+		var reload = definition.reload().orElse(null);
+		float reloading = reload == null ? 0 : Math.max(0, stack.getOrDefault(Blasters.RELOAD_END.get(), 0L) - time - partial);
 		float ready = definition.legacy().isEmpty() ? 0 : Math.max(0, stack.getOrDefault(Blasters.READY.get(), 0L) - time - partial);
-		if (heat == 0 && overcharge == 0 && ready == 0 && definition.legacy().isPresent())
+		if (heat == 0 && overcharge == 0 && ready == 0 && reloading == 0 && definition.legacy().isPresent())
 			return;
 		graphics.blit(texture, x, y, 0, 0, HUD_WIDTH, 3);
-		if (ready > 0)
+		if (reloading > 0)
+		{
+			graphics.blit(texture, x, y, 0, 32, HUD_WIDTH, 3);
+			drawCursor(graphics, texture, x, y, 1F - reloading / reload.ticks());
+		}
+		else if (ready > 0)
 		{
 			graphics.blit(texture, x, y, 0, 32, HUD_WIDTH, 3);
 			drawCursor(graphics, texture, x, y, ready / Math.max(1, definition.legacy().get().mechanics().readyTime()));

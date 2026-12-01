@@ -1,0 +1,59 @@
+{
+  "stats": {
+    "damage": 9.2,
+    "range": 84,
+    "automaticRepeatDelay": 12,
+    "fireSound": "pswg:blaster.fire.dh17",
+    "heat": {
+      "capacity": 106,
+      "perRound": 18,
+      "drainSpeed": 4,
+      "overheatPenalty": 36,
+      "overheatDrainSpeed": 3,
+      "passiveCooldownDelay": 12,
+      "overchargeBonus": 44
+    },
+    "cooling": {
+      "primaryBypassTime": 0.7,
+      "primaryBypassTolerance": 0.07,
+      "secondaryBypassTime": 0.3,
+      "secondaryBypassTolerance": 0.04
+    }
+  },
+  "attachments": {
+    "hud": "pswg:legacy",
+    "defaults": {},
+    "options": {}
+  },
+  "legacy": {
+    "archetype": "rifle",
+    "modes": [
+      "semi_automatic"
+    ],
+    "mechanics": {
+      "zoom": 3.1,
+      "aimSpeed": -0.45,
+      "readyTime": 7,
+      "magazine": 14,
+      "burstInterval": 4,
+      "burstSize": 3,
+      "burstGap": 3,
+      "recoilX": 1.7,
+      "recoilY": 4.2,
+      "spreadX": 1.7,
+      "spreadY": 1.25,
+      "water": "none"
+    },
+    "beam": {
+      "color": 16742692,
+      "length": 1.0,
+      "radius": 1.0,
+      "falloff": 5,
+      "pyrotechnics": false
+    }
+  },
+  "reload": {
+    "ammo": "pswg:small_power_pack",
+    "ticks": 37
+  }
+}

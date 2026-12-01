@@ -51,18 +51,44 @@ The three new creatures are available through the PSWG Spawn Eggs tab and `/summ
 | `models/Blocks/Imperial Console`, `Tall Console`, `Wall Consoles`, and `Vases` | Three Imperial consoles, two tall consoles, four wall consoles, seven standard vase models, and two smaller Vase 3 models. |
 | Crate, utility, and light models | Companion and Double Companion crates, Padded Crate, Imperial Cube Crate, Octagonal Crate, Waffle Crate, Mos Eisley Barrel, Large Square Pipe, Tube Machine, both doors, Floor Cluster Light, Hoth Ceiling Light, Seismic Sensor, GX-1 and GX-7. The Tatooine Home Door uses `door2x3.fbx` and its mapped texture at a two-block scale. The three outdoor machines, Hoth light and Scrap Heap use recolored UV templates. The Waffle Crate and floor light use existing PSWG surfaces. The Tube Machine uses the 1.7.10 runtime model and texture. |
 | `models/items` and `textures/items/Paint Gun` | Bacta Bomb, C1 Personal Commlink, Commtech Reader, Electrobinoculars, Sonic Imploder, Tracking Fob, and 17 paint gun appearances. |
-| `models/blasters` | Sixteen display replicas, including A280C, DC-17m, E-11D, E-22, Galaar-15, both WESTAR models, the BARM-ST12, CR-2, LL-30, SX-21, CX-55, both Relby models, TL-50, and Z-6. The E-11D replica uses the authored mesh and has no test preset. |
+| `models/blasters` | The 15 distinct models are playable in Blasters. The A280C export maps to the existing A-280. See the [blaster profiles](#blasters). |
 | `models/sabers` | Padawan Kenobi, Malachor, Old Republic, Stellan Gios, and Senate hilts, plus the four emitter and three grip models. The Stellan and `highRepSaber` projects use the same modeled hilt. |
 
-The 47 modeled blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The 53 modeled props are in Items. Survival recipes need acquisition design.
+The 47 modeled blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The 37 remaining modeled props are in Items. Survival recipes need acquisition design.
 
 | Remaining behavior or source | Missing pieces and implementation path |
 | --- | --- |
 | Bunk, chairs, door, and containers | Add sleeping and seating interactions or reuse the sliding-door controller and crate inventory types once their intended behavior is chosen. The current forms are decorative. |
 | GX-1, GX-7, antenna, dish, seismic sensor, consoles, and workshop bench | Decide the production recipes, signal range, redstone behavior, and/or UI. The GX-8 controller already supplies moisture generation and persistence. The existing cutter, mixer, and workbench provide placement and menu patterns. |
 | Handheld gadgets | The Bacta Bomb needs an effect and delivery rules. The Sonic Imploder needs a charge definition, sound, and effect. The comlink, Commtech Reader and Tracking Fob need interaction targets and tracked state. Electrobinoculars need a zoom overlay and controls. The paint gun needs a palette, target validation, and a way to acquire or spend paint. |
-| New blaster and saber models | Build blaster definitions and attachment fits with aligned muzzle and support-hand sockets, and record recoil, reload, sound, and FX choices. The WESTAR example supplies a datapack starting point. New functional sabers need emitter sockets, blade style and forge presets. The emitter and grip parts also need an assembly format. |
+| New saber models | Functional sabers need emitter sockets, blade styles, and forge presets. The emitter and grip parts also need an assembly format. |
 | Existing blocks and items with multiple exports | The plate, 23 servings, 33 current drink pairs, drills and parts, grenade piles, current workbenches, crates, repeller, lamp, scaffold, hangar and cluster lights, and cable coupling already have runtime models. The collected `.blend`, `.bbmodel`, OBJ, P3D, and identical aliases are useful to edit the same families. The EMP art is a sprite without a dedicated mesh or gameplay definition. |
+
+## Blasters
+
+The A280C OBJ matches the A-280 model after aligning the axes. Their textures are pixel-identical and their source muzzle sockets resolve to the same position. E-11D and E-22 have distinct meshes from the released E-11. The Galaar-15 has its own pistol preset and also supplies the art for the generic datapack blaster.
+
+The PSWG Blasters tab supplies the new guns and both power packs. The 15 new items are Creative acquisitions. In survival, J starts a timed reload. Pulling the trigger on empty also starts one if the matching power pack is in the inventory. Left-click fires, right-click aims, Z changes mode, and R vents. The two packs have shapeless recipes. Copper and redstone yield two Small Power Packs, and two Small Power Packs plus an iron ingot yield one Heavy Power Pack.
+
+| Blaster | Damage per bolt | Rounds per pack | Reload | Pack | Grip |
+| --- | ---: | ---: | ---: | --- | --- |
+| DC-17m | 7.4 | 32 | 1.90 s | Small | Two-handed |
+| E-11D | 8.0 | 36 | 2.15 s | Small | Two-handed |
+| E-22 | 8.8 | 44 | 2.40 s | Heavy | Two-handed |
+| Galaar-15 | 4.8 | 18 | 1.05 s | Small | Pistol |
+| WESTAR-35 | 5.6 | 16 | 1.20 s | Small | Pistol |
+| WESTAR Carbine | 6.2 | 27 | 1.65 s | Small | Two-handed |
+| BARM-ST12 | 9.2 | 14 | 1.85 s | Small | Two-handed |
+| CR-2 | 4.4 | 40 | 1.45 s | Small | Two-handed |
+| LL-30 | 6.7 | 12 | 1.35 s | Small | Pistol |
+| SX-21 | 13.0 | 8 | 2.55 s | Heavy | Two-handed |
+| CX-55 | 15.0 | 10 | 2.70 s | Small | Two-handed |
+| Relby K-23 | 5.0 | 20 | 0.90 s | Small | Pistol |
+| Relby V-10 | 10.1 | 22 | 2.25 s | Small | Two-handed |
+| TL-50 | 7.1 | 60 | 2.85 s | Heavy | Two-handed |
+| Z-6 | 3.8 | 90 | 3.20 s | Heavy | Two-handed |
+
+The models use P3D meshes aligned at each trigger grip, with a muzzle socket and a support-hand socket where applicable. Both WESTAR meshes use the painted textures from `models/blasters/_Example`. The two-handed poses fit either firing hand when the other hand is empty. The old replica IDs resolve to the playable items, and an existing stack separates into individual blasters when carried.
 
 ## Wearables
 

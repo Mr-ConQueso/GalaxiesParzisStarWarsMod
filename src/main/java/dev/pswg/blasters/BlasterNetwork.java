@@ -33,7 +33,7 @@ public final class BlasterNetwork
 {
 	static void register(RegisterPayloadHandlersEvent event)
 	{
-		var registrar = event.registrar("2");
+		var registrar = event.registrar("3");
 		registrar.playToServer(Action.TYPE, Action.STREAM, (payload, context) -> {
 			if (context.player() instanceof ServerPlayer player)
 				handleAction(player, payload);
@@ -93,6 +93,7 @@ public final class BlasterNetwork
 			case VENT -> BlasterItem.vent(player.serverLevel(), player, stack);
 			case MODE -> BlasterItem.cycleMode(player.serverLevel(), player, stack);
 			case PATROL -> BlasterItem.togglePatrol(player, stack);
+			case RELOAD -> BlasterItem.requestReload(player.serverLevel(), player, stack);
 		}
 	}
 
@@ -198,7 +199,7 @@ public final class BlasterNetwork
 
 	public enum Input
 	{
-		PRESS, REPEAT, VENT, MODE, PATROL
+		PRESS, REPEAT, VENT, MODE, PATROL, RELOAD
 	}
 
 	public record Action(InteractionHand hand, Input kind, long serial) implements CustomPacketPayload

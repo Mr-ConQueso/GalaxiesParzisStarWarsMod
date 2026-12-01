@@ -79,9 +79,7 @@ public final class DecorativeContent
 				"paint_gun", "black_paint_gun", "blue_paint_gun", "brown_paint_gun", "cyan_paint_gun", "dark_gray_paint_gun",
 				"green_paint_gun", "light_blue_paint_gun", "light_gray_paint_gun", "lime_paint_gun", "magenta_paint_gun",
 				"orange_paint_gun", "pink_paint_gun", "purple_paint_gun", "red_paint_gun", "white_paint_gun", "yellow_paint_gun",
-				"dc17m_replica", "e11d_replica", "e22_replica", "galaar_15_replica", "westar_35_replica", "westar_carbine_replica",
-				"barm_st12_replica", "cr_2_replica", "ll_30_replica", "sx_21_replica", "cx_55_replica", "relby_k_23_replica",
-				"relby_v_10_replica", "tl_50_replica", "z_6_replica", "a280c_replica", "padawan_kenobi_hilt", "malachor_hilt",
+				"padawan_kenobi_hilt", "malachor_hilt",
 				"old_republic_hilt", "stellan_gios_hilt", "senate_hilt", "saber_emitter_1", "saber_emitter_2", "saber_emitter_3",
 				"saber_emitter_4", "saber_grip_1", "saber_grip_2", "saber_grip_3", "mm9_rocket", "z6_av_rocket"))
 			ITEMS.registerSimpleItem(id);

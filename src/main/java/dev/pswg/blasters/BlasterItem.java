@@ -5,6 +5,7 @@ import dev.pswg.blasters.LegacyBlaster.FiringMode;
 import dev.pswg.Galaxies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Stream;
 
@@ -187,13 +189,14 @@ public final class BlasterItem extends Item
 	private static boolean fire(ServerLevel level, Player player, ItemStack stack, boolean repeated, InteractionHand hand)
 	{
 		var definition = definition(level, stack);
-		if (definition == null || player.getVehicle() instanceof dev.pswg.vehicles.Ship)
+		if (definition == null || stack.getCount() != 1 || player.getVehicle() instanceof dev.pswg.vehicles.Ship)
 			return false;
 		var legacy = definition.legacy().orElse(null);
 		var state = state(stack);
 		long now = level.getGameTime();
-		if (state.fireCooldown() > now || stack.getOrDefault(Blasters.READY.get(), 0L) > now)
+		if (reloading(stack, now) || state.fireCooldown() > now || stack.getOrDefault(Blasters.READY.get(), 0L) > now)
 			return false;
+		finishReload(stack, definition, now);
 
 		float heat = heat(stack, definition, now, 0);
 		var stats = definition.stats();
@@ -230,7 +233,13 @@ public final class BlasterItem extends Item
 
 			if (!player.hasInfiniteMaterials() && ammo == 0)
 			{
-				ammo = reload(level, player, stack, definition, legacy);
+				if (definition.reload().isPresent())
+				{
+					if (startReload(level, player, stack, definition))
+						return false;
+					return dryFire(level, player, stack, state, now + interval);
+				}
+				ammo = loadLegacyPack(level, player, stack, definition, legacy);
 				if (ammo == 0)
 					return dryFire(level, player, stack, state, now + interval);
 			}
@@ -322,18 +331,69 @@ public final class BlasterItem extends Item
 		return false;
 	}
 
-	private static int reload(ServerLevel level, Player player, ItemStack stack, BlasterDefinition definition, LegacyBlaster legacy)
+	public static boolean reloading(ItemStack stack, long now)
 	{
+		return stack.getOrDefault(Blasters.RELOAD_END.get(), 0L) > now;
+	}
+
+	private static int magazineCapacity(ItemStack stack, BlasterDefinition definition, LegacyBlaster legacy)
+	{
+		return Mth.clamp(Math.round(legacy.mechanics().magazine() * multiplier(stack, definition, "magazine_multiplier")), 1, 4096);
+	}
+
+	static void requestReload(ServerLevel level, Player player, ItemStack stack)
+	{
+		var definition = definition(level, stack);
+		if (definition == null || stack.getCount() != 1 || definition.legacy().isEmpty() || definition.reload().isEmpty() || player.hasInfiniteMaterials())
+			return;
+		long now = level.getGameTime();
+		finishReload(stack, definition, now);
+		if (!reloading(stack, now) && stack.getOrDefault(Blasters.AMMO.get(), 0) < magazineCapacity(stack, definition, definition.legacy().get())
+				&& !startReload(level, player, stack, definition))
+			play(level, player, "dryfire", true);
+	}
+
+	private static boolean startReload(ServerLevel level, Player player, ItemStack stack, BlasterDefinition definition)
+	{
+		var profile = definition.reload().orElseThrow();
+		if (!consumePack(player, profile.ammo()))
+			return false;
+		setAiming(stack, false, definition);
+		stack.set(Blasters.STATE.get(), state(stack).withoutBurst());
+		stack.set(Blasters.RELOAD_END.get(), level.getGameTime() + profile.ticks());
+		play(level, player, "reload", true);
+		return true;
+	}
+
+	private static void finishReload(ItemStack stack, BlasterDefinition definition, long now)
+	{
+		if (!stack.has(Blasters.RELOAD_END.get()) || reloading(stack, now))
+			return;
+		stack.remove(Blasters.RELOAD_END.get());
+		definition.legacy().ifPresent(legacy -> stack.set(Blasters.AMMO.get(), magazineCapacity(stack, definition, legacy)));
+	}
+
+	private static int loadLegacyPack(ServerLevel level, Player player, ItemStack stack, BlasterDefinition definition, LegacyBlaster legacy)
+	{
+		if (!consumePack(player, Blasters.SMALL_POWER_PACK.getId()))
+			return 0;
+		play(level, player, "reload", true);
+		return Math.min(75, magazineCapacity(stack, definition, legacy));
+	}
+
+	private static boolean consumePack(Player player, ResourceLocation ammo)
+	{
+		var pack = BuiltInRegistries.ITEM.getOptional(ammo).orElse(null);
+		if (pack == null)
+			return false;
 		var inventory = player.getInventory();
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++)
-			if (inventory.getItem(slot).is(Blasters.SMALL_POWER_PACK.get()))
+			if (inventory.getItem(slot).is(pack))
 			{
 				inventory.removeItem(slot, 1);
-				play(level, player, "reload", true);
-				return Math.min(75, Math.max(1, Math.round(legacy.mechanics().magazine()
-						* multiplier(stack, definition, "magazine_multiplier"))));
+				return true;
 			}
-		return 0;
+		return false;
 	}
 
 	static void vent(ServerLevel level, Player player, ItemStack stack)
@@ -367,6 +427,17 @@ public final class BlasterItem extends Item
 	{
 		if (!(level instanceof ServerLevel server))
 			return;
+		if (stack.getCount() > 1 && owner instanceof Player player)
+		{
+			// Saved replicas could stack. Restore the extra items as unloaded individual blasters.
+			var extras = stack.split(stack.getCount() - 1);
+			extras.remove(Blasters.SERIAL.get());
+			extras.remove(Blasters.AMMO.get());
+			extras.remove(Blasters.READY.get());
+			extras.remove(Blasters.RELOAD_END.get());
+			extras.set(Blasters.STATE.get(), BlasterState.DEFAULT);
+			player.getInventory().placeItemBackInInventory(extras, false);
+		}
 		if (!stack.has(Blasters.SERIAL.get()))
 			stack.set(Blasters.SERIAL.get(), level.random.nextLong());
 		if (!(owner instanceof LivingEntity living))
@@ -379,6 +450,8 @@ public final class BlasterItem extends Item
 
 		if (definition == null || definition.legacy().isEmpty())
 			return;
+		long now = level.getGameTime();
+		finishReload(stack, definition, now);
 		if (!inHand)
 		{
 			stack.remove(Blasters.READY.get());
@@ -386,7 +459,6 @@ public final class BlasterItem extends Item
 				stack.set(Blasters.STATE.get(), state(stack).withoutBurst());
 			return;
 		}
-		long now = level.getGameTime();
 		if (!stack.has(Blasters.READY.get()))
 			stack.set(Blasters.READY.get(), now + definition.legacy().get().mechanics().readyTime());
 		if (living instanceof Player && state.overchargeStart() >= 0 && overcharge(state, definition, now, 0F) == 0F)
@@ -413,6 +485,8 @@ public final class BlasterItem extends Item
 			player.startUsingItem(InteractionHand.OFF_HAND);
 			return InteractionResultHolder.consume(player.getItemInHand(hand));
 		}
+		if (reloading(stack, level.getGameTime()))
+			return InteractionResultHolder.consume(stack);
 
 		boolean aiming = !player.isSprinting() && !state(stack).isAiming();
 		if (aiming && definition.legacy().isPresent())
@@ -482,9 +556,22 @@ public final class BlasterItem extends Item
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (Blasters.PRESETS.containsKey(stack.get(Blasters.ID.get())))
+		var id = stack.get(Blasters.ID.get());
+		if (Blasters.PRESETS.containsKey(id))
+		{
 			tooltip.add(Component.translatable("tooltip.pswg.blaster.controls", Component.keybind("key.pswg.blaster_mode"),
-					Component.keybind("key.pswg.primary_action")));
+					Component.keybind("key.pswg.legacy_blaster_vent")));
+			var definition = BlasterDefinitions.client().get(id);
+			if (definition != null && definition.reload().isPresent() && definition.legacy().isPresent())
+			{
+				var profile = definition.reload().get();
+				float damage = definition.stats().damage() * multiplier(stack, definition, "damage_multiplier");
+				tooltip.add(Component.translatable("tooltip.pswg.blaster.profile", String.format(Locale.ROOT, "%.1f", damage),
+						magazineCapacity(stack, definition, definition.legacy().get())));
+				tooltip.add(Component.translatable("tooltip.pswg.blaster.reload", Component.keybind("key.pswg.blaster_reload"),
+						Component.translatable(profile.ammo().toLanguageKey("item")), String.format(Locale.ROOT, "%.2f", profile.ticks() / 20F)));
+			}
+		}
 		else
 			tooltip.add(Component.translatable("text.pswg_blasters.vent_blaster")
 				.append(" · ").append(Component.keybind("key.pswg.primary_action")));

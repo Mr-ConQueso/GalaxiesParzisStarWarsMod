@@ -13,6 +13,7 @@ import dev.pswg.rendering.p3d.P3dRenderer;
 import dev.pswg.rendering.p3d.P3dResources;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -35,7 +36,7 @@ import java.util.HashMap;
 final class LegacyBlasterRenderer extends BlockEntityWithoutLevelRenderer
 {
 	private static final Matrix4f IDENTITY = new Matrix4f();
-	private static final float MODEL_SCALE = 0.2F;
+	static final float MODEL_SCALE = 0.2F;
 	static LivingEntity holder;
 
 	LegacyBlasterRenderer(Minecraft client)
@@ -76,7 +77,9 @@ final class LegacyBlasterRenderer extends BlockEntityWithoutLevelRenderer
 			applyDisplayPose(pose, model, display == ItemDisplayContext.GUI);
 		else
 		{
-			float size = display == ItemDisplayContext.GROUND ? 0.12F : 0.2F;
+			if (held && legacy != null && !legacy.oneHanded() && holder instanceof AbstractClientPlayer player)
+				applyThirdPersonGrip(client, player, arm, stack, model, pose);
+			float size = display == ItemDisplayContext.GROUND ? 0.12F : MODEL_SCALE;
 			pose.scale(size, size, size);
 		}
 
@@ -152,7 +155,9 @@ final class LegacyBlasterRenderer extends BlockEntityWithoutLevelRenderer
 			PoseStack pose, MultiBufferSource buffers, int light)
 	{
 		LocalPlayer player = client.player;
-		var socket = model.transform("off_hand");
+		var socket = model.transform("support_grip");
+		if (socket == null)
+			socket = model.transform("off_hand");
 		if (player == null || socket == null)
 			return;
 		var supportArm = leftHanded ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
@@ -173,6 +178,27 @@ final class LegacyBlasterRenderer extends BlockEntityWithoutLevelRenderer
 				&& player.isModelPartShown(leftHanded ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE))
 			renderArmPart(leftHanded ? body.rightSleeve : body.leftSleeve, pose, buffers, RenderType.entityTranslucent(skin), light);
 		pose.popPose();
+	}
+
+	private static void applyThirdPersonGrip(Minecraft client, AbstractClientPlayer player, HumanoidArm arm,
+			ItemStack stack, P3dModel model, PoseStack pose)
+	{
+		var socket = model.transform("support_grip");
+		if (socket == null || !(client.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer))
+			return;
+		var playerModel = renderer.getModel();
+		var grip = LegacyBlasterPose.twoHandedGrip(playerModel, player, arm, stack, socket);
+		if (grip == null)
+			return;
+		// Replace the vanilla hand-layer mount with the model-space wrist and weapon orientation.
+		var mount = new PoseStack();
+		playerModel.translateToHand(arm, mount);
+		mount.mulPose(Axis.XP.rotationDegrees(-90));
+		mount.mulPose(Axis.YP.rotationDegrees(180));
+		mount.translate((arm == HumanoidArm.LEFT ? -1 : 1) / 16F, 0.125F, -0.625F);
+		pose.mulPose(mount.last().pose().invert());
+		pose.translate(grip.primary().x, grip.primary().y, grip.primary().z);
+		pose.mulPose(grip.rotation());
 	}
 
 	private static void renderArmPart(ModelPart part, PoseStack pose, MultiBufferSource buffers, RenderType layer, int light)

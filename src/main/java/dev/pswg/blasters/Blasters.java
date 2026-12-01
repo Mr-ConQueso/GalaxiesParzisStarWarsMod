@@ -21,10 +21,11 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public final class Blasters
@@ -60,8 +61,13 @@ public final class Blasters
 			builder -> builder.persistent(Codec.intRange(0, 4096)).networkSynchronized(ByteBufCodecs.VAR_INT));
 	public static final Supplier<DataComponentType<Long>> READY = COMPONENTS.registerComponentType("ready_time",
 			builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
-	public static final Map<ResourceLocation, DeferredItem<BlasterItem>> PRESETS = legacyPresets();
+	public static final Supplier<DataComponentType<Long>> RELOAD_END = COMPONENTS.registerComponentType("reload_end",
+			builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+	public static final List<String> ARCHIVE_PRESETS = List.of("dc17m", "e11d", "e22", "galaar_15", "westar_35", "westar_carbine",
+			"barm_st12", "cr_2", "ll_30", "sx_21", "cx_55", "relby_k_23", "relby_v_10", "tl_50", "z_6");
+	public static final Map<ResourceLocation, DeferredItem<BlasterItem>> PRESETS = registerPresets();
 	public static final DeferredItem<Item> SMALL_POWER_PACK = LEGACY_ITEMS.registerSimpleItem("small_power_pack");
+	public static final DeferredItem<Item> HEAVY_POWER_PACK = LEGACY_ITEMS.registerSimpleItem("heavy_power_pack");
 
 	public static final DeferredItem<BlasterItem> ITEM = ITEMS.register("blaster",
 			() -> new BlasterItem(new Item.Properties().stacksTo(1).component(ID.get(), MISSING).component(STATE.get(), BlasterState.DEFAULT)));
@@ -86,6 +92,7 @@ public final class Blasters
 					definitions.entrySet().stream().filter(entry -> !PRESETS.containsKey(entry.getKey())).sorted(Map.Entry.comparingByKey())
 							.forEach(entry -> output.accept(BlasterItem.createStack(entry.getKey(), entry.getValue())));
 					output.accept(SMALL_POWER_PACK.get());
+					output.accept(HEAVY_POWER_PACK.get());
 				}).build());
 		for (String name : new String[]{"fire.e11", "reload", "dryfire", "bypass.primary", "bypass.secondary",
 				"bypass.secondary_end", "bypass.failed", "vent", "overheat"})
@@ -129,16 +136,21 @@ public final class Blasters
 		NeoForge.EVENT_BUS.addListener(BlasterNetwork::syncPatrol);
 	}
 
-	private static Map<ResourceLocation, DeferredItem<BlasterItem>> legacyPresets()
+	private static Map<ResourceLocation, DeferredItem<BlasterItem>> registerPresets()
 	{
 		var items = new LinkedHashMap<ResourceLocation, DeferredItem<BlasterItem>>();
-		for (String id : new String[] { "a280", "bowcaster", "ca87", "cycler", "dc15", "dc15a", "dh17", "dl18", "dl44",
-				"dlt19", "e11", "ee3", "jawa_ion", "rk3", "rt97c", "se14c", "t21" })
+		var ids = new ArrayList<>(List.of("a280", "bowcaster", "ca87", "cycler", "dc15", "dc15a", "dh17", "dl18", "dl44",
+				"dlt19", "e11", "ee3", "jawa_ion", "rk3", "rt97c", "se14c", "t21"));
+		ids.addAll(ARCHIVE_PRESETS);
+		for (String id : ids)
 		{
 			var model = Galaxies.id(id);
 			items.put(model, LEGACY_ITEMS.register("blaster_" + id,
 					() -> new BlasterItem(new Item.Properties().stacksTo(1).component(ID.get(), model).component(STATE.get(), BlasterState.DEFAULT))));
 		}
+		for (String id : ARCHIVE_PRESETS)
+			LEGACY_ITEMS.addAlias(Galaxies.id(id + "_replica"), Galaxies.id("blaster_" + id));
+		LEGACY_ITEMS.addAlias(Galaxies.id("a280c_replica"), Galaxies.id("blaster_a280"));
 		return java.util.Collections.unmodifiableMap(items);
 	}
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "pswg:small_power_pack"
+    },
+    {
+      "item": "pswg:small_power_pack"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "id": "pswg:heavy_power_pack",
+    "count": 1
+  }
+}

@@ -9,13 +9,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public record BlasterDefinition(Stats stats, Attachments attachments, Optional<LegacyBlaster> legacy)
+public record BlasterDefinition(Stats stats, Attachments attachments, Optional<LegacyBlaster> legacy, Optional<ReloadProfile> reload)
 {
 	public static final Codec<BlasterDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Stats.CODEC.fieldOf("stats").forGetter(BlasterDefinition::stats),
 			Attachments.CODEC.fieldOf("attachments").forGetter(BlasterDefinition::attachments),
-			LegacyBlaster.CODEC.optionalFieldOf("legacy").forGetter(BlasterDefinition::legacy)
+			LegacyBlaster.CODEC.optionalFieldOf("legacy").forGetter(BlasterDefinition::legacy),
+			ReloadProfile.CODEC.optionalFieldOf("reload").forGetter(BlasterDefinition::reload)
 	).apply(instance, BlasterDefinition::new));
+
+	public record ReloadProfile(ResourceLocation ammo, int ticks)
+	{
+		public static final Codec<ReloadProfile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				ResourceLocation.CODEC.fieldOf("ammo").forGetter(ReloadProfile::ammo),
+				Codec.intRange(1, 200).fieldOf("ticks").forGetter(ReloadProfile::ticks)
+		).apply(instance, ReloadProfile::new));
+	}
 
 	public record Stats(float damage, int range, int automaticRepeatDelay, ResourceLocation fireSound, Heat heat, Cooling cooling)
 	{
