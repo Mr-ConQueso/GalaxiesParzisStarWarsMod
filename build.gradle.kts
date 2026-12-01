@@ -3,15 +3,17 @@ import java.util.regex.Pattern
 
 plugins {
 	id("fabric-loom") version "0.9-SNAPSHOT"
-	id("io.github.juuxel.loom-quiltflower") version "1.3.0"
 	id("maven-publish")
 }
 
 repositories {
 	mavenCentral()
 
-	maven(url = "https://ladysnake.jfrog.io/artifactory/mods") {
+	maven(url = "https://maven.ladysnake.org/releases") {
 		name = "Ladysnake Mods"
+		content {
+			includeGroup("io.github.onyxstudios.Cardinal-Components-API")
+		}
 	}
 
 	maven(url = "https://maven.terraformersmc.com/releases") {
@@ -59,10 +61,6 @@ fun getVersionName(): String
             return "${m.group(1)}$pre+${m.group(2)}"
     }
 	return version
-}
-
-quiltflower {
-	quiltflowerVersion.set("1.5.0")
 }
 
 loom {
