@@ -9,7 +9,7 @@
         "item": "minecraft:item/translucent",
         "entity": "minecraft:entity/translucent"
       },
-      "tintIndex": 1,
+      "tintIndex": -1,
       "lightEmission": 0,
       "doubleSided": true
     },
@@ -2706,14 +2706,14 @@
           0
         ],
         "translation": [
-          0,
-          0,
-          0
+          6.0,
+          0.0,
+          4.125
         ],
         "scale": [
-          1,
-          1,
-          1
+          0.75,
+          0.75,
+          0.75
         ]
       },
       "thirdperson_lefthand": {
@@ -2723,14 +2723,14 @@
           0
         ],
         "translation": [
-          0,
-          0,
-          0
+          -6.0,
+          0.0,
+          4.125
         ],
         "scale": [
-          1,
-          1,
-          1
+          0.75,
+          0.75,
+          0.75
         ]
       },
       "firstperson_righthand": {
@@ -2740,7 +2740,7 @@
           0
         ],
         "translation": [
-          0,
+          16,
           0,
           0
         ],
@@ -2774,9 +2774,9 @@
           0
         ],
         "translation": [
-          0,
-          0,
-          0
+          8,
+          4.25,
+          5
         ],
         "scale": [
           1,
@@ -2854,6 +2854,9 @@
       }
     },
     "gui_light": "side",
-    "ambientocclusion": true
+    "ambientocclusion": true,
+    "textures": {
+      "particle": "pswg:item/glass_bottle_2"
+    }
   }
 }

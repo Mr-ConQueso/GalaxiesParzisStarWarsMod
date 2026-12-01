@@ -2,10 +2,12 @@ package dev.pswg.gametest;
 
 import com.mojang.authlib.GameProfile;
 import dev.pswg.Galaxies;
+import dev.pswg.container.ArmorContent;
 import dev.pswg.container.CoreComponents;
 import dev.pswg.container.DrinkItems;
 import dev.pswg.container.GalaxiesBlocks;
 import dev.pswg.container.GalaxiesItems;
+import dev.pswg.gadgets.Demolitions;
 import dev.pswg.gadgets.WorkstationRecipes;
 import dev.pswg.gadgets.Workstations;
 import dev.pswg.gadgets.brewing.BrewingMap;
@@ -20,6 +22,7 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,7 +31,9 @@ import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,12 +47,58 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.OptionalInt;
 import java.util.UUID;
 
 @GameTestHolder(Galaxies.MODID)
 @PrefixGameTestTemplate(false)
 public final class WorkstationGameTests
 {
+	@GameTest(template = "port_test_empty")
+	public static void mixerOpeningConsumesHeldItemInteraction(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var pos = new BlockPos(1, 1, 1);
+		var absolute = test.absolutePos(pos);
+		test.setBlock(pos, Workstations.MIXER.get());
+		var player = new ServerPlayer(level.getServer(), level,
+				new GameProfile(UUID.randomUUID(), "mixer-test"), ClientInformation.createDefault())
+		{
+			@Override
+			public OptionalInt openMenu(MenuProvider provider)
+			{
+				containerMenu = provider.createMenu(1, getInventory(), this);
+				return OptionalInt.of(1);
+			}
+		};
+		player.setPos(Vec3.atBottomCenterOf(absolute.south()));
+		var stack = new ItemStack(Items.STONE);
+		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+		var hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+		var result = player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, hit);
+		test.assertValueEqual(result, InteractionResult.CONSUME, "Opening the mixer consumes the click");
+		test.assertTrue(player.containerMenu instanceof MixerMenu, "The interaction opens the mixer menu");
+		test.assertTrue(stack.is(Items.STONE) && stack.getCount() == 1, "The held block stays in the player's hand");
+		test.assertBlockPresent(Blocks.AIR, pos.above());
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void gearTabShowsArmorAndGadgetTools(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var tab = BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(GalaxiesItems.GEAR_TAB);
+		tab.buildContents(new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), false, level.registryAccess()));
+		test.assertTrue(tab.contains(ArmorContent.STORM_TROOPER.helmet().toStack()), "Gear includes Core armor");
+		test.assertTrue(tab.contains(GalaxiesItems.BESKAR_PICKAXE.toStack()), "Gear includes Core tools");
+		test.assertTrue(tab.contains(Demolitions.CRYOBAN.toStack()) && tab.contains(Demolitions.MINE.toStack()), "Gear includes grenades and mines");
+		test.assertTrue(tab.contains(Workstations.CUTTER.toStack()) && tab.contains(Workstations.SPANNER.toStack())
+				&& tab.contains(Workstations.CALIBRATOR.toStack()), "Gear includes the three scrapping tools");
+		for (var parts : DrillParts.creativeVariants())
+			test.assertTrue(tab.contains(ExtractionDrill.configuredStack(parts)), "Gear includes every configured extractor");
+		test.succeed();
+	}
+
 	@GameTest(template = "port_test_empty")
 	public static void mixerMovesOnMapAndBottlesPersistedAdditions(GameTestHelper test)
 	{

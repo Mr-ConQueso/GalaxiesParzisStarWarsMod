@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "particle": "pswg_gadgets:block/model/cryoban_grenade_block"
+  },
+  "loader": "pswg:g3d",
+  "g3d": "pswg_gadgets:block/cryoban_grenade_block_5",
+  "render_type": "minecraft:cutout"
+}

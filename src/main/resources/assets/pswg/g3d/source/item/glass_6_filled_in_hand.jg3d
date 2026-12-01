@@ -1950,6 +1950,9 @@
       }
     },
     "gui_light": "side",
-    "ambientocclusion": true
+    "ambientocclusion": true,
+    "textures": {
+      "particle": "pswg:item/glass_6"
+    }
   }
 }

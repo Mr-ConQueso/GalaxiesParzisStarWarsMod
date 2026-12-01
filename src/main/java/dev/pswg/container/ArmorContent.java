@@ -2,13 +2,10 @@ package dev.pswg.container;
 
 import dev.pswg.Galaxies;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ArmorMaterials;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -22,7 +19,6 @@ import java.util.Map;
 public final class ArmorContent
 {
 	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Galaxies.MODID);
-	private static final ResourceKey<CreativeModeTab> CORE_ITEMS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("items"));
 	private static final Map<ResourceLocation, Appearance> APPEARANCES = new LinkedHashMap<>();
 
 	public static final ArmorSet STORM_TROOPER = set("stormtrooper", ArmorMaterials.DIAMOND, "armor/stormtrooper", null, true);
@@ -82,7 +78,7 @@ public final class ArmorContent
 
 	private static void populateTab(BuildCreativeModeTabContentsEvent event)
 	{
-		if (event.getTabKey().equals(CORE_ITEMS))
+		if (event.getTabKey().equals(GalaxiesItems.GEAR_TAB))
 			for (var armor : ITEMS.getEntries())
 				event.accept(armor.get());
 	}

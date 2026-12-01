@@ -1,0 +1,75 @@
+{
+  "gui_light": "side",
+  "textures": {
+    "particle": "pswg_gadgets:block/model/cryoban_grenade_block"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        35,
+        0
+      ],
+      "translation": [
+        0,
+        6.25,
+        0
+      ],
+      "scale": [
+        1.45,
+        1.45,
+        1.45
+      ]
+    },
+    "firstperson_righthand": {
+      "translation": [
+        0,
+        6.25,
+        0
+      ]
+    },
+    "firstperson_lefthand": {
+      "translation": [
+        0,
+        6.25,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        5,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        5,
+        0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        4.5,
+        0
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        7,
+        0
+      ],
+      "scale": [
+        1.5,
+        1.5,
+        1.5
+      ]
+    }
+  },
+  "loader": "pswg:g3d",
+  "g3d": "pswg_gadgets:item/cryoban_grenade",
+  "render_type": "minecraft:cutout"
+}

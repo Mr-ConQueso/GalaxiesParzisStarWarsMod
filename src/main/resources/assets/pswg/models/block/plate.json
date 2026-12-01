@@ -1,0 +1,10 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/food/plate",
+  "scale": 0.625,
+  "rotation_y": -90,
+  "textures": {
+    "particle": "pswg:block/model/food/plate"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -25,6 +25,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,6 +49,7 @@ import org.jetbrains.annotations.Nullable;
 public final class GadgetCharge extends Projectile
 {
 	private static final byte FRAGMENTATION_BURST = 61;
+	private static final int CLUSTER_IDLE_TICKS = 300;
 	private static final float BEAM_START = 1 / 16F;
 	private static final float BEAM_RANGE = 3F;
 	private static final EntityDataAccessor<Integer> FUSE = SynchedEntityData.defineId(GadgetCharge.class, EntityDataSerializers.INT);
@@ -110,6 +113,11 @@ public final class GadgetCharge extends Projectile
 	public Demolitions.Variant variant()
 	{
 		return variant;
+	}
+
+	boolean canEnterCluster(Demolitions.Variant clusterVariant)
+	{
+		return variant == clusterVariant && !variant.isMine() && isAlive() && !isPrimed() && !isDetonating() && chainDelay < 0;
 	}
 
 	public void arm(int remaining)
@@ -176,13 +184,6 @@ public final class GadgetCharge extends Projectile
 			entityData.set(FUSE, fuse - 1);
 		}
 
-		if (variant.canCluster() && !isPrimed() && entityData.get(SETTLED) && ++settledTicks >= 300)
-		{
-			if (variant.cluster().acceptCharge(server, blockPosition(), this))
-				return;
-			settledTicks = 0;
-		}
-
 		if (entityData.get(SETTLED))
 		{
 			if (variant == Demolitions.Variant.TRIPWIRE && mountedFace() != null)
@@ -194,7 +195,15 @@ public final class GadgetCharge extends Projectile
 				support = null;
 			}
 			if (!level().noCollision(this, getBoundingBox().move(0, -0.025, 0)))
+			{
+				if (canEnterCluster(variant))
+				{
+					settledTicks = Math.min(settledTicks + 1, CLUSTER_IDLE_TICKS);
+					if (settledTicks == CLUSTER_IDLE_TICKS)
+						variant.cluster().settle(server, blockPosition(), this);
+				}
 				return;
+			}
 			entityData.set(SETTLED, false);
 			settledTicks = 0;
 		}
@@ -256,6 +265,10 @@ public final class GadgetCharge extends Projectile
 			}
 			if (hit instanceof BlockHitResult blockHit)
 			{
+				var pos = blockHit.getBlockPos();
+				if (level() instanceof ServerLevel server && server.getBlockState(pos).getBlock() instanceof ChargeClusterBlock cluster
+						&& cluster.tryMerge(server, pos, this))
+					return;
 				bounce(blockHit, velocity);
 				return;
 			}
@@ -349,6 +362,8 @@ public final class GadgetCharge extends Projectile
 		}
 		else if (variant == Demolitions.Variant.INFERNO)
 			playSound(SoundEvents.FIRECHARGE_USE, 3, 0.8F);
+		else if (variant == Demolitions.Variant.CRYOBAN)
+			freezeNearby(level);
 		else
 			explode(level);
 	}
@@ -358,7 +373,7 @@ public final class GadgetCharge extends Projectile
 		detonationTicks++;
 		if (variant == Demolitions.Variant.INFERNO)
 		{
-			if (inferno == null) inferno = new Inferno();
+			if (inferno == null) inferno = new Inferno(power);
 			inferno.tick(level, this, detonationTicks);
 			if (detonationTicks >= 20)
 				discard();
@@ -380,6 +395,21 @@ public final class GadgetCharge extends Projectile
 			level.broadcastEntityEvent(this, FRAGMENTATION_BURST);
 		if (detonationTicks >= 15)
 			explode(level);
+	}
+
+	private void freezeNearby(ServerLevel level)
+	{
+		double radius = Mth.clamp(power, 4F, 8F);
+		for (var target : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius),
+				entity -> entity.canFreeze() && entity.distanceToSqr(this) <= radius * radius))
+		{
+			target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + 40));
+			target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1), getOwner());
+		}
+		level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.25, getZ(), 40,
+				radius / 3, radius / 5, radius / 3, 0.04);
+		playSound(SoundEvents.POWDER_SNOW_BREAK, 2F, 0.8F);
+		discard();
 	}
 
 	@Override
@@ -494,7 +524,7 @@ public final class GadgetCharge extends Projectile
 		detonationTicks = tag.getInt("DetonationTime");
 		if (variant == Demolitions.Variant.INFERNO && isDetonating())
 		{
-			inferno = new Inferno();
+			inferno = new Inferno(power);
 			inferno.load(tag.getLongArray("BurnedBlocks"), blockPosition());
 		}
 		chainDelay = tag.contains("ChainDelay") ? tag.getInt("ChainDelay") : -1;

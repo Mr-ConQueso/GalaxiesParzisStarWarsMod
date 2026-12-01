@@ -132,7 +132,7 @@ public final class DemolitionsClient
 		{
 			case THERMAL, FRAGMENTATION, SMOKE, INFERNO -> primed ? "_primed_in_hand" : "_in_hand";
 			case IMPACT, NERVE -> "_in_hand";
-			case PRESSURE, TRIPWIRE -> "";
+			case CRYOBAN, PRESSURE, TRIPWIRE -> "";
 		};
 		return Demolitions.id("item/" + item + suffix);
 	}

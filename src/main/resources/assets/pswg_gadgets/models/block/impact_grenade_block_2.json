@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "particle": "pswg_gadgets:block/model/impact_grenade_block"
+  },
+  "loader": "pswg:g3d",
+  "g3d": "pswg_gadgets:block/impact_grenade_block_2",
+  "render_type": "minecraft:cutout"
+}

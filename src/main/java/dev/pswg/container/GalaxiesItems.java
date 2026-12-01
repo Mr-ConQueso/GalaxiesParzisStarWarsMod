@@ -39,8 +39,9 @@ public final class GalaxiesItems
 {
 	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Galaxies.MODID);
 	private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Galaxies.MODID);
-	private static final ResourceKey<CreativeModeTab> FOOD_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("food_items"));
+	public static final ResourceKey<CreativeModeTab> GEAR_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("gear"));
 	private static final List<DeferredItem<Item>> FOODS = new ArrayList<>();
+	private static final List<DeferredItem<? extends DiggerItem>> GEAR_TOOLS = new ArrayList<>();
 
 	private static final ToolTier BESKAR = new ToolTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2000, 10.0F, 5.0F, 16, "beskar");
 	private static final ToolTier DURASTEEL = new ToolTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 500, 7.0F, 2.5F, 10, "durasteel");
@@ -189,9 +190,14 @@ public final class GalaxiesItems
 				.icon(DURASTEEL_ROD::toStack)
 				.displayItems((parameters, output) -> {
 					for (var item : ITEMS.getEntries())
-						if (!FOODS.contains(item))
+						if (!FOODS.contains(item) && !GEAR_TOOLS.contains(item))
 							output.accept(item.get());
 				})
+				.build());
+		TABS.register(GEAR_TAB.location().getPath(), () -> CreativeModeTab.builder()
+				.title(net.minecraft.network.chat.Component.translatable("pswg.gear_group"))
+				.icon(ArmorContent.STORM_TROOPER.helmet()::toStack)
+				.displayItems((parameters, output) -> GEAR_TOOLS.forEach(tool -> output.accept(tool.get())))
 				.build());
 	}
 
@@ -204,7 +210,7 @@ public final class GalaxiesItems
 
 	private static void populateFoodTab(BuildCreativeModeTabContentsEvent event)
 	{
-		if (event.getTabKey().equals(FOOD_TAB))
+		if (event.getTabKey().equals(GalaxiesBlocks.FOOD_TAB))
 			for (var food : FOODS)
 				event.accept(food.get());
 	}
@@ -249,8 +255,10 @@ public final class GalaxiesItems
 	private static <T extends DiggerItem> DeferredItem<T> tool(String id, Tier tier, float attack, float speed,
 	                                                           BiFunction<Tier, Item.Properties, T> factory)
 	{
-		return ITEMS.register(id, () -> factory.apply(tier, new Item.Properties()
+		DeferredItem<T> tool = ITEMS.register(id, () -> factory.apply(tier, new Item.Properties()
 				.attributes(DiggerItem.createAttributes(tier, attack, speed))));
+		GEAR_TOOLS.add(tool);
+		return tool;
 	}
 
 	private record ToolTier(TagKey<Block> getIncorrectBlocksForDrops, int getUses, float getSpeed,

@@ -70,6 +70,8 @@ public final class GalaxiesBlocks
 	private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Galaxies.MODID);
 
 	public static final ResourceKey<CreativeModeTab> CONSTRUCTION_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("construction_blocks"));
+	public static final ResourceKey<CreativeModeTab> WORLDGEN_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("worldgen_blocks"));
+	public static final ResourceKey<CreativeModeTab> FOOD_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Galaxies.id("food"));
 
 	private static final List<DeferredBlock<?>> CONSTRUCTION = new ArrayList<>();
 
@@ -384,7 +386,7 @@ public final class GalaxiesBlocks
 		registerWithItem("black_imperial_panel_pattern_e_4", () -> new Block(panel(MapColor.COLOR_BLACK)), CONSTRUCTION);
 
 		CONSTRUCTION.add(TALL_LAMP);
-		TABS.register("worldgen_blocks", () -> CreativeModeTab.builder()
+		TABS.register(WORLDGEN_TAB.location().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("pswg.worldgen_block_group"))
 				.icon(() -> CANYON.block().toStack())
 				.displayItems((parameters, output) -> {
@@ -401,7 +403,7 @@ public final class GalaxiesBlocks
 						output.accept(block.get());
 				})
 				.build());
-		TABS.register("food_items", () -> CreativeModeTab.builder()
+		TABS.register(FOOD_TAB.location().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("pswg.food_item_group"))
 				.icon(HKAK_BEAN::toStack)
 				.displayItems((parameters, output) -> output.accept(HKAK_BEAN.get()))

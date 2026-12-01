@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "particle": "pswg_gadgets:block/model/nerve_gas_grenade_block"
+  },
+  "loader": "pswg:g3d",
+  "g3d": "pswg_gadgets:block/nerve_gas_grenade_block_3",
+  "render_type": "minecraft:cutout"
+}

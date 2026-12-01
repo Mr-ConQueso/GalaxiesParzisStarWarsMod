@@ -1,6 +1,8 @@
 package dev.pswg.gadgets;
 
 import com.mojang.serialization.Codec;
+import dev.pswg.container.GalaxiesBlocks;
+import dev.pswg.container.GalaxiesItems;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.component.DataComponentType;
@@ -13,13 +15,14 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -39,7 +42,6 @@ public final class Demolitions
 	private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, NAMESPACE);
 	private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, NAMESPACE);
 	private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, NAMESPACE);
-	private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, NAMESPACE);
 
 	public static final Supplier<DataComponentType<Long>> PRIMING_TIME =
 			COMPONENTS.registerComponentType("priming_time", builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
@@ -73,15 +75,19 @@ public final class Demolitions
 
 	public static final DeferredItem<GrenadeItem> NERVE = grenade("nerve_gas_grenade", Variant.NERVE);
 	public static final DeferredItem<GrenadeItem> INFERNO = grenade("inferno_grenade", Variant.INFERNO);
+	public static final DeferredItem<GrenadeItem> CRYOBAN = grenade("cryoban_grenade", Variant.CRYOBAN);
 	public static final DeferredItem<PressureMineItem> TRIPWIRE = ITEMS.register("tripwire_mine",
 			() -> new PressureMineItem(Variant.TRIPWIRE, new Item.Properties()));
 	private static final DeferredItem<net.minecraft.world.item.BlockItem> CHARRED_ITEM = ITEMS.registerSimpleBlockItem("charred_block", CHARRED);
-	private static final DeferredItem<net.minecraft.world.item.BlockItem> FERTILE_ITEM = ITEMS.registerSimpleBlockItem("fertile_dirt", FERTILE);
 
-	public static final DeferredBlock<ChargeClusterBlock> THERMAL_CLUSTER = BLOCKS.register("thermal_detonator_block",
-			() -> new ChargeClusterBlock(Variant.THERMAL, BlockBehaviour.Properties.of().instabreak().noOcclusion()));
-	public static final DeferredBlock<ChargeClusterBlock> FRAG_CLUSTER = BLOCKS.register("fragmentation_grenade_block",
-			() -> new ChargeClusterBlock(Variant.FRAGMENTATION, BlockBehaviour.Properties.of().instabreak().noOcclusion()));
+	public static final DeferredBlock<ChargeClusterBlock> THERMAL_CLUSTER = cluster("thermal_detonator_block", Variant.THERMAL, ChargeClusterShapes.THERMAL, 5);
+	// Older worlds can still contain the four- and five-grenade states.
+	public static final DeferredBlock<ChargeClusterBlock> FRAG_CLUSTER = cluster("fragmentation_grenade_block", Variant.FRAGMENTATION, ChargeClusterShapes.FRAGMENTATION, 3);
+	public static final DeferredBlock<ChargeClusterBlock> SMOKE_CLUSTER = cluster("smoke_signal_grenade_block", Variant.SMOKE, ChargeClusterShapes.THERMAL, 5);
+	public static final DeferredBlock<ChargeClusterBlock> IMPACT_CLUSTER = cluster("impact_grenade_block", Variant.IMPACT, ChargeClusterShapes.IMPACT, 4);
+	public static final DeferredBlock<ChargeClusterBlock> NERVE_CLUSTER = cluster("nerve_gas_grenade_block", Variant.NERVE, ChargeClusterShapes.NERVE, 3);
+	public static final DeferredBlock<ChargeClusterBlock> INFERNO_CLUSTER = cluster("inferno_grenade_block", Variant.INFERNO, ChargeClusterShapes.INFERNO, 3);
+	public static final DeferredBlock<ChargeClusterBlock> CRYOBAN_CLUSTER = cluster("cryoban_grenade_block", Variant.CRYOBAN, ChargeClusterShapes.CRYOBAN, 5);
 
 	public static final Supplier<EntityType<GadgetCharge>> THERMAL_ENTITY = entity("thermal_detonator", Variant.THERMAL, 0.2F, 0.2F);
 	public static final Supplier<EntityType<GadgetCharge>> FRAGMENTATION_ENTITY = entity("fragmentation_grenade", Variant.FRAGMENTATION, 0.2F, 0.4F);
@@ -93,6 +99,7 @@ public final class Demolitions
 					.build(id("smoke").toString()));
 	public static final Supplier<EntityType<GadgetCharge>> NERVE_ENTITY = entity("nerve_gas_grenade", Variant.NERVE, 0.2F, 0.4F);
 	public static final Supplier<EntityType<GadgetCharge>> INFERNO_ENTITY = entity("inferno_grenade", Variant.INFERNO, 0.15F, 0.3F);
+	public static final Supplier<EntityType<GadgetCharge>> CRYOBAN_ENTITY = entity("cryoban_grenade", Variant.CRYOBAN, 0.2F, 0.4375F);
 	public static final Supplier<EntityType<GadgetCharge>> TRIPWIRE_ENTITY = entity("tripwire_mine", Variant.TRIPWIRE, 0.2F, 0.1F);
 	public static final Supplier<EntityType<SmokeCloud>> NERVE_CLOUD = ENTITIES.register("nerve_gas",
 			() -> EntityType.Builder.<SmokeCloud>of((type, level) -> new SmokeCloud(type, level, true), MobCategory.MISC)
@@ -102,19 +109,11 @@ public final class Demolitions
 
 	static
 	{
+		ITEMS.registerSimpleBlockItem("fertile_dirt", FERTILE);
 		for (String sound : List.of("shared.arm", "shared.disarm", "shared.throw", "thermaldetonator.beep",
 				"thermaldetonator.explode", "fragmentationgrenade.beep", "fragmentationgrenade.explode1",
 				"fragmentationgrenade.explode2", "fragmentationgrenade.explode3", "fragmentationgrenade.explode4"))
 			REGISTERED_SOUNDS.put(sound, SOUNDS.register(sound, () -> SoundEvent.createVariableRangeEvent(id(sound))));
-
-		TABS.register("demolitions_items", () -> CreativeModeTab.builder()
-				.title(net.minecraft.network.chat.Component.translatable("pswg_gadgets.demolitions_items_group"))
-				.icon(THERMAL::toStack)
-				.displayItems((parameters, output) -> {
-					for (var item : List.of(THERMAL, FRAGMENTATION, SMOKE, NERVE, INFERNO, IMPACT, MINE, TRIPWIRE, CHARRED_ITEM, FERTILE_ITEM))
-						output.accept(item.get());
-				})
-				.build());
 	}
 
 	public static void register(IEventBus bus)
@@ -126,22 +125,39 @@ public final class Demolitions
 		EFFECTS.register(bus);
 		PARTICLES.register(bus);
 		SOUNDS.register(bus);
-		TABS.register(bus);
+		bus.addListener(Demolitions::populateTabs);
 		bus.addListener(Demolitions::registerDispenserBehaviors);
 		bus.addListener(GadgetInput::register);
+	}
+
+	private static void populateTabs(BuildCreativeModeTabContentsEvent event)
+	{
+		if (event.getTabKey().equals(GalaxiesItems.GEAR_TAB))
+		{
+			for (var variant : Variant.values())
+				event.accept(variant.item());
+		}
+		if (event.getTabKey().equals(GalaxiesBlocks.WORLDGEN_TAB))
+			event.accept(CHARRED_ITEM.get());
 	}
 
 	private static void registerDispenserBehaviors(FMLCommonSetupEvent event)
 	{
 		event.enqueueWork(() -> {
-			for (var item : List.of(THERMAL, FRAGMENTATION, SMOKE, INFERNO, NERVE, IMPACT))
-				DispenserBlock.registerProjectileBehavior(item.get());
+			for (var variant : Variant.values())
+				if (variant.item() instanceof GrenadeItem grenade)
+					DispenserBlock.registerProjectileBehavior(grenade);
 		});
 	}
 
 	private static DeferredItem<GrenadeItem> grenade(String name, Variant variant)
 	{
 		return ITEMS.register(name, () -> new GrenadeItem(variant, new Item.Properties()));
+	}
+
+	private static DeferredBlock<ChargeClusterBlock> cluster(String name, Variant variant, VoxelShape[] shapes, int capacity)
+	{
+		return BLOCKS.register(name, () -> ChargeClusterBlock.create(variant, shapes, capacity));
 	}
 
 	private static Supplier<EntityType<GadgetCharge>> entity(String name, Variant variant, float width, float height)
@@ -162,7 +178,8 @@ public final class Demolitions
 
 	public enum Variant
 	{
-		THERMAL(150, 5F), FRAGMENTATION(50, 4F), SMOKE(80, 0F), IMPACT(250, 1.5F), PRESSURE(50, 2F), TRIPWIRE(60, 2.5F), NERVE(60, 0F), INFERNO(80, 0F);
+		THERMAL(150, 5F), FRAGMENTATION(50, 4F), SMOKE(80, 0F), IMPACT(250, 1.5F), NERVE(60, 0F),
+		INFERNO(80, 4F), CRYOBAN(60, 4F), PRESSURE(50, 2F), TRIPWIRE(60, 2.5F);
 
 		public final int delay;
 		public final float power;
@@ -185,6 +202,7 @@ public final class Demolitions
 				case TRIPWIRE -> TRIPWIRE_ENTITY.get();
 				case NERVE -> NERVE_ENTITY.get();
 				case INFERNO -> INFERNO_ENTITY.get();
+				case CRYOBAN -> CRYOBAN_ENTITY.get();
 			};
 		}
 
@@ -200,6 +218,7 @@ public final class Demolitions
 				case TRIPWIRE -> Demolitions.TRIPWIRE.get();
 				case NERVE -> Demolitions.NERVE.get();
 				case INFERNO -> Demolitions.INFERNO.get();
+				case CRYOBAN -> Demolitions.CRYOBAN.get();
 			};
 		}
 
@@ -209,7 +228,12 @@ public final class Demolitions
 			{
 				case THERMAL -> THERMAL_CLUSTER.get();
 				case FRAGMENTATION -> FRAG_CLUSTER.get();
-				default -> throw new IllegalStateException("No cluster block for " + this);
+				case SMOKE -> SMOKE_CLUSTER.get();
+				case IMPACT -> IMPACT_CLUSTER.get();
+				case NERVE -> NERVE_CLUSTER.get();
+				case INFERNO -> INFERNO_CLUSTER.get();
+				case CRYOBAN -> CRYOBAN_CLUSTER.get();
+				case PRESSURE, TRIPWIRE -> throw new IllegalStateException("No cluster block for " + this);
 			};
 		}
 
@@ -218,10 +242,6 @@ public final class Demolitions
 			return this == PRESSURE || this == TRIPWIRE;
 		}
 
-		public boolean canCluster()
-		{
-			return this == THERMAL || this == FRAGMENTATION;
-		}
 	}
 
 	private Demolitions()

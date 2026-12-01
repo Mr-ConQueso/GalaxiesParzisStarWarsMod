@@ -15,15 +15,23 @@ import java.util.Set;
 
 final class Inferno
 {
-	private static final int MAX_RADIUS = 8;
 	private static final int FIRE_WAVE_TICKS = 15;
+	private final double innerRadius;
+	private final double outerRadius;
 	private final Set<BlockPos> reached = new HashSet<>();
+
+	Inferno(float power)
+	{
+		// Previously saved Inferno charges used zero for the stock power.
+		innerRadius = power > 0 && Float.isFinite(power) ? power : Demolitions.Variant.INFERNO.power;
+		outerRadius = innerRadius * 2;
+	}
 
 	void tick(ServerLevel level, GadgetCharge charge, int age)
 	{
 		if (age == 1 || age == 12)
 		{
-			int reach = age == 1 ? 4 : MAX_RADIUS;
+			double reach = age == 1 ? innerRadius : outerRadius;
 			for (var entity : level.getEntitiesOfClass(LivingEntity.class, charge.getBoundingBox().inflate(reach),
 					entity -> !entity.fireImmune() && entity.distanceToSqr(charge) <= reach * reach))
 			{
@@ -37,7 +45,7 @@ final class Inferno
 		if (age % 2 == 0)
 			spread(level, charge, center);
 		if (age <= FIRE_WAVE_TICKS)
-			flameWave(level, charge.position(), (double) age * MAX_RADIUS / FIRE_WAVE_TICKS);
+			flameWave(level, charge.position(), age * outerRadius / FIRE_WAVE_TICKS);
 	}
 
 	private void spread(ServerLevel level, GadgetCharge charge, BlockPos center)
@@ -47,7 +55,7 @@ final class Inferno
 			for (var side : Direction.values())
 			{
 				var pos = visited.relative(side);
-				if (center.distSqr(pos) < MAX_RADIUS * MAX_RADIUS && !reached.contains(pos) && level.hasChunkAt(pos))
+				if (center.distSqr(pos) < outerRadius * outerRadius && !reached.contains(pos) && level.hasChunkAt(pos))
 					next.add(pos);
 			}
 		for (var pos : next)
@@ -62,7 +70,7 @@ final class Inferno
 			var state = level.getBlockState(pos);
 			if (state.isAir() || !state.getFluidState().isEmpty())
 				continue;
-			boolean inner = pos.closerToCenterThan(charge.position(), 4);
+			boolean inner = pos.closerToCenterThan(charge.position(), innerRadius);
 			burn(level, pos, inner);
 			if (!level.isEmptyBlock(pos))
 				for (var side : sides)
@@ -132,7 +140,7 @@ final class Inferno
 		for (long value : packed)
 		{
 			var pos = BlockPos.of(value);
-			if (pos.distSqr(center) < MAX_RADIUS * MAX_RADIUS) reached.add(pos);
+			if (pos.distSqr(center) < outerRadius * outerRadius) reached.add(pos);
 		}
 	}
 }

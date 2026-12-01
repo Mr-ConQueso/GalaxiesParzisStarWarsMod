@@ -5,6 +5,7 @@
     "pswg_gadgets:nerve_gas_grenade",
     "pswg_gadgets:smoke_signal_grenade",
     "pswg_gadgets:impact_grenade",
-    "pswg_gadgets:inferno_grenade"
+    "pswg_gadgets:inferno_grenade",
+    "pswg_gadgets:cryoban_grenade"
   ]
 }

@@ -157,7 +157,7 @@
   },
   "gui_light": "side",
   "textures": {
-    "particle": "#layer1"
+    "particle": "#layer0"
   },
   "loader": "pswg:g3d",
   "g3d": "pswg:item/template_filled_cup_in_hand"

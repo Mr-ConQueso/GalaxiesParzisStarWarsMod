@@ -98,9 +98,9 @@
         1
       ],
       "translation": [
-        7.5,
-        -8,
-        0
+        8.25,
+        0,
+        2.75
       ]
     },
     "on_shelf": {
@@ -127,14 +127,14 @@
         0
       ],
       "scale": [
-        0.99,
-        0.99,
-        0.99
+        0.75,
+        0.75,
+        0.75
       ],
       "translation": [
-        -7.925,
+        -5.925,
         0,
-        8.25
+        5.75
       ]
     },
     "thirdperson_righthand": {
@@ -144,20 +144,20 @@
         0
       ],
       "scale": [
-        0.99,
-        0.99,
-        0.99
+        0.75,
+        0.75,
+        0.75
       ],
       "translation": [
-        7.925,
+        5.925,
         0,
-        8.25
+        5.75
       ]
     }
   },
   "gui_light": "side",
   "textures": {
-    "particle": "minecraft:missingno"
+    "particle": "pswg:item/glass_6"
   },
   "loader": "pswg:g3d",
   "g3d": "pswg:item/glass_6_filled_in_hand"

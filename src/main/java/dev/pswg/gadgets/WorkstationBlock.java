@@ -67,9 +67,11 @@ public final class WorkstationBlock<T extends BlockEntity> extends BaseEntityBlo
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)
 	{
 		var provider = state.getMenuProvider(level, pos);
-		if (!level.isClientSide && provider != null)
+		if (provider == null)
+			return InteractionResult.PASS;
+		if (!level.isClientSide)
 			player.openMenu(provider);
-		return InteractionResult.sidedSuccess(level.isClientSide);
+		return InteractionResult.CONSUME;
 	}
 
 	@Override

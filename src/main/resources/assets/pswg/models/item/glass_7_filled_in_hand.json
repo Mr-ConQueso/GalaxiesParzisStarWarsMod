@@ -127,14 +127,14 @@
         0
       ],
       "scale": [
-        1,
-        1,
-        1
+        0.75,
+        0.75,
+        0.75
       ],
       "translation": [
-        -8,
-        0,
-        7.5
+        -6,
+        3.5,
+        5
       ]
     },
     "thirdperson_righthand": {
@@ -144,20 +144,20 @@
         0
       ],
       "scale": [
-        1,
-        1,
-        1
+        0.75,
+        0.75,
+        0.75
       ],
       "translation": [
-        8,
-        0,
-        7.5
+        6,
+        3.5,
+        5
       ]
     }
   },
   "gui_light": "side",
   "textures": {
-    "particle": "minecraft:missingno"
+    "particle": "pswg:item/glass_7"
   },
   "loader": "pswg:g3d",
   "g3d": "pswg:item/glass_7_filled_in_hand"

@@ -2,6 +2,7 @@ package dev.pswg.gadgets;
 
 import com.mojang.serialization.Codec;
 import dev.pswg.container.GalaxiesBlocks;
+import dev.pswg.container.GalaxiesItems;
 import dev.pswg.gadgets.brewing.BrewingMap;
 import dev.pswg.gadgets.brewing.Mixer;
 import dev.pswg.gadgets.brewing.MixerMenu;
@@ -23,7 +24,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
@@ -115,7 +115,7 @@ public final class Workstations
 			event.accept(MIXER_ITEM.get());
 			event.accept(SCRAPPING_ITEM.get());
 		}
-		if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES))
+		if (event.getTabKey().equals(GalaxiesItems.GEAR_TAB))
 		{
 			DrillParts.creativeVariants().forEach(parts -> event.accept(ExtractionDrill.configuredStack(parts)));
 			event.accept(CUTTER.get());
