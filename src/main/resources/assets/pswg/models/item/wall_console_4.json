@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/wall_console_4",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:block/collection/wall_console_4",
+    "texture": "pswg:block/collection/wall_console_4"
+  }
+}

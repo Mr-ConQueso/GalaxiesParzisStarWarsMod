@@ -59,6 +59,31 @@ public final class ConstructionGameTests
 	}
 
 	@GameTest(template = "port_test_empty")
+	public static void decorativeAssembliesPlaceAndDropFromEitherPart(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var anchor = new BlockPos(2, 1, 2);
+		test.setBlock(anchor.below(), Blocks.STONE);
+		for (String id : List.of("bunk", "tall_console"))
+		{
+			var block = (MultipartBlock<?>) BuiltInRegistries.BLOCK.get(Galaxies.id(id));
+			var extension = anchor.offset(block.eastFacingOffset(1));
+			test.setBlock(extension, Blocks.STONE);
+			test.assertTrue(!place(test, block, anchor, player, Direction.WEST).consumesAction(), "Obstruction refuses " + id);
+			test.assertBlockPresent(Blocks.AIR, anchor);
+			test.setBlock(extension, Blocks.AIR);
+			test.assertTrue(place(test, block, anchor, player, Direction.WEST).consumesAction(), "The item places " + id);
+			test.assertBlockPresent(block, extension);
+			level.destroyBlock(test.absolutePos(extension), true);
+			test.assertBlockPresent(Blocks.AIR, anchor);
+			test.assertBlockPresent(Blocks.AIR, extension);
+			test.assertItemEntityCountIs(block.asItem(), anchor, 3, 1);
+		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
 	public static void wideWorkstationsPlaceAndDropAsOne(GameTestHelper test)
 	{
 		var player = test.makeMockPlayer(GameType.SURVIVAL);

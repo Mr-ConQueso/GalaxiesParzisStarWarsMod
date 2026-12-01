@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/commtech_reader",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/commtech_reader",
+    "texture": "pswg:item/collection/commtech_reader"
+  }
+}

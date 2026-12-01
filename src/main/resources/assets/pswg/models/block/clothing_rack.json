@@ -1,0 +1,9 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/clothing_rack",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/clothing_rack",
+    "texture": "pswg:block/collection/clothing_rack"
+  }
+}

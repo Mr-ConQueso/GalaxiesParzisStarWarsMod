@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/gray_antenna",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:block/collection/gray_antenna",
+    "texture": "pswg:block/collection/gray_antenna"
+  }
+}

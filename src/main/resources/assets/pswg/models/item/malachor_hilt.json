@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/malachor_hilt",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/malachor_hilt",
+    "texture": "pswg:item/collection/malachor_hilt"
+  }
+}

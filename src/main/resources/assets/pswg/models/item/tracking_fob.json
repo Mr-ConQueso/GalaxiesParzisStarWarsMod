@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/tracking_fob",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/tracking_fob",
+    "texture": "pswg:item/collection/tracking_fob"
+  }
+}

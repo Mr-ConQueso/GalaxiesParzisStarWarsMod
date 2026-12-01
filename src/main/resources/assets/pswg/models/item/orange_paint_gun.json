@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/paint_gun",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/orange_paint_gun",
+    "texture": "pswg:item/collection/orange_paint_gun"
+  }
+}

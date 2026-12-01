@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/imperial_console",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/imperial_console",
+    "texture": "pswg:block/collection/imperial_console"
+  },
+  "multipart_block": "pswg:imperial_console",
+  "clip_axes": "y"
+}

@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/cantina_table_set",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/cantina_table_set",
+    "texture": "pswg:block/collection/cantina_table_set"
+  },
+  "multipart_block": "pswg:cantina_table_set",
+  "clip_axes": "z"
+}

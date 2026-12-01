@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/double_companion_crate",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/double_companion_crate",
+    "texture": "pswg:block/collection/double_companion_crate"
+  },
+  "multipart_block": "pswg:double_companion_crate",
+  "clip_axes": "z"
+}

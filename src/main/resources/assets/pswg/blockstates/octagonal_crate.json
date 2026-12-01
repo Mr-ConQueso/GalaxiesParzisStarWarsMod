@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "pswg:block/octagonal_crate"
+    },
+    "facing=south": {
+      "model": "pswg:block/octagonal_crate",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "pswg:block/octagonal_crate",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "pswg:block/octagonal_crate",
+      "y": 270
+    }
+  }
+}

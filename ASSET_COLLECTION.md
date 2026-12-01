@@ -12,7 +12,7 @@ The new content uses the source art and the port's existing NeoForge registries 
 | `zephyr_j speederbike` | Brown, gray, red, and white paints, plus the stock paint with the saddlebags overlay. |
 | `74z speederbike/74_z.bbmodel` | `pswg:speederbike_74z` with Factory, Brown, White, Navy, Olive, Gray, Black, Light Gray, and Urban paint. Its authored spin is a showcase turntable. The bike uses the port's normal hover and steering controls. |
 | `AvA-616 speederbike/AVA-6x6.bbmodel` | AvA-616, AvA-620, and AvA-626 use their corresponding groups and skins. The 626 has Outer Rim Garrison and Flaps liveries. The 620 uses the Sabine-specific geometry. |
-| `TIE LN` | `pswg:tie_ln` uses the 6-series OBJ and `TIE_LN.png`. The fighter has throttle, banked flight, and one pilot seat. A future combat pass would need its own cannon sockets, convergence, engine sound, and wake points. |
+| `TIE LN` | `pswg:tie_ln` uses the 6-series OBJ and `TIE_LN.png`. The fighter has throttle, banked flight, and one pilot seat. Its first-person camera sits outside the opaque cockpit viewport. A cockpit-interior and combat pass would need interior geometry, glazing, cannon sockets, convergence, engine sound, and wake points. |
 
 Each vehicle livery is an item component and a tracked, saved ship value. Pick Block returns the matching spawner. Existing spawners and saved vehicles default to the stock paint when the component or value is absent.
 
@@ -42,3 +42,24 @@ The three new creatures are available through the PSWG Spawn Eggs tab and `/summ
 | Gorg and Gorg tadpole, Blackfish, Bluefish, and Blowfish | Textured meshes ready for fin or leg animation and movement rules. The Faa and Laa supply fish pathing and bucket behavior. Gorg additionally needs a saved growth or metamorphosis rule. |
 | `models/droids/KX Security Droid`, `mouse droid`, and `power droids` | Textured KX, MSE and EG-6 meshes. KX needs animated stride, arms and head. MSE and EG-6 need movement clips or articulated wheel and foot transforms. Cargo and interactions can build on the current droid goals and menus. |
 | `models/droids/r4 units`, `r5 units`, and the early R2 light overlays | The older assets provide meshes or separate stowed and deployed exports. Retarget the head, shoulders, legs and feet to the live Astromech joints before adding renderers. The 60×34 light overlays reference the old atlas and must be moved to the current 128×128 layout before adding an emissive pass. |
+
+## Blocks and items
+
+| Source | Result in the port |
+| --- | --- |
+| `models/Blocks/Antenna`, `Beds`, `Ceiling Light`, `ClothingRack`, `Dish`, and `Table&Chair` | Gray and brown antennas, the bunk, ceiling panel light, clothing rack, satellite dish, cantina table, chair, table set and centerpiece. The stool and unassigned workshop bench also have block items. |
+| `models/Blocks/Imperial Console`, `Tall Console`, `Wall Consoles`, and `Vases` | Three Imperial consoles, two tall consoles, four wall consoles, seven standard vase models, and two smaller Vase 3 models. |
+| Crate, utility, and light models | Companion and Double Companion crates, Padded Crate, Imperial Cube Crate, Octagonal Crate, Waffle Crate, Mos Eisley Barrel, Large Square Pipe, Tube Machine, Imperial Door, Hoth Ceiling Light, Seismic Sensor, GX-1 and GX-7. The last three machines and the Hoth light use recolored source UV templates. The Waffle Crate uses the port's Imperial metal texture. The Tube Machine uses the 1.7.10 runtime model and texture. |
+| `models/items` and `textures/items/Paint Gun` | Bacta Bomb, C1 Personal Commlink, Commtech Reader, Electrobinoculars, Sonic Imploder, Tracking Fob, and 17 paint gun appearances. |
+| `models/blasters` | Sixteen display replicas, including A280C, DC-17m, E-11D, E-22, Galaar-15, both WESTAR models, the BARM-ST12, CR-2, LL-30, SX-21, CX-55, both Relby models, TL-50, and Z-6. The E-11D replica uses the authored mesh and has no test preset. |
+| `models/sabers` | Padawan Kenobi, Malachor, Old Republic, Stellan Gios, and Senate hilts, plus the four emitter and three grip models. The Stellan and `highRepSaber` projects use the same modeled hilt. |
+
+The new blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The modeled items are in Items. The collection does not supply recipes for them.
+
+| Remaining behavior or source | Missing pieces and implementation path |
+| --- | --- |
+| Bunk, chairs, door, and containers | Add sleeping and seating interactions or reuse the sliding-door controller and crate inventory types once their intended behavior is chosen. The current forms are decorative. |
+| GX-1, GX-7, antenna, dish, seismic sensor, consoles, and workshop bench | Decide the production recipes, signal range, redstone behavior, and/or UI. The GX-8 controller already supplies moisture generation and persistence. The existing cutter, mixer, and workbench provide placement and menu patterns. |
+| Handheld gadgets | The Bacta Bomb needs an effect and delivery rules. The Sonic Imploder needs a charge definition, sound, and effect. The comlink, Commtech Reader and Tracking Fob need interaction targets and tracked state. Electrobinoculars need a zoom overlay and controls. The paint gun needs a palette, target validation, and a way to acquire or spend paint. |
+| New blaster and saber models | Build blaster definitions and attachment fits with aligned muzzle and support-hand sockets, and record recoil, reload, sound, and FX choices. The WESTAR example supplies a datapack starting point. New functional sabers need emitter sockets, blade style and forge presets. The emitter and grip parts also need an assembly format. |
+| Existing blocks and items with multiple exports | The plate, 23 servings, 33 current drink pairs, drills and parts, grenade piles, current workbenches, crates, repeller, lamp, scaffold, hangar and cluster lights, and cable coupling already have runtime models. The collected `.blend`, `.bbmodel`, OBJ, P3D, and identical aliases are useful to edit the same families. The EMP art is a sprite without a dedicated mesh or gameplay definition. The `junk_1` project needs a surface and a defined role as salvage or scenery. |

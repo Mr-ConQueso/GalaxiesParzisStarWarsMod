@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "pswg:block/vase_2"
+    },
+    "facing=south": {
+      "model": "pswg:block/vase_2",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "pswg:block/vase_2",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "pswg:block/vase_2",
+      "y": 270
+    }
+  }
+}

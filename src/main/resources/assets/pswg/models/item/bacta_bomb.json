@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/bacta_bomb",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/bacta_bomb",
+    "texture": "pswg:item/collection/bacta_bomb"
+  }
+}

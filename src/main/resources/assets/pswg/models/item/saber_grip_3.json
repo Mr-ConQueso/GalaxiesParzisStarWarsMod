@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/saber_grip_3",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/saber_grip_3",
+    "texture": "pswg:item/collection/saber_grip_3"
+  }
+}

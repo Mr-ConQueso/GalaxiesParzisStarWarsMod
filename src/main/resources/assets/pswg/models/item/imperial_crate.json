@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/imperial_crate",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:block/collection/imperial_crate",
+    "texture": "pswg:block/collection/imperial_crate"
+  }
+}

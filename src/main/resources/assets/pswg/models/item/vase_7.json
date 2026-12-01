@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/vase_7",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:block/collection/vase_7",
+    "texture": "pswg:block/collection/vase_7"
+  }
+}

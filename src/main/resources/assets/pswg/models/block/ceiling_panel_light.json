@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/ceiling_panel_light",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/ceiling_panel_light",
+    "texture": "pswg:block/collection/ceiling_panel_light"
+  },
+  "multipart_block": "pswg:ceiling_panel_light",
+  "clip_axes": "z"
+}

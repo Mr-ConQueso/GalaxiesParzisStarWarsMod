@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "pswg:block/cantina_table_set"
+    },
+    "facing=south": {
+      "model": "pswg:block/cantina_table_set",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "pswg:block/cantina_table_set",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "pswg:block/cantina_table_set",
+      "y": 270
+    }
+  }
+}

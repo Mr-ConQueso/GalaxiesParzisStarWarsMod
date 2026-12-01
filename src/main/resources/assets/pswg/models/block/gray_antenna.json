@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/gray_antenna",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/gray_antenna",
+    "texture": "pswg:block/collection/gray_antenna"
+  },
+  "multipart_block": "pswg:gray_antenna",
+  "clip_axes": "y"
+}

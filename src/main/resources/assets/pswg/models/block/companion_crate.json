@@ -1,0 +1,9 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/companion_crate",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/companion_crate",
+    "texture": "pswg:block/collection/companion_crate"
+  }
+}

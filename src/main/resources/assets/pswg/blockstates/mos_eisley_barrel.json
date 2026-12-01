@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "pswg:block/mos_eisley_barrel"
+    },
+    "facing=south": {
+      "model": "pswg:block/mos_eisley_barrel",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "pswg:block/mos_eisley_barrel",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "pswg:block/mos_eisley_barrel",
+      "y": 270
+    }
+  }
+}

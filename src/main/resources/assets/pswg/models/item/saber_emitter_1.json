@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/saber_emitter_1",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/saber_emitter_1",
+    "texture": "pswg:item/collection/saber_emitter_1"
+  }
+}

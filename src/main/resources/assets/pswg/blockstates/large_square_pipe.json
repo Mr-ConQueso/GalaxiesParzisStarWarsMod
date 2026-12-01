@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "pswg:block/large_square_pipe"
+    },
+    "facing=south": {
+      "model": "pswg:block/large_square_pipe",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "pswg:block/large_square_pipe",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "pswg:block/large_square_pipe",
+      "y": 270
+    }
+  }
+}

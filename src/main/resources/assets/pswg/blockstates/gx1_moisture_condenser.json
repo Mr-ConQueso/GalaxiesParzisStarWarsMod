@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "pswg:block/gx1_moisture_condenser"
+    },
+    "facing=south": {
+      "model": "pswg:block/gx1_moisture_condenser",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "pswg:block/gx1_moisture_condenser",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "pswg:block/gx1_moisture_condenser",
+      "y": 270
+    }
+  }
+}

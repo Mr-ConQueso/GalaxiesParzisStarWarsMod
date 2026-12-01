@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/workshop_bench",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/workshop_bench",
+    "texture": "pswg:block/collection/workshop_bench"
+  },
+  "multipart_block": "pswg:workshop_bench",
+  "clip_axes": "z"
+}

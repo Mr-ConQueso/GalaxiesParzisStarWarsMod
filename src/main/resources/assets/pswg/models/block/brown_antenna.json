@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/brown_antenna",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/brown_antenna",
+    "texture": "pswg:block/collection/brown_antenna"
+  },
+  "multipart_block": "pswg:brown_antenna",
+  "clip_axes": "y"
+}

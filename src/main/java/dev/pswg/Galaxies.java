@@ -9,6 +9,7 @@ import dev.pswg.container.ArmorContent;
 import dev.pswg.container.CoreComponents;
 import dev.pswg.container.CoreSounds;
 import dev.pswg.container.Crates;
+import dev.pswg.container.DecorativeContent;
 import dev.pswg.particle.GalaxiesParticles;
 import dev.pswg.container.DrinkItems;
 import dev.pswg.container.GalaxiesBlocks;
@@ -49,6 +50,7 @@ public final class Galaxies
 		NeoForge.EVENT_BUS.addListener(DimensionCommand::register);
 		GalaxiesBlocks.register(modBus);
 		LegacyConstruction.register(modBus);
+		DecorativeContent.register(modBus);
 		CoreComponents.register(modBus);
 		CoreSounds.register(modBus);
 		GalaxiesParticles.register(modBus);

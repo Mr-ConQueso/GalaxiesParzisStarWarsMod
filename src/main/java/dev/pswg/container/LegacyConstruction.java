@@ -161,7 +161,7 @@ public final class LegacyConstruction
 		}
 	}
 
-	private static final class Decoration extends WaterloggableBlock
+	static final class Decoration extends WaterloggableBlock
 	{
 		private final VoxelShape[] shapes = new VoxelShape[4];
 

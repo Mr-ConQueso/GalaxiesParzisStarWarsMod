@@ -1,0 +1,9 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/table_centerpiece",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/table_centerpiece",
+    "texture": "pswg:block/collection/table_centerpiece"
+  }
+}

@@ -6,6 +6,8 @@ import dev.pswg.vehicles.client.VehicleClient;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,6 +30,10 @@ public abstract class VehicleCameraMixin
 		var view = VehicleClient.view(ship, partial);
 		var cockpit = ship.kind() == Vehicles.Kind.A_WING
 				? ship.pilotPosition(partial, entity.getEyeHeight()) : entity.getEyePosition(partial);
+		if (ship.kind() == Vehicles.Kind.TIE_LN && !detached)
+			// The archive has an opaque cockpit exterior. Put the eye just ahead of the viewport.
+			cockpit = ship.pilotPosition(partial, entity.getEyeHeight())
+					.add(new Vec3(ship.orientation(partial).transform(new Vector3f(0, 0, -0.98F))));
 		setPosition(cockpit.x, cockpit.y, cockpit.z);
 		if (front)
 			setRotation(view.yaw() + 180, -view.pitch(), -view.roll());

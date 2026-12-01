@@ -1,0 +1,9 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/mos_eisley_barrel",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/mos_eisley_barrel",
+    "texture": "pswg:block/collection/mos_eisley_barrel"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/vase_3",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/vase_3",
+    "texture": "pswg:block/collection/vase_3"
+  }
+}

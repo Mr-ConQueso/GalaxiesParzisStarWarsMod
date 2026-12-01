@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/large_square_pipe",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:block/collection/large_square_pipe",
+    "texture": "pswg:block/collection/large_square_pipe"
+  }
+}

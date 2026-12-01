@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/seismic_sensor",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/seismic_sensor",
+    "texture": "pswg:block/collection/seismic_sensor"
+  },
+  "multipart_block": "pswg:seismic_sensor",
+  "clip_axes": "y"
+}

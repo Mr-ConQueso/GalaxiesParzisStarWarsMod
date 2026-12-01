@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/padded_crate",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/padded_crate",
+    "texture": "pswg:block/collection/padded_crate"
+  },
+  "multipart_block": "pswg:padded_crate",
+  "clip_axes": "y"
+}

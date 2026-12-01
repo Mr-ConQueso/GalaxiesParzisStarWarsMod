@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/satellite_dish",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/satellite_dish",
+    "texture": "pswg:block/collection/satellite_dish"
+  },
+  "multipart_block": "pswg:satellite_dish",
+  "clip_axes": "y"
+}

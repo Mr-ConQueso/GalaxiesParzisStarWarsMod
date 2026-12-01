@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "pswg:block/table_centerpiece"
+    },
+    "facing=south": {
+      "model": "pswg:block/table_centerpiece",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "pswg:block/table_centerpiece",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "pswg:block/table_centerpiece",
+      "y": 270
+    }
+  }
+}

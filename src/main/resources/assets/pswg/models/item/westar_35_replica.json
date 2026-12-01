@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_handheld",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:item/collection/westar_35_replica",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:item/collection/westar_35_replica",
+    "texture": "pswg:item/collection/westar_35_replica"
+  }
+}

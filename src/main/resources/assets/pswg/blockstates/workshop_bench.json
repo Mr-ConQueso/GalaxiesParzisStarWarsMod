@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "pswg:block/workshop_bench"
+    },
+    "facing=south": {
+      "model": "pswg:block/workshop_bench",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "pswg:block/workshop_bench",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "pswg:block/workshop_bench",
+      "y": 270
+    }
+  }
+}

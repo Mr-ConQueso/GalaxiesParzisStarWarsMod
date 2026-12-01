@@ -129,7 +129,7 @@ public final class Vehicles
 				case ZEPHYR -> new Vec3(0, 0.13, 0.45);
 				case BIKE_74Z -> new Vec3(0, 0.77, 0.60);
 				case AVA_616, AVA_620, AVA_626 -> new Vec3(0, 0.42, 0.34);
-				case TIE_LN -> new Vec3(0, 1.60, -0.13);
+				case TIE_LN -> new Vec3(0, 1.06, 0);
 			};
 		}
 	}

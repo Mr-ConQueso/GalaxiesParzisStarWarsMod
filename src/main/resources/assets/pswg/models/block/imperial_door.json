@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/imperial_door",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/imperial_door",
+    "texture": "pswg:block/collection/imperial_door"
+  },
+  "multipart_block": "pswg:imperial_door",
+  "clip_axes": "y"
+}

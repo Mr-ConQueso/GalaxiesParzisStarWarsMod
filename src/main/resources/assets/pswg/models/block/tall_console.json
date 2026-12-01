@@ -1,0 +1,11 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/tall_console",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/tall_console",
+    "texture": "pswg:block/collection/tall_console"
+  },
+  "multipart_block": "pswg:tall_console",
+  "clip_axes": "y"
+}

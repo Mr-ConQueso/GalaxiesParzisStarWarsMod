@@ -4,6 +4,11 @@
 			"type": "pswg:ptex"
 		},
 		{
+			"type": "directory",
+			"source": "ship",
+			"prefix": "ship/"
+		},
+		{
 			"type": "paletted_permutations",
 			"textures": [
 				"pswg:trims/blocks/model/segmented_crate"

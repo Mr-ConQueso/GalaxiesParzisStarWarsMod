@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/collection_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/table_centerpiece",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:block/collection/table_centerpiece",
+    "texture": "pswg:block/collection/table_centerpiece"
+  }
+}
