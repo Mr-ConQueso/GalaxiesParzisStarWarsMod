@@ -43,6 +43,7 @@ public final class Ship extends Entity
 	private static final EntityDataAccessor<Integer> WINGS = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> COCKPIT = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LANDING_GEAR = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<String> LIVERY = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.STRING);
 	private static final int GEAR_ANIMATION_TICKS = 40;
 	private static final String[] X_WING_CANNONS = { "CannonTopLeft", "CannonBottomLeft", "CannonTopRight", "CannonBottomRight" };
 	private static final String[] X_WING_WAKE_SOURCES = { "CannonTopLeft", "CannonBottomLeft", "CannonTopRight", "CannonBottomRight",
@@ -87,6 +88,12 @@ public final class Ship extends Entity
 	public ResourceLocation model() { return model; }
 	public float throttle() { return entityData.get(THROTTLE); }
 	public Entity pilot() { return getFirstPassenger(); }
+	public String livery() { return entityData.get(LIVERY); }
+
+	void setLivery(String livery)
+	{
+		entityData.set(LIVERY, kind.liveries.contains(livery) ? livery : "");
+	}
 
 	public double modelHeight()
 	{
@@ -97,7 +104,8 @@ public final class Ship extends Entity
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder)
 	{
-		builder.define(ROTATION, new Quaternionf()).define(THROTTLE, 0F).define(WINGS, 0).define(COCKPIT, 0).define(LANDING_GEAR, 0);
+		builder.define(ROTATION, new Quaternionf()).define(THROTTLE, 0F).define(WINGS, 0).define(COCKPIT, 0)
+				.define(LANDING_GEAR, 0).define(LIVERY, "");
 	}
 
 	@Override
@@ -107,7 +115,7 @@ public final class Ship extends Entity
 	public boolean canBeCollidedWith() { return true; }
 
 	@Override
-	public ItemStack getPickResult() { return Vehicles.spawner(kind).toStack(); }
+	public ItemStack getPickResult() { return Vehicles.spawnerStack(kind, livery()); }
 
 	@Override
 	public boolean hurt(DamageSource source, float amount)
@@ -171,9 +179,10 @@ public final class Ship extends Entity
 	@Override
 	public Vec3 getDismountLocationForPassenger(LivingEntity passenger)
 	{
+		double clearance = Math.max(1.65, getBbWidth() / 2 + passenger.getBbWidth());
 		for (double side : new double[] { 1, -1 })
 		{
-			var candidate = position().add(rotated(new Vec3(side * 1.65, 0.2, 0)));
+			var candidate = position().add(rotated(new Vec3(side * clearance, 0.2, 0)));
 			if (level().noCollision(passenger, passenger.getBoundingBox().move(candidate.subtract(passenger.position()))))
 				return candidate;
 		}
@@ -226,7 +235,7 @@ public final class Ship extends Entity
 			float progress = eased(Mth.lerp(partial, previousGear, entityData.get(LANDING_GEAR)) / GEAR_ANIMATION_TICKS);
 			return transform.rotateX(angle * progress * Mth.DEG_TO_RAD);
 		}
-		if (!kind.flying())
+		if (kind != Vehicles.Kind.X_WING)
 			return transform;
 		float open = eased(Mth.lerp(partial, previousWings, entityData.get(WINGS)) / 40F);
 		float canopy = eased(Mth.lerp(partial, previousCockpit, entityData.get(COCKPIT)) / 20F);
@@ -269,9 +278,9 @@ public final class Ship extends Entity
 			{
 				var start = position();
 				setPos(start.lerp(lerpTarget, 1D / lerpSteps--));
-				if (kind.flying())
+				if (kind.armed())
 					wake(start, position());
-				else if (throttle() > 0.5F)
+				else if (!kind.flying() && throttle() > 0.5F)
 					speederWake();
 			}
 		}
@@ -291,12 +300,12 @@ public final class Ship extends Entity
 		{
 			if (kind == Vehicles.Kind.A_WING)
 				gearRetracted = animate(LANDING_GEAR, GEAR_ANIMATION_TICKS, gearRetracted, (input & VehicleNetwork.RIGHT) != 0);
-			else
+			else if (kind == Vehicles.Kind.X_WING)
 			{
 				wingsOpen = animate(WINGS, 40, wingsOpen, (input & VehicleNetwork.RIGHT) != 0);
 				canopyOpen = animate(COCKPIT, 20, canopyOpen, (input & VehicleNetwork.LEFT) != 0);
 			}
-			if ((input & VehicleNetwork.FIRE) != 0 && pilot() instanceof Player player)
+			if (kind.armed() && (input & VehicleNetwork.FIRE) != 0 && pilot() instanceof Player player)
 				fire(level, player);
 		}
 		else
@@ -316,7 +325,7 @@ public final class Ship extends Entity
 		var speed = kind.flying() ? direction.scale(throttle)
 				: new Vec3(direction.x * throttle / 2, hoverMotion(direction, throttle), direction.z * throttle / 2);
 		var start = position();
-		if (kind == Vehicles.Kind.A_WING)
+		if (usesVanillaHull())
 		{
 			move(MoverType.SELF, speed);
 			if (horizontalCollision || verticalCollision)
@@ -350,7 +359,12 @@ public final class Ship extends Entity
 
 	boolean canSpawn()
 	{
-		return kind == Vehicles.Kind.A_WING ? level().noCollision(this, getBoundingBox()) : hullClear(position());
+		return usesVanillaHull() ? level().noCollision(this, getBoundingBox()) : hullClear(position());
+	}
+
+	private boolean usesVanillaHull()
+	{
+		return kind == Vehicles.Kind.A_WING || kind == Vehicles.Kind.TIE_LN;
 	}
 
 	private boolean hullClear(Vec3 center)
@@ -535,6 +549,8 @@ public final class Ship extends Entity
 		tag.putBoolean("WingsOpen", wingsOpen);
 		tag.putBoolean("CanopyOpen", canopyOpen);
 		tag.putInt("Cannon", cannon);
+		if (!livery().isEmpty())
+			tag.putString("Livery", livery());
 		if (kind == Vehicles.Kind.A_WING)
 		{
 			tag.putInt("LandingGear", entityData.get(LANDING_GEAR));
@@ -556,6 +572,7 @@ public final class Ship extends Entity
 		wingsOpen = tag.contains("WingsOpen") ? tag.getBoolean("WingsOpen") : entityData.get(WINGS) == 40;
 		canopyOpen = tag.contains("CanopyOpen") ? tag.getBoolean("CanopyOpen") : entityData.get(COCKPIT) == 20;
 		cannon = tag.getInt("Cannon");
+		setLivery(tag.getString("Livery"));
 		if (kind == Vehicles.Kind.A_WING)
 		{
 			int frame = Mth.clamp(tag.getInt("LandingGear"), 0, GEAR_ANIMATION_TICKS);

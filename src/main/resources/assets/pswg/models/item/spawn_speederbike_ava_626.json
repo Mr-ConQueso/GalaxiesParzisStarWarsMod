@@ -1,0 +1,24 @@
+{
+  "parent": "pswg:item/vehicle_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:ship/speederbike_ava_626",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:ship/speederbike_ava_626",
+    "texture": "pswg:ship/speederbike_ava_626"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.0625
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_ava_626/outer_rim_garrison"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.125
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_ava_626/flaps"
+    }
+  ]
+}

@@ -1,1 +1,32 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"pswg:item/spawn_awing_rz1"}}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "pswg:item/spawn_awing_rz1"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.0625
+      },
+      "model": "pswg:item/vehicle_livery/awing_rz1/phoenix_one"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.125
+      },
+      "model": "pswg:item/vehicle_livery/awing_rz1/phoenix_two"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.1875
+      },
+      "model": "pswg:item/vehicle_livery/awing_rz1/phoenix_leader"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.25
+      },
+      "model": "pswg:item/vehicle_livery/awing_rz1/trainer"
+    }
+  ]
+}

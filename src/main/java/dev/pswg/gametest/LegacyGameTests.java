@@ -270,7 +270,7 @@ public final class LegacyGameTests
 		for (var kind : Vehicles.Kind.values())
 		{
 			var rig = P3dResources.RIGS.get(Galaxies.id("ship/" + kind.id));
-			test.assertTrue(rig != null && !rig.roots().isEmpty(), "Loaded the original rig " + kind.id);
+			test.assertTrue(rig != null && !rig.roots().isEmpty(), "Loaded the vehicle rig " + kind.id);
 			var ship = Vehicles.type(kind).create(level);
 			ship.setPos(Vec3.atBottomCenterOf(test.absolutePos(pos)));
 			ship.setHeading(73);
@@ -300,6 +300,7 @@ public final class LegacyGameTests
 		var item = Vehicles.spawner(kind).toStack();
 		test.assertValueEqual(BuiltInRegistries.ENTITY_TYPE.getKey(type), Galaxies.id("awing_rz1"), "Original A-wing entity ID");
 		test.assertValueEqual(BuiltInRegistries.ITEM.getKey(item.getItem()), Galaxies.id("spawn_awing_rz1"), "Original A-wing spawn item ID");
+		item.set(Vehicles.LIVERY.get(), "trainer");
 
 		var floor = new BlockPos(2, 0, 2);
 		test.setBlock(floor, Blocks.STONE);
@@ -318,6 +319,8 @@ public final class LegacyGameTests
 		var ships = level.getEntities(type, new AABB(clicked.above()), ship -> true);
 		test.assertValueEqual(ships.size(), 1, "The spawner creates one A-wing");
 		var ship = ships.getFirst();
+		test.assertValueEqual(ship.livery(), "trainer", "Spawning applies the stack livery");
+		test.assertValueEqual(ship.getPickResult().get(Vehicles.LIVERY.get()), "trainer", "Picking the ship carries the livery back to its item");
 		test.assertValueEqual(ship.position(), start, "The vanilla box starts at the landing surface");
 		var rig = P3dResources.RIGS.get(ship.model());
 		for (String source : List.of("CannonLeft", "CannonRight", "EngineLeft", "EngineRight", "EngineMiddle"))
@@ -345,6 +348,7 @@ public final class LegacyGameTests
 			test.assertTrue(gear > 0 && gear < 40 && snapshot.getBoolean("GearRetracted"), "The gear is retracting over forty ticks");
 			var restored = type.create(level);
 			restored.load(snapshot);
+			test.assertValueEqual(restored.livery(), "trainer", "The livery survives an entity save and reload");
 			test.assertTrue(restored.partTransform("FrontLegTop", 1).equals(ship.partTransform("FrontLegTop", 1), 0.0001F),
 					"A partially retracted leg reloads at its saved angle");
 			test.assertValueEqual(restored.saveWithoutId(new CompoundTag()).getInt("Cannon"), 2, "Cannon order persists");

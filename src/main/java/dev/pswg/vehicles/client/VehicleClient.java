@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
@@ -24,6 +25,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -33,14 +35,17 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 @EventBusSubscriber(modid = Galaxies.MODID, value = Dist.CLIENT)
 public final class VehicleClient
 {
 	private static final KeyMapping ROLL = new KeyMapping("key.pswg.ship_roll", InputConstants.Type.KEYSYM,
 			InputConstants.KEY_C, "category.pswg.keybinds");
-	private static final RenderType A_WING_LAYER = RenderType.entityTranslucent(Galaxies.id("textures/ship/awing_rz1.png"));
+	private static final List<RenderType> A_WING_LAYERS = Stream.concat(Stream.of(""), Vehicles.Kind.A_WING.liveries.stream())
+			.map(livery -> RenderType.entityTranslucent(texture(Vehicles.Kind.A_WING, livery))).toList();
 	private static float yaw;
 	private static float pitch;
 	private static final Map<Ship, EngineSound> ENGINES = new HashMap<>();
@@ -54,7 +59,18 @@ public final class VehicleClient
 		public static void keys(RegisterKeyMappingsEvent event) { event.register(ROLL); }
 
 		@SubscribeEvent
-		public static void buffers(RegisterRenderBuffersEvent event) { event.registerRenderBuffer(A_WING_LAYER); }
+		public static void itemModels(FMLClientSetupEvent event)
+		{
+			event.enqueueWork(() -> {
+				for (var kind : Vehicles.Kind.values())
+					if (!kind.liveries.isEmpty())
+						ItemProperties.register(Vehicles.spawner(kind).get(), Galaxies.id("vehicle_livery"),
+								(stack, level, entity, seed) -> (kind.liveries.indexOf(stack.getOrDefault(Vehicles.LIVERY.get(), "")) + 1) / 16F);
+			});
+		}
+
+		@SubscribeEvent
+		public static void buffers(RegisterRenderBuffersEvent event) { A_WING_LAYERS.forEach(event::registerRenderBuffer); }
 
 		@SubscribeEvent
 		public static void renderer(EntityRenderersEvent.RegisterRenderers event)
@@ -69,7 +85,7 @@ public final class VehicleClient
 	{
 		// Blend the canopy over the pilot and other opaque geometry.
 		if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)
-			Minecraft.getInstance().renderBuffers().bufferSource().endBatch(A_WING_LAYER);
+			A_WING_LAYERS.forEach(Minecraft.getInstance().renderBuffers().bufferSource()::endBatch);
 	}
 
 	public static boolean collectMouse(double horizontal, double vertical)
@@ -86,7 +102,7 @@ public final class VehicleClient
 	public static void attack(InputEvent.InteractionKeyMappingTriggered event)
 	{
 		var player = Minecraft.getInstance().player;
-		if (event.isAttack() && player != null && player.getVehicle() instanceof Ship ship && ship.kind().flying() && ship.pilot() == player)
+		if (event.isAttack() && player != null && player.getVehicle() instanceof Ship ship && ship.kind().armed() && ship.pilot() == player)
 		{
 			event.setSwingHand(false);
 			event.setCanceled(true);
@@ -142,16 +158,20 @@ public final class VehicleClient
 
 	public record View(float yaw, float pitch, float roll) {}
 
+	private static ResourceLocation texture(Vehicles.Kind kind, String livery)
+	{
+		String path = livery.isEmpty() ? kind.id : kind.id + "/" + livery;
+		return Galaxies.id("textures/ship/" + path + ".png");
+	}
+
 	private static final class ShipRenderer extends EntityRenderer<Ship>
 	{
 		private final Vehicles.Kind kind;
-		private final ResourceLocation texture;
 
 		private ShipRenderer(EntityRendererProvider.Context context, Vehicles.Kind kind)
 		{
 			super(context);
 			this.kind = kind;
-			texture = Galaxies.id("textures/ship/" + kind.id + ".png");
 		}
 
 		@Override
@@ -169,8 +189,10 @@ public final class VehicleClient
 				pose.pushPose();
 				pose.translate(0, ship.modelHeight(), 0);
 				pose.mulPose(ship.orientation(partial));
+				var texture = getTextureLocation(ship);
 				if (kind == Vehicles.Kind.A_WING)
-					P3dRenderer.render(asset, pose, buffers.getBuffer(A_WING_LAYER), part -> ship.partTransform(part, partial), light, OverlayTexture.NO_OVERLAY);
+					P3dRenderer.render(asset, pose, buffers.getBuffer(RenderType.entityTranslucent(texture)),
+							part -> ship.partTransform(part, partial), light, OverlayTexture.NO_OVERLAY);
 				else
 					P3dRenderer.render(asset, pose, buffers, part -> texture, part -> ship.partTransform(part, partial), light, OverlayTexture.NO_OVERLAY);
 				pose.popPose();
@@ -178,7 +200,7 @@ public final class VehicleClient
 		}
 
 		@Override
-		public ResourceLocation getTextureLocation(Ship ship) { return texture; }
+		public ResourceLocation getTextureLocation(Ship ship) { return texture(kind, ship.livery()); }
 	}
 
 	private static final class EngineSound extends AbstractTickableSoundInstance

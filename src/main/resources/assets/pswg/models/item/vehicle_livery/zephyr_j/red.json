@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/vehicle_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:ship/zephyr_j",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:ship/zephyr_j/red",
+    "texture": "pswg:ship/zephyr_j/red"
+  }
+}

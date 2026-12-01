@@ -1,1 +1,38 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"pswg:item/spawn_zephyr_j"}}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "pswg:item/spawn_zephyr_j"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.0625
+      },
+      "model": "pswg:item/vehicle_livery/zephyr_j/brown"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.125
+      },
+      "model": "pswg:item/vehicle_livery/zephyr_j/gray"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.1875
+      },
+      "model": "pswg:item/vehicle_livery/zephyr_j/red"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.25
+      },
+      "model": "pswg:item/vehicle_livery/zephyr_j/white"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.3125
+      },
+      "model": "pswg:item/vehicle_livery/zephyr_j/saddlebags"
+    }
+  ]
+}

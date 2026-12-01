@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/vehicle_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:ship/tie_ln",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:ship/tie_ln",
+    "texture": "pswg:ship/tie_ln"
+  }
+}

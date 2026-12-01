@@ -1,0 +1,10 @@
+{
+  "parent": "pswg:item/vehicle_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:ship/speederbike_74z",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:ship/speederbike_74z/gray",
+    "texture": "pswg:ship/speederbike_74z/gray"
+  }
+}

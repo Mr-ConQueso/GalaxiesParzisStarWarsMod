@@ -1,0 +1,60 @@
+{
+  "parent": "pswg:item/vehicle_display",
+  "loader": "pswg:p3d",
+  "p3d": "pswg:ship/speederbike_74z",
+  "fit_item": true,
+  "textures": {
+    "particle": "pswg:ship/speederbike_74z",
+    "texture": "pswg:ship/speederbike_74z"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.0625
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_74z/brown"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.125
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_74z/white"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.1875
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_74z/navy"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.25
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_74z/olive"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.3125
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_74z/gray"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.375
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_74z/black"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.4375
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_74z/light_gray"
+    },
+    {
+      "predicate": {
+        "pswg:vehicle_livery": 0.5
+      },
+      "model": "pswg:item/vehicle_livery/speederbike_74z/urban"
+    }
+  ]
+}
