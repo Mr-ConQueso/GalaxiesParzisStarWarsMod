@@ -115,9 +115,11 @@ public final class WorkstationGameTests
 		var registry = BuiltInRegistries.CREATIVE_MODE_TAB;
 		var eggs = registry.getOrThrow(Creatures.SPAWN_EGGS_TAB);
 		eggs.buildContents(parameters);
-		test.assertValueEqual(eggs.getDisplayItems().size(), 11, "Spawn Eggs has the five creature eggs and six droid eggs");
+		test.assertValueEqual(eggs.getDisplayItems().size(), 11 + Creatures.ANIMATED.size(), "Spawn Eggs contains all registered eggs");
 		for (var droid : Creatures.DROIDS)
 			test.assertTrue(eggs.contains(new ItemStack(droid.egg().get())), "Spawn Eggs includes every droid variant");
+		for (var creature : Creatures.ANIMATED)
+			test.assertTrue(eggs.contains(new ItemStack(creature.egg().get())), "Spawn Eggs includes " + creature.kind().id);
 		var items = registry.getOrThrow(GalaxiesItems.ITEMS_TAB);
 		items.buildContents(parameters);
 		for (var item : java.util.List.of(Creatures.FAA_BUCKET.get(), Creatures.LAA_BUCKET.get(), LegacyUtilities.CABLE.get(), SpeciesItems.WIZARD.get()))

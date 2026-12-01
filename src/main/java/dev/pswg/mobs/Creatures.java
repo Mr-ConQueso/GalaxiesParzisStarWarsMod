@@ -44,6 +44,10 @@ public final class Creatures
 	public static final Supplier<EntityType<SandSkitter>> SAND_SKITTER = entity("sand_skitter", SandSkitter::new, MobCategory.MISC, 0.4F, 0.3F, 8);
 	public static final Supplier<EntityType<GalaxiesFish>> FAA = entity("faa", GalaxiesFish::new, MobCategory.WATER_AMBIENT, 0.5F, 0.3F, 8);
 	public static final Supplier<EntityType<GalaxiesFish>> LAA = entity("laa", GalaxiesFish::new, MobCategory.WATER_AMBIENT, 0.5F, 0.3F, 8);
+	public static final List<AnimatedType> ANIMATED = List.of(
+			animated(AnimatedCreature.Kind.CORELLIAN_HOUND, 0.85F, 1.15F, 16, 0.24, 0x7d604e, 0xb0977e),
+			animated(AnimatedCreature.Kind.PUFFER_PIG, 0.75F, 0.8F, 10, 0.21, 0xb7835e, 0x8c5142),
+			animated(AnimatedCreature.Kind.LOTH_CAT, 0.55F, 0.95F, 10, 0.25, 0xca9e73, 0x6f5243));
 	public static final List<DroidType> DROIDS = List.of(
 			droid("artoo_detoo", "r2d2", 0xf2f2f2, 0x22347e),
 			droid("artoo_cuefive", "r2q5", 0x181818, 0x996c46),
@@ -66,6 +70,7 @@ public final class Creatures
 				.displayItems((parameters, output) -> {
 					EGGS.forEach(egg -> output.accept(egg.get()));
 					DROIDS.forEach(droid -> output.accept(droid.egg().get()));
+					ANIMATED.forEach(creature -> output.accept(creature.egg().get()));
 				}).build());
 	}
 
@@ -83,6 +88,14 @@ public final class Creatures
 		Supplier<EntityType<Astromech>> type = entity(id, (entity, world) -> new Astromech(entity, world, paint),
 				MobCategory.MISC, 0.75F, 1.2F, 8);
 		return new DroidType(type, egg(id, type, base, spots));
+	}
+
+	private static AnimatedType animated(AnimatedCreature.Kind kind, float width, float height, double health, double speed,
+	                                      int base, int spots)
+	{
+		Supplier<EntityType<AnimatedCreature>> type = entity(kind.id, (entity, level) -> new AnimatedCreature(entity, level, kind),
+				MobCategory.CREATURE, width, height, 8);
+		return new AnimatedType(kind, type, egg(kind.id, type, base, spots), health, speed);
 	}
 
 	private static Supplier<Item> egg(String id, Supplier<? extends EntityType<? extends Mob>> entity, int base, int spots)
@@ -119,7 +132,11 @@ public final class Creatures
 		event.put(FAA.get(), AbstractFish.createAttributes().build());
 		event.put(LAA.get(), AbstractFish.createAttributes().build());
 		DROIDS.forEach(droid -> event.put(droid.type().get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8).build()));
+		ANIMATED.forEach(creature -> event.put(creature.type().get(), Mob.createMobAttributes()
+				.add(Attributes.MAX_HEALTH, creature.health()).add(Attributes.MOVEMENT_SPEED, creature.speed()).build()));
 	}
 
 	public record DroidType(Supplier<EntityType<Astromech>> type, Supplier<Item> egg) {}
+	public record AnimatedType(AnimatedCreature.Kind kind, Supplier<EntityType<AnimatedCreature>> type, Supplier<Item> egg,
+	                           double health, double speed) {}
 }

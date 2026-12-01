@@ -3,6 +3,7 @@ package dev.pswg.mobs.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.pswg.Galaxies;
+import dev.pswg.mobs.AnimatedCreature;
 import dev.pswg.mobs.Astromech;
 import dev.pswg.mobs.Bantha;
 import dev.pswg.mobs.Creatures;
@@ -15,6 +16,8 @@ import dev.pswg.rendering.p3d.P3dResources;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.animation.AnimationDefinition;
+import net.minecraft.client.animation.KeyframeAnimations;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -33,6 +36,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.Map;
@@ -51,6 +55,8 @@ public final class CreatureClient
 		event.registerEntityRenderer(Creatures.FAA.get(), context -> new CreatureRenderer<>(context, "fish/faa", 0.2F));
 		event.registerEntityRenderer(Creatures.LAA.get(), context -> new CreatureRenderer<>(context, "fish/laa", 0.2F));
 		Creatures.DROIDS.forEach(droid -> event.registerEntityRenderer(droid.type().get(), DroidRenderer::new));
+		Creatures.ANIMATED.forEach(creature -> event.registerEntityRenderer(creature.type().get(),
+				context -> new CreatureRenderer<>(context, "collection/" + creature.kind().id, 0.4F)));
 	}
 
 	@SubscribeEvent
@@ -59,6 +65,7 @@ public final class CreatureClient
 	@SubscribeEvent
 	public static void reload(RegisterClientReloadListenersEvent event)
 	{
+		event.registerReloadListener(CreatureAnimations.INSTANCE);
 		event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) resources -> AstromechPaint.clear());
 	}
 
@@ -72,7 +79,13 @@ public final class CreatureClient
 			texture = Galaxies.id("textures/entity/" + path + ".png");
 		}
 
-		@Override public ResourceLocation getTextureLocation(T mob) { return texture; }
+		@Override
+		public ResourceLocation getTextureLocation(T mob)
+		{
+			if (mob instanceof AnimatedCreature creature && creature.variant() != 0)
+				return texture.withPath(path -> path.replace(".png", "_" + creature.variant() + ".png"));
+			return texture;
+		}
 
 		@Override
 		protected void setupRotations(T mob, PoseStack pose, float age, float yaw, float partial, float scale)
@@ -94,6 +107,7 @@ public final class CreatureClient
 	private static final class CreatureModel<T extends Mob> extends HierarchicalModel<T>
 	{
 		private final ResourceLocation id;
+		private final Vector3f animationScratch = new Vector3f();
 		private ModelPart mesh = new ModelPart(List.of(), Map.of());
 		private int version = -1;
 
@@ -118,16 +132,19 @@ public final class CreatureClient
 			if (mob instanceof Bantha bantha)
 			{
 				if (!bantha.forage.isStarted() && !bantha.call.isStarted())
-					animateWalk(BanthaAnimations.BANTHA_WALK, walk, amount, 3, 1);
+					locomotion(BanthaAnimations.BANTHA_IDLE, BanthaAnimations.BANTHA_WALK, BanthaAnimations.BANTHA_SPRINT, walk, amount, age);
 				update(bantha.forage, BanthaAnimations.BANTHA_FORAGE, age);
 				update(bantha.call, BanthaAnimations.BANTHA_CALL, age);
 			}
 			else if (mob instanceof SandSkitter skitter)
 			{
 				if (!skitter.nibble.isStarted())
-					animateWalk(SandSkitterAnimations.SANDSKITTER_SKITTER, walk, amount, 3, 1);
+					locomotion(SandSkitterAnimations.SANDSKITTER_IDLE, SandSkitterAnimations.SANDSKITTER_SKITTER,
+							SandSkitterAnimations.SANDSKITTER_SPRINT, walk, amount, age);
 				update(skitter.nibble, SandSkitterAnimations.SANDSKITTER_NIBBLE, age);
 			}
+			else if (mob instanceof AnimatedCreature creature)
+				archiveClips(creature, walk, amount, age);
 			else if (root().hasChild("body"))
 			{
 				var body = root().getChild("body");
@@ -136,6 +153,59 @@ public final class CreatureClient
 				else if (mob instanceof GalaxiesFish fish)
 					fish(body, fish, fish.isNoAi() ? 0 : age);
 			}
+		}
+
+		private void locomotion(AnimationDefinition idle, AnimationDefinition walking, AnimationDefinition sprinting,
+		                        float walk, float amount, float age)
+		{
+			if (amount < 0.04F)
+				play(idle, age);
+			else
+				animateWalk(amount > 0.65F ? sprinting : walking, walk, amount, 3, 1);
+		}
+
+		private void archiveClips(AnimatedCreature creature, float walk, float amount, float age)
+		{
+			var animations = CreatureAnimations.INSTANCE;
+			var action = creature.action();
+			float time = creature.actionAge(age - creature.tickCount);
+			if (action == AnimatedCreature.Action.NONE)
+			{
+				if (amount < 0.04F)
+					play(animations.get(creature, "idle"), age);
+				else
+				{
+					var clip = animations.get(creature, amount > 0.65F ? "run" : "walk");
+					if (clip != null)
+						animateWalk(clip, walk, 1, 1.8F, 1);
+				}
+				return;
+			}
+			String clip = switch (action)
+			{
+				case SIT -> creature.kind() == AnimatedCreature.Kind.CORELLIAN_HOUND && time >= 40 ? "sit2" : "sit";
+				case SNIFF -> "sniffing";
+				case IDLE_ALT -> "idle2";
+				case PUFF -> "expanding";
+				case NONE -> "idle";
+			};
+			if (action == AnimatedCreature.Action.PUFF)
+			{
+				if (time >= AnimatedCreature.PUFF_TICKS - AnimatedCreature.INFLATE_TICKS)
+					time = Math.max(0, AnimatedCreature.PUFF_TICKS - time);
+				else if (time >= AnimatedCreature.INFLATE_TICKS)
+				{
+					clip = "expanded";
+					time -= AnimatedCreature.INFLATE_TICKS;
+				}
+			}
+			play(animations.get(creature, clip), time);
+		}
+
+		private void play(AnimationDefinition clip, float age)
+		{
+			if (clip != null)
+				KeyframeAnimations.animate(this, clip, (long) (age * 50), 1, animationScratch);
 		}
 
 		private void update(net.minecraft.world.entity.AnimationState state, net.minecraft.client.animation.AnimationDefinition animation, float age)

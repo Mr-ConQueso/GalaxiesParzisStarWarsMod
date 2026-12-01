@@ -1355,5 +1355,11 @@
   "entity.pswg.speederbike_ava_626": "AvA-626 Speeder Bike",
   "item.pswg.spawn_speederbike_ava_626": "AvA-626 Speeder Bike Spawner",
   "entity.pswg.tie_ln": "TIE/LN Starfighter",
-  "item.pswg.spawn_tie_ln": "TIE/LN Starfighter Spawner"
+  "item.pswg.spawn_tie_ln": "TIE/LN Starfighter Spawner",
+  "entity.pswg.corellian_hound": "Corellian Hound",
+  "item.pswg.spawn_corellian_hound": "Corellian Hound Spawn Egg",
+  "entity.pswg.puffer_pig": "Puffer Pig",
+  "item.pswg.spawn_puffer_pig": "Puffer Pig Spawn Egg",
+  "entity.pswg.loth_cat": "Loth-cat",
+  "item.pswg.spawn_loth_cat": "Loth-cat Spawn Egg"
 }

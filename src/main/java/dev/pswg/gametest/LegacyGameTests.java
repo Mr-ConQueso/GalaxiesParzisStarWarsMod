@@ -17,6 +17,7 @@ import dev.pswg.gadgets.SmokeCloud;
 import dev.pswg.jetpacks.JetpackNetwork;
 import dev.pswg.jetpacks.Jetpacks;
 import dev.pswg.mobs.Creatures;
+import dev.pswg.mobs.AnimatedCreature;
 import dev.pswg.mobs.Astromech;
 import dev.pswg.mobs.Worrt;
 import dev.pswg.rendering.p3d.P3dModel;
@@ -256,6 +257,32 @@ public final class LegacyGameTests
 						&& level.getEntitiesOfClass(ThrownSaber.class, new AABB(secondary.blockPosition()).inflate(4)).isEmpty(),
 				"The released secondary saber action leaves the hilt in hand");
 		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void animatedCreaturesSaveSkinsAndRespondToDamage(GameTestHelper test)
+	{
+		for (var content : Creatures.ANIMATED)
+		{
+			var mob = test.spawn(content.type().get(), new BlockPos(2, 1, 2));
+			mob.setNoAi(true);
+			var data = mob.saveWithoutId(new CompoundTag());
+			data.putInt("Variant", content.kind().skins - 1);
+			mob.load(data);
+			test.assertValueEqual(mob.variant(), content.kind().skins - 1, "A saved variant loads for " + content.kind().id);
+			data.putInt("Variant", Integer.MAX_VALUE);
+			mob.load(data);
+			test.assertTrue(mob.variant() < content.kind().skins, "An out-of-range skin is clamped");
+			if (content.kind() == AnimatedCreature.Kind.PUFFER_PIG)
+			{
+				mob.hurt(test.getLevel().damageSources().generic(), 1);
+				test.assertValueEqual(mob.action(), AnimatedCreature.Action.PUFF, "Damage starts the synchronized puff animation");
+				test.runAfterDelay(AnimatedCreature.PUFF_TICKS + 2, () -> {
+					test.assertValueEqual(mob.action(), AnimatedCreature.Action.NONE, "The puff expires even with AI disabled");
+					test.succeed();
+				});
+			}
+		}
 	}
 
 	@GameTest(template = "port_test_empty")
