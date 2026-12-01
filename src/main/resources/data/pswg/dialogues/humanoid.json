@@ -1,0 +1,20 @@
+{
+  "lines": [
+    "Hello, traveler. What brings you through here?",
+    "Good to see a new face. What can I do for you?",
+    "Oh, hello. Did you need something?"
+  ],
+  "options": [
+    {
+      "id": "trade",
+      "label": "Trade",
+      "action": "trade",
+      "requires_trade": true
+    },
+    {
+      "id": "return",
+      "label": "Goodbye.",
+      "action": "close"
+    }
+  ]
+}

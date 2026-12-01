@@ -1,5 +1,6 @@
 package dev.pswg.util.worldgen.biome;
 
+import dev.pswg.Galaxies;
 import dev.pswg.container.GalaxiesBlocks;
 import dev.pswg.util.worldgen.decoration.ConfiguredDecoration;
 import dev.pswg.util.worldgen.decoration.PatchDecoration;
@@ -11,12 +12,16 @@ import dev.pswg.util.worldgen.surface.SaltFlatsSurfaceBuilder;
 import dev.pswg.util.worldgen.surface.TwoStateSurfaceBuilder;
 import dev.pswg.util.worldgen.terrain.*;
 import java.util.List;
-import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.Biome;
 
 public class TerrainBiomes
 {
+	public static final ResourceKey<Biome> TATOOINE_CANYON_HIGHLANDS = biomeKey("canyon_highlands");
+
 	public static final TerrainBiome TATOOINE_CRAGGY_DUNES = new TerrainBiome(
-			Biomes.PLAINS,
+			biomeKey("craggy_dunes"),
 			new TwoStateSurfaceBuilder(GalaxiesBlocks.DESERT_SAND.get().defaultBlockState(), 3, GalaxiesBlocks.SMOOTH_DESERT_SANDSTONE.get().defaultBlockState(), 16),
 			new CraggyDunesTerrainBuilder(),
 			List.of(
@@ -28,7 +33,7 @@ public class TerrainBiomes
 	);
 
 	public static final TerrainBiome TATOOINE_SOFT_DUNES = new TerrainBiome(
-			Biomes.TAIGA,
+			biomeKey("soft_dunes"),
 			new TwoStateSurfaceBuilder(GalaxiesBlocks.DESERT_SAND.get().defaultBlockState(), 3, GalaxiesBlocks.SMOOTH_DESERT_SANDSTONE.get().defaultBlockState(), 16),
 			new SoftDunesTerrainBuilder(),
 			List.of(
@@ -39,7 +44,7 @@ public class TerrainBiomes
 			)
 	);
 	public static final TerrainBiome TATOOINE_SALT_FLATS = new TerrainBiome(
-			Biomes.FOREST,
+			biomeKey("salt_flats"),
 			new SaltFlatsSurfaceBuilder(),
 			new SaltFlatsTerrainBuilder(),
 			List.of(
@@ -55,7 +60,7 @@ public class TerrainBiomes
 	);
 
 	public static final TerrainBiome TATOOINE_DUNE_SEA = new TerrainBiome(
-			Biomes.BIRCH_FOREST,
+			biomeKey("dunes"),
 			new TwoStateSurfaceBuilder(GalaxiesBlocks.DESERT_SAND.get().defaultBlockState(), 3, GalaxiesBlocks.SMOOTH_DESERT_SANDSTONE.get().defaultBlockState(), 16),
 			new DunesTerrainBuilder(),
 			List.of(
@@ -67,7 +72,7 @@ public class TerrainBiomes
 	);
 
 	public static final TerrainBiome TATOOINE_CANYON = new TerrainBiome(
-			Biomes.TAIGA,
+			biomeKey("canyons"),
 			new CanyonSurfaceBuilder(),
 			new CanyonTerrainBuilder(),
 			List.of(
@@ -86,5 +91,10 @@ public class TerrainBiomes
 	public static void init()
 	{
 		// Calling this method initializes the biome table after block registration.
+	}
+
+	private static ResourceKey<Biome> biomeKey(String region)
+	{
+		return ResourceKey.create(Registries.BIOME, Galaxies.id("tatooine_" + region));
 	}
 }

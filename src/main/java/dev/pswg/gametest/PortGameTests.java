@@ -33,6 +33,7 @@ import dev.pswg.structure.DerelictContainerPiece;
 import dev.pswg.util.worldgen.mc.GalaxiesChunkGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -41,6 +42,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -55,6 +57,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -62,6 +65,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.Blender;
@@ -77,6 +81,9 @@ import org.joml.Matrix4f;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @GameTestHolder(Galaxies.MODID)
 @PrefixGameTestTemplate(false)
@@ -164,17 +171,8 @@ public final class PortGameTests
 	@GameTest(template = "port_test_empty")
 	public static void tatooineTerrain(GameTestHelper test) throws IOException
 	{
-		// Vanilla GameTestServer forces the flat preset. Decode the bundled dimension
-		// ourselves using the server's datapack registries, then generate an isolated chunk.
 		var level = test.getLevel();
-		var dimension = level.getServer().getResourceManager().getResourceOrThrow(Galaxies.id("dimension/tatooine.json"));
-		LevelStem stem;
-		try (var reader = dimension.openAsReader())
-		{
-			var ops = RegistryOps.create(JsonOps.INSTANCE, level.registryAccess());
-			stem = LevelStem.CODEC.parse(ops, JsonParser.parseReader(reader)).getOrThrow();
-		}
-
+		var stem = loadTatooine(level);
 		var type = stem.type().value();
 		test.assertValueEqual(type.minY(), -64, "Tatooine minimum build height");
 		test.assertValueEqual(type.height(), 384, "Tatooine total build height");
@@ -204,6 +202,79 @@ public final class PortGameTests
 		test.assertTrue(surface > type.minY(), "Terrain must generate above the bottom at the origin");
 		test.assertTrue(!chunk.getBlockState(new BlockPos(0, surface, 0)).isAir(), "Surface height points to terrain");
 		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void tatooineBiomePalettes(GameTestHelper test) throws IOException
+	{
+		var level = test.getLevel();
+		var stem = loadTatooine(level);
+		var generator = stem.generator();
+		var registryAccess = level.registryAccess();
+		var biomes = registryAccess.registryOrThrow(Registries.BIOME);
+		var possibleBiomes = generator.getBiomeSource().possibleBiomes();
+		var biomeIds = possibleBiomes.stream().map(biome -> biome.unwrapKey().orElseThrow().location())
+				.collect(Collectors.toSet());
+		test.assertValueEqual(biomeIds, Set.of(Galaxies.id("tatooine_canyons"), Galaxies.id("tatooine_dunes"),
+				Galaxies.id("tatooine_salt_flats"), Galaxies.id("tatooine_craggy_dunes"), Galaxies.id("tatooine_soft_dunes"),
+				Galaxies.id("tatooine_canyon_highlands")),
+				"Tatooine should expose its six distinct PSWG biomes");
+
+		var derelict = registryAccess.registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(DerelictContainer.KEY).value();
+		for (var biome : possibleBiomes)
+		{
+			test.assertTrue(!biome.value().hasPrecipitation(), "Tatooine biomes are dry");
+			test.assertValueEqual(biome.value().getBaseTemperature(), 2.0F, "Tatooine biomes use the historical desert temperature");
+			test.assertTrue(derelict.biomes().contains(biome), "Derelict generation must accept " + biome);
+		}
+		test.assertTrue(derelict.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)),
+				"Derelicts should still be eligible in Overworld plains");
+
+		// The canyon fixtures include the valley floor at the origin, the slope to its east and the rim to its south.
+		var samples = Map.of(new ChunkPos(0, 0), "tatooine_canyons", new ChunkPos(1, 0), "tatooine_canyon_highlands",
+				new ChunkPos(0, 1), "tatooine_canyon_highlands", new ChunkPos(-32, 0), "tatooine_salt_flats",
+				new ChunkPos(-32, 16), "tatooine_dunes", new ChunkPos(-32, 32), "tatooine_craggy_dunes",
+				new ChunkPos(40, -32), "tatooine_soft_dunes");
+		var type = stem.type().value();
+		var height = LevelHeightAccessor.create(type.minY(), type.height());
+		var randomState = level.getChunkSource().randomState();
+		for (var sample : samples.entrySet())
+		{
+			var pos = sample.getKey();
+			var chunk = new ProtoChunk(pos, UpgradeData.EMPTY, height, biomes, null);
+			generator.createBiomes(randomState, Blender.empty(), level.structureManager(), chunk).join();
+			chunk.setPersistedStatus(ChunkStatus.BIOMES);
+			var biome = chunk.getNoiseBiome(QuartPos.fromBlock(pos.getMinBlockX()), QuartPos.fromBlock(64),
+					QuartPos.fromBlock(pos.getMinBlockZ()));
+			test.assertTrue(biome.is(Galaxies.id(sample.getValue())), "Biome at " + pos + " should be " + sample.getValue());
+
+			generator.fillFromNoise(Blender.empty(), randomState, level.structureManager(), chunk).join();
+			generator.buildSurface(null, level.structureManager(), randomState, chunk);
+			var top = new BlockPos(pos.getMinBlockX(), chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, 0, 0), pos.getMinBlockZ());
+			var surface = chunk.getBlockState(top);
+			boolean matchesSurface = switch (sample.getValue())
+			{
+				case "tatooine_canyons" -> surface.is(GalaxiesBlocks.CANYON_SAND.get());
+				case "tatooine_canyon_highlands" -> surface.is(GalaxiesBlocks.CANYON.block().get());
+				case "tatooine_salt_flats" -> surface.is(GalaxiesBlocks.CAKED_SALT.get()) || surface.is(GalaxiesBlocks.CANYON_SAND.get());
+				default -> surface.is(GalaxiesBlocks.DESERT_SAND.get());
+			};
+			test.assertTrue(matchesSurface, "Unexpected surface " + surface + " at " + top + " for " + sample.getValue());
+			if (surface.is(GalaxiesBlocks.DESERT_SAND.get()))
+				test.assertTrue(top.getY() >= 68 && top.getY() <= 90, "Dune terrain should be near the Dune Sea elevation at " + top);
+		}
+		test.succeed();
+	}
+
+	private static LevelStem loadTatooine(ServerLevel level) throws IOException
+	{
+		// GameTestServer forces the flat preset, so decode the bundled dimension using its datapack registries.
+		var dimension = level.getServer().getResourceManager().getResourceOrThrow(Galaxies.id("dimension/tatooine.json"));
+		try (var reader = dimension.openAsReader())
+		{
+			var ops = RegistryOps.create(JsonOps.INSTANCE, level.registryAccess());
+			return LevelStem.CODEC.parse(ops, JsonParser.parseReader(reader)).getOrThrow();
+		}
 	}
 
 	@GameTest(template = "port_test_empty")

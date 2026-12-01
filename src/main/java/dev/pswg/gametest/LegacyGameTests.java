@@ -26,6 +26,7 @@ import dev.pswg.sabers.SaberNetwork;
 import dev.pswg.sabers.Sabers;
 import dev.pswg.sabers.ThrownSaber;
 import dev.pswg.species.Species;
+import dev.pswg.species.SpeciesActor;
 import dev.pswg.species.SpeciesItems;
 import dev.pswg.species.SpeciesNetwork;
 import dev.pswg.utilities.CreatureCage;
@@ -423,7 +424,7 @@ public final class LegacyGameTests
 		var player = serverPlayer(test);
 		test.assertValueEqual(Species.PROFILES.size(), 16, "All playable master species loaded");
 		test.assertValueEqual(Species.appearance(player), Species.DEFAULT, "New players keep their Minecraft skin");
-		var look = new Species.Appearance("togruta", true, Map.of("body", "teal", "face", "5"));
+		var look = new Species.Appearance("togruta", true, Map.of("body", "teal", "face", "5", "humanoid_eye_color", "80123456"));
 		SpeciesNetwork.select(player, player.getId(), look);
 		SpeciesNetwork.select(player, player.getId(), new Species.Appearance("togruta", true, Map.of("body", "invalid")));
 		var loaded = serverPlayer(test);
@@ -437,6 +438,25 @@ public final class LegacyGameTests
 		var reloaded = SpeciesItems.TYPE.get().create(level);
 		reloaded.load(stand.saveWithoutId(new CompoundTag()));
 		test.assertValueEqual(reloaded.appearance(), look, "Mannequin appearance persists separately from its owner");
+		var humanoid = test.spawn(SpeciesItems.HUMANOID.get(), new BlockPos(2, 1, 3));
+		var humanoidAppearance = (SpeciesActor)humanoid;
+		test.assertValueEqual(humanoidAppearance.appearance(), Species.create("human", false), "Humanoids start as human");
+		if (SpeciesItems.usesSwbbHumanoid())
+			SwbbHumanoidChecks.verify(test, humanoid, player);
+		for (String species : Species.PROFILES.keySet())
+		{
+			for (boolean female : new boolean[] { false, true })
+			{
+				var appearance = Species.create(species, female);
+				SpeciesNetwork.select(player, humanoid.getId(), appearance);
+				test.assertValueEqual(humanoidAppearance.appearance(), appearance, "The wizard can select " + species);
+				var copy = SpeciesItems.HUMANOID.get().create(level);
+				copy.load(humanoid.saveWithoutId(new CompoundTag()));
+				test.assertValueEqual(((SpeciesActor)copy).appearance(), appearance, "The humanoid saves " + species);
+			}
+		}
+		SpeciesNetwork.select(player, humanoid.getId(), Species.DEFAULT);
+		test.assertValueEqual(humanoidAppearance.appearance(), Species.create("human", false), "Clearing a humanoid restores its default");
 		for (var type : Creatures.DROIDS)
 		{
 			var droid = type.type().get().create(level);

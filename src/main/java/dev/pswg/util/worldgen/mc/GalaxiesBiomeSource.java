@@ -3,8 +3,12 @@ package dev.pswg.util.worldgen.mc;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.pswg.util.worldgen.BiomeGenerator;
+import dev.pswg.util.worldgen.TerrainGenerator;
 import dev.pswg.util.worldgen.biome.BiomeList;
 import dev.pswg.util.worldgen.biome.TerrainBiomes;
+import dev.pswg.util.worldgen.biome.gen.system.CachingLayerSampler;
+import dev.pswg.util.worldgen.biome.gen.system.LayerSampler;
+import dev.pswg.util.worldgen.surface.CanyonSurfaceBuilder;
 import java.util.stream.Stream;
 
 import net.minecraft.core.Holder;
@@ -25,6 +29,8 @@ public class GalaxiesBiomeSource extends BiomeSource
 	).apply(instance, GalaxiesBiomeSource::new));
 
 	private final BiomeGenerator backingGen = new BiomeGenerator(10000);
+	private final LayerSampler canyonSurface = new CachingLayerSampler(1024,
+			(x, z) -> TerrainGenerator.sampleSurfaceYAtQuart(this.backingGen, x, z));
 	private final HolderGetter<Biome> biomes;
 
 	protected GalaxiesBiomeSource(HolderGetter<Biome> biomes)
@@ -44,7 +50,8 @@ public class GalaxiesBiomeSource extends BiomeSource
 	@Override
 	protected Stream<Holder<Biome>> collectPossibleBiomes()
 	{
-		return BiomeList.stream().map(biome -> this.biomes.getOrThrow(biome.backing()));
+		return Stream.concat(BiomeList.stream().map(biome -> biome.backing()), Stream.of(TerrainBiomes.TATOOINE_CANYON_HIGHLANDS))
+				.map(this.biomes::getOrThrow);
 	}
 
 	/**
@@ -56,7 +63,11 @@ public class GalaxiesBiomeSource extends BiomeSource
 	@Override
 	public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler)
 	{
-		return this.biomes.getOrThrow(this.backingGen.getBiome(x, z).backing());
+		var region = this.backingGen.getBiome(x, z);
+		// Biome palettes represent the surface region for the whole column.
+		if (region == TerrainBiomes.TATOOINE_CANYON && CanyonSurfaceBuilder.isHighland(this.canyonSurface.sample(x, z)))
+			return this.biomes.getOrThrow(TerrainBiomes.TATOOINE_CANYON_HIGHLANDS);
+		return this.biomes.getOrThrow(region.backing());
 	}
 
 	public BiomeGenerator getBackingGen()

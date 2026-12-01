@@ -17,12 +17,11 @@ public class SoftDunesTerrainBuilder extends TerrainBuilder
 	@Override
 	public double build(int x, int y, int z)
 	{
-		// Desmos, normal: \frac{-x+8}{2}
-		// Desmos, hilly: \frac{-(x*1.6)+9}{4}
+		// Shift the full profile up 29 blocks on the eight-block density grid.
+		double duneY = y - 29.0 / 8.0;
+		var localNoiseX = noise.normalizedSample(x / 5f, duneY / 4 - 1000, z / 5f);
+		var localNoiseZ = noise.normalizedSample(x / 5f, duneY / 4 - 2000, z / 5f);
 
-		var localNoiseX = noise.normalizedSample(x / 5f, y / 4f - 1000, z / 5f);
-		var localNoiseZ = noise.normalizedSample(x / 5f, y / 4f - 2000, z / 5f);
-
-		return (noise.sample(x - localNoiseX * 100, y, z - localNoiseZ * 100)) + (-y + 6) / 1.4f;
+		return noise.sample(x - localNoiseX * 100, duneY, z - localNoiseZ * 100) + (-duneY + 6) / 1.4f;
 	}
 }

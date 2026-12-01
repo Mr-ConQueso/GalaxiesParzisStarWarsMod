@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -32,6 +34,8 @@ public final class SpeciesItems
 	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Galaxies.MODID);
 	public static final Supplier<EntityType<Mannequin>> TYPE = ENTITIES.register("mannequin", () ->
 			EntityType.Builder.of(Mannequin::new, MobCategory.MISC).sized(0.5F, 1.975F).clientTrackingRange(10).build("pswg:mannequin"));
+	public static final Supplier<EntityType<? extends Mob>> HUMANOID = ENTITIES.register("humanoid", () ->
+			usesSwbbHumanoid() ? SwbbSpeciesHumanoid.type() : humanoidType(SpeciesHumanoid::new));
 	public static final Supplier<Item> WIZARD = ITEMS.registerSimpleItem("mannequin_wizard", new Item.Properties().stacksTo(1));
 	public static final Supplier<Item> MANNEQUIN = ITEMS.register("mannequin", () -> new Item(new Item.Properties())
 	{
@@ -65,11 +69,21 @@ public final class SpeciesItems
 
 	private SpeciesItems() {}
 
+	public static boolean usesSwbbHumanoid() { return ModList.get().isLoaded("swbb"); }
+
+	static <T extends Mob & SpeciesActor> EntityType<T> humanoidType(EntityType.EntityFactory<T> factory)
+	{
+		return EntityType.Builder.of(factory, MobCategory.CREATURE).sized(0.6F, 1.8F).clientTrackingRange(10).build("pswg:humanoid");
+	}
+
 	public static void register(IEventBus bus)
 	{
 		ITEMS.register(bus);
 		ENTITIES.register(bus);
-		bus.addListener((EntityAttributeCreationEvent event) -> event.put(TYPE.get(), ArmorStand.createLivingAttributes().build()));
+		bus.addListener((EntityAttributeCreationEvent event) -> {
+			event.put(TYPE.get(), ArmorStand.createLivingAttributes().build());
+			event.put(HUMANOID.get(), (usesSwbbHumanoid() ? SwbbSpeciesHumanoid.createAttributes() : SpeciesHumanoid.createAttributes()).build());
+		});
 		bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
 			if (event.getTabKey().equals(GalaxiesBlocks.CONSTRUCTION_TAB))
 				event.accept(MANNEQUIN.get());

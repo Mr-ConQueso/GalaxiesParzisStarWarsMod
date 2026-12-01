@@ -1,37 +1,22 @@
 package dev.pswg.util.worldgen.biome.gen;
 
-import dev.pswg.util.worldgen.biome.gen.impl.TestLayer;
-import dev.pswg.util.worldgen.biome.gen.system.*;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.LongFunction;
+import dev.pswg.util.worldgen.biome.gen.system.BiomeSampler;
+import dev.pswg.util.worldgen.biome.gen.system.CachingLayerContext;
+import dev.pswg.util.worldgen.biome.gen.system.CachingLayerSampler;
+import dev.pswg.util.worldgen.biome.gen.system.InitLayer;
+import dev.pswg.util.worldgen.biome.gen.system.LayerFactory;
 
 public final class LayersStack
 {
-	private static <T extends LayerSampler, C extends LayerSampleContext<T>> List<LayerFactory<T>> build(long seed, LongFunction<C> contextProvider)
+	public static BiomeSampler create(long seed, int scaleCount, InitLayer initialLayer)
 	{
-		LayerFactory<T> factory = new TestLayer().create(contextProvider.apply(seed));
+		LayerFactory<CachingLayerSampler> factory = initialLayer.create(new CachingLayerContext(25, seed, seed));
 
-		for (int i = 0; i < 7; i++)
+		for (int i = 0; i < scaleCount; i++)
 		{
-			factory = ScaleLayer.INSTANCE.create(contextProvider.apply(20 + i), factory);
+			factory = ScaleLayer.INSTANCE.create(new CachingLayerContext(25, seed, 20 + i), factory);
 		}
 
-		return List.of(factory);
-	}
-
-	public static List<BiomeSampler> create(long seed)
-	{
-		List<BiomeSampler> ret = new ArrayList<>();
-
-		List<LayerFactory<CachingLayerSampler>> built = build(seed, salt -> new CachingLayerContext(25, seed, salt));
-
-		for (int i = 0; i < 1; i++)
-		{
-			ret.add(new BiomeSampler(built.get(i).make()));
-		}
-
-		return ret;
+		return new BiomeSampler(factory.make());
 	}
 }

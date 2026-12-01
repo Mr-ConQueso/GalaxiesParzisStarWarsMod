@@ -15,6 +15,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories {
     mavenCentral()
     maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
         url = 'https://maven.blamejared.com/'
         content { includeGroup 'mezz.jei' }
     }
@@ -25,6 +29,10 @@ repositories {
 }
 
 dependencies {
+    compileOnly 'maven.modrinth:QBIRprUu:FHT0HTI9' // Star Wars: Blood & Beskar
+    if (providers.gradleProperty('withSwbb').isPresent()) {
+        runtimeOnly 'maven.modrinth:QBIRprUu:FHT0HTI9'
+    }
     compileOnly project(':projects:framework')
     annotationProcessor project(':projects:framework-generator')
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"

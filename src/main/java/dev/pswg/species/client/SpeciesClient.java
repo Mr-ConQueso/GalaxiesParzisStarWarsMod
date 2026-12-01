@@ -15,6 +15,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -35,6 +36,7 @@ public final class SpeciesClient
 	private static final KeyMapping KEY = new KeyMapping("key.pswg.species_select", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.pswg.keybinds");
 	private static final LinkedHashMap<Appearance, ResourceLocation> SKINS = new LinkedHashMap<>(32, 0.75F, true);
 	private static final Map<ResourceLocation, PlayerModel<AbstractClientPlayer>> MODELS = new HashMap<>();
+	private static LivingEntity previewActor;
 	private static Appearance preview;
 
 	private SpeciesClient() {}
@@ -53,6 +55,7 @@ public final class SpeciesClient
 		public static void renderers(EntityRenderersEvent.RegisterRenderers event)
 		{
 			event.registerEntityRenderer(SpeciesItems.TYPE.get(), MannequinRenderer::new);
+			event.registerEntityRenderer(SpeciesItems.HUMANOID.get(), context -> new SpeciesHumanoidRenderer<>(context));
 		}
 
 		@SubscribeEvent
@@ -76,16 +79,28 @@ public final class SpeciesClient
 				minecraft.setScreen(new SpeciesScreen(minecraft.player.getId(), Species.appearance(minecraft.player)));
 	}
 
-	static void preview(Appearance appearance, Runnable render)
+	static void preview(LivingEntity actor, Appearance appearance, Runnable render)
 	{
+		previewActor = actor;
 		preview = appearance;
 		try { render.run(); }
-		finally { preview = null; }
+		finally
+		{
+			previewActor = null;
+			preview = null;
+		}
+	}
+
+	static boolean isPreview(LivingEntity actor) { return previewActor == actor; }
+
+	static Appearance appearance(LivingEntity actor, Appearance current)
+	{
+		return isPreview(actor) ? preview : current;
 	}
 
 	public static Appearance appearance(AbstractClientPlayer player)
 	{
-		return preview == null ? Species.appearance(player) : preview;
+		return appearance(player, Species.appearance(player));
 	}
 
 	static ResourceLocation modelId(Appearance appearance)
@@ -173,14 +188,16 @@ public final class SpeciesClient
 						continue;
 					String path = layer.path().replace("{gender}", selected.gender()).replace("{value}", value);
 					var id = Galaxies.id("textures/species/" + path + ".png");
-					int tint = layer.tint() == null ? 0xffffff : Integer.parseInt(selected.value(layer.tint()), 16);
+					String valueTint = layer.tint() == null ? "ffffff" : selected.value(layer.tint());
+					int tint = Integer.parseUnsignedInt(valueTint, 16);
+					int opacity = valueTint.length() == 8 ? tint >>> 24 : 255;
 					try (var input = minecraft.getResourceManager().open(id); var image = NativeImage.read(input))
 					{
 						for (int y = 0; y < skin.getHeight(); y++)
 							for (int x = 0; x < skin.getWidth(); x++)
 							{
 								int color = image.getPixelRGBA(x * image.getWidth() / skin.getWidth(), y * image.getHeight() / skin.getHeight());
-								int alpha = color >>> 24;
+								int alpha = (color >>> 24) * opacity / 255;
 								if (alpha == 0)
 									continue;
 								int red = (color & 255) * (tint >>> 16 & 255) / 255;

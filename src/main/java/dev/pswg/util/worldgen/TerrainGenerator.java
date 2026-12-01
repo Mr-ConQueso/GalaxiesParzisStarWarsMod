@@ -21,6 +21,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public final class TerrainGenerator
 {
+	private static final int FIRST_NOISE_Y = -8;
+	private static final int NOISE_Y_CELLS = 48;
+	private static final int CELL_HEIGHT = 8;
+
 	private final BiomeGenerator biomes;
 	private final ChunkGenerator cg;
 	private final BlockState geology;
@@ -35,7 +39,7 @@ public final class TerrainGenerator
 	public void buildNoise(ChunkView chunk)
 	{
 		ChunkPos pos = chunk.getChunkPos();
-		double[][] noises = new double[25][49];
+		double[][] noises = new double[25][NOISE_Y_CELLS + 1];
 		sampleNoises(noises, pos.x << 2, pos.z << 2);
 
 		if (chunk instanceof MinecraftChunkView mc)
@@ -56,7 +60,7 @@ public final class TerrainGenerator
 		{
 			for (int nZ = 0; nZ < 4; nZ++)
 			{
-				for (int nY = 47; nY >= 0; nY--)
+				for (int nY = NOISE_Y_CELLS - 1; nY >= 0; nY--)
 				{
 					LevelChunkSection section = chunk.chunk().getSections()[nY >> 1];
 
@@ -70,10 +74,10 @@ public final class TerrainGenerator
 					double x0y1z1 = noises[getNoiseIndex(nX, nZ + 1)][nY + 1];
 					double x1y1z1 = noises[getNoiseIndex(nX + 1, nZ + 1)][nY + 1];
 
-					for (int pY = 0; pY < 8; pY++)
+					for (int pY = 0; pY < CELL_HEIGHT; pY++)
 					{
-						double yP = pY / 8.0;
-						int rY = (nY * 8 + pY) - 64;
+						double yP = (double)pY / CELL_HEIGHT;
+						int rY = (nY + FIRST_NOISE_Y) * CELL_HEIGHT + pY;
 
 						double x0z0 = Mth.lerp(yP, x0y0z0, x0y1z0);
 						double x1z0 = Mth.lerp(yP, x1y0z0, x1y1z0);
@@ -118,7 +122,7 @@ public final class TerrainGenerator
 		{
 			for (int nZ = 0; nZ < 4; nZ++)
 			{
-				for (int nY = 0; nY < 48; nY++)
+				for (int nY = 0; nY < NOISE_Y_CELLS; nY++)
 				{
 					double x0y0z0 = noises[getNoiseIndex(nX, nZ)][nY];
 					double x1y0z0 = noises[getNoiseIndex(nX + 1, nZ)][nY];
@@ -130,10 +134,10 @@ public final class TerrainGenerator
 					double x0y1z1 = noises[getNoiseIndex(nX, nZ + 1)][nY + 1];
 					double x1y1z1 = noises[getNoiseIndex(nX + 1, nZ + 1)][nY + 1];
 
-					for (int pY = 0; pY < 8; pY++)
+					for (int pY = 0; pY < CELL_HEIGHT; pY++)
 					{
-						double yP = pY / 8.0;
-						int rY = (nY * 8 + pY) - 64;
+						double yP = (double)pY / CELL_HEIGHT;
+						int rY = (nY + FIRST_NOISE_Y) * CELL_HEIGHT + pY;
 
 						double x0z0 = Mth.lerp(yP, x0y0z0, x0y1z0);
 						double x1z0 = Mth.lerp(yP, x1y0z0, x1y1z0);
@@ -170,27 +174,48 @@ public final class TerrainGenerator
 		return (x * 5) + z;
 	}
 
+	/**
+	 * Samples the highest solid block at a biome lattice point, where horizontal interpolation is unnecessary.
+	 */
+	public static int sampleSurfaceYAtQuart(BiomeGenerator biomes, int x, int z)
+	{
+		double[] noise = new double[NOISE_Y_CELLS + 1];
+		sampleNoise(biomes, noise, x, z);
+		for (int cellY = NOISE_Y_CELLS - 1; cellY >= 0; cellY--)
+		{
+			double lower = noise[cellY];
+			double upper = noise[cellY + 1];
+			if (lower <= 0 && upper <= 0)
+				continue;
+
+			for (int y = CELL_HEIGHT - 1; y >= 0; y--)
+				if (Mth.lerp((double)y / CELL_HEIGHT, lower, upper) > 0)
+					return (cellY + FIRST_NOISE_Y) * CELL_HEIGHT + y;
+		}
+		return FIRST_NOISE_Y * CELL_HEIGHT - 1;
+	}
+
 	public NoiseColumn sampleBaseColumn(int x, int z)
 	{
 		int gridX = Math.floorDiv(x, 4);
 		int gridZ = Math.floorDiv(z, 4);
 		double xProgress = Math.floorMod(x, 4) / 4.0;
 		double zProgress = Math.floorMod(z, 4) / 4.0;
-		double[] nearLeft = new double[49];
-		double[] nearRight = new double[49];
-		double[] farLeft = new double[49];
-		double[] farRight = new double[49];
-		sampleNoise(nearLeft, gridX, gridZ);
-		sampleNoise(nearRight, gridX + 1, gridZ);
-		sampleNoise(farLeft, gridX, gridZ + 1);
-		sampleNoise(farRight, gridX + 1, gridZ + 1);
+		double[] nearLeft = new double[NOISE_Y_CELLS + 1];
+		double[] nearRight = new double[NOISE_Y_CELLS + 1];
+		double[] farLeft = new double[NOISE_Y_CELLS + 1];
+		double[] farRight = new double[NOISE_Y_CELLS + 1];
+		sampleNoise(biomes, nearLeft, gridX, gridZ);
+		sampleNoise(biomes, nearRight, gridX + 1, gridZ);
+		sampleNoise(biomes, farLeft, gridX, gridZ + 1);
+		sampleNoise(biomes, farRight, gridX + 1, gridZ + 1);
 
 		var air = Blocks.AIR.defaultBlockState();
 		var column = new BlockState[cg.getGenDepth()];
 		for (int i = 0; i < column.length; i++)
 		{
-			int gridY = i / 8;
-			double yProgress = (i % 8) / 8.0;
+			int gridY = i / CELL_HEIGHT;
+			double yProgress = (double)(i % CELL_HEIGHT) / CELL_HEIGHT;
 			double near = Mth.lerp(xProgress, Mth.lerp(yProgress, nearLeft[gridY], nearLeft[gridY + 1]),
 					Mth.lerp(yProgress, nearRight[gridY], nearRight[gridY + 1]));
 			double far = Mth.lerp(xProgress, Mth.lerp(yProgress, farLeft[gridY], farLeft[gridY + 1]),
@@ -204,10 +229,10 @@ public final class TerrainGenerator
 	{
 		for (int x1 = 0; x1 < 5; x1++)
 			for (int z1 = 0; z1 < 5; z1++)
-				sampleNoise(noises[getNoiseIndex(x1, z1)], x + x1, z + z1);
+				sampleNoise(biomes, noises[getNoiseIndex(x1, z1)], x + x1, z + z1);
 	}
 
-	private void sampleNoise(double[] noise, int x, int z)
+	private static void sampleNoise(BiomeGenerator biomes, double[] noise, int x, int z)
 	{
 		Reference2DoubleMap<TerrainBuilder> builders = new Reference2DoubleOpenHashMap<>();
 		for (int offsetX = -2; offsetX <= 2; offsetX++)
@@ -221,7 +246,7 @@ public final class TerrainGenerator
 		{
 			double weight = entry.getDoubleValue() / 25.0;
 			for (int i = 0; i < noise.length; i++)
-				noise[i] += entry.getKey().build(x, i - 8, z) * weight;
+				noise[i] += entry.getKey().build(x, i + FIRST_NOISE_Y, z) * weight;
 		}
 	}
 

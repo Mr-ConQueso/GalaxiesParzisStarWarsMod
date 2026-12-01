@@ -31,6 +31,13 @@ versionRange = "[${curios_version},10)"
 ordering = "AFTER"
 side = "BOTH"
 
+[[dependencies.pswg]]
+modId = "swbb"
+type = "optional"
+versionRange = "[1.9.2-beta,)"
+ordering = "AFTER"
+side = "BOTH"
+
 [[mixins]]
 config = "pswg.client.mixins.json"
 [[mixins]]

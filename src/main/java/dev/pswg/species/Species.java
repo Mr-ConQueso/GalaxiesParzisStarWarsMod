@@ -99,7 +99,7 @@ public final class Species
 		for (var option : input.options().entrySet())
 		{
 			var values = profile.options().get(option.getKey());
-			if (values == null || !values.contains(option.getValue()) && !validColor(option.getKey(), option.getValue()))
+			if (values == null || !values.contains(option.getValue()) && !(isCustomColor(option.getKey()) && option.getValue().matches("(?:[0-9a-f]{6}|[0-9a-f]{8})")))
 				return Optional.empty();
 			if (!values.getFirst().equals(option.getValue()))
 				normalized.put(option.getKey(), option.getValue());
@@ -107,9 +107,28 @@ public final class Species
 		return Optional.of(new Appearance(input.species(), input.female(), Map.copyOf(normalized)));
 	}
 
-	private static boolean validColor(String key, String value)
+	public static boolean isCustomColor(String key)
 	{
-		return (key.equals("humanoid_eye_color") || key.equals("humanoid_tattoo_color")) && value.matches("[0-9a-f]{6}");
+		return key.equals("humanoid_eye_color") || key.equals("humanoid_tattoo_color");
+	}
+
+	public static Appearance create(String species, boolean female)
+	{
+		var profile = PROFILES.get(species);
+		if (profile == null)
+			return DEFAULT;
+
+		var options = new LinkedHashMap<String, String>();
+		for (String part : List.of("belt", "boots", "gloves", "outerwear"))
+		{
+			String key = "humanoid_clothes_" + part;
+			var values = profile.options().get(key);
+			if (values != null && values.contains("tatooine_civ1"))
+				options.put(key, "tatooine_civ1");
+		}
+		if (profile.options().containsKey("humanoid_hair"))
+			options.put("humanoid_hair", "1");
+		return validate(new Appearance(species, female, options)).orElseThrow();
 	}
 
 	public static Appearance appearance(Player player)

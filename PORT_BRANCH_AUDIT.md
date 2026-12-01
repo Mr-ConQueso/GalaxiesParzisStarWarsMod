@@ -37,6 +37,24 @@ Each Git delta is relative to the reference named in its row. Counts are commits
 | `custom-1-21-1` `d1038afcd` | `develop` +1, fork only | NeoForge MDK prototype with mixed Fabric/Yarn and Mojmap sources, partial ship/player sync and tutorial assets. The handoff records unresolved compilation errors. | The active port keeps the history and reuses the build target and relevant patterns. Its active code and assets come from the pinned sources and port implementations. |
 | `port/neoforge-1.21.1` `73c6ce087` | `custom-1-21-1` +4, fork only; local `6db5bcf29` is +1 | Remote tip has the foundation, current bundle, restored legacy systems and sights/effects work. The local commit adds Construction tab grouping, 48 construction IDs, multipart workstations/storage and sliding door refinements. | The audit targets local `6db5bcf29`. Those latest construction and footprint updates are absent from the published branch head. |
 
+## Tatooine biome sources
+
+`origin/1.17.1` at `f64eca494` registers eight custom Tatooine biomes in `SwgDimensions.Tatooine` and places them with `TatooineBiomeSource`. The `1.16.5` tip has an earlier single `pswg:tatooine_plains` biome. The 1.18.1 port comments out the simplex generator and biome registrations. The older Plateau, Mushroom Mesa, Wastes, Mountains and Oasis belong to that simplex layout.
+
+`origin/1.19.3` at `051a6727d` runs the layered generator with Craggy and Soft Dunes. Commit `a9833ac59` switches selection to Canyons, Dune Sea and Salt Flats. That selection is present in the released tag, `origin/master` and `origin/1.21`. The `feature/worldgen` work at `9428b66ad` and `0b2a481b4`, merged into `develop` at `9d2c07705`, brings all five terrain definitions into Core with vanilla biome keys.
+
+| Core terrain region | Vanilla placeholder | NeoForge biome | Fabric sampler that places it |
+| --- | --- | --- | --- |
+| Canyons | `minecraft:taiga` | `pswg:tatooine_canyons` for the valley, `pswg:tatooine_canyon_highlands` for the slopes and rim | `develop` |
+| Dune Sea | `minecraft:birch_forest` | `pswg:tatooine_dunes` | `develop` |
+| Salt Flats | `minecraft:forest` | `pswg:tatooine_salt_flats` | `develop` |
+| Craggy Dunes | `minecraft:plains` | `pswg:tatooine_craggy_dunes` | `origin/1.19.3` |
+| Soft Dunes | `minecraft:taiga` | `pswg:tatooine_soft_dunes` | `origin/1.19.3` |
+
+The port uses the active `1.17.1` desert climate, water colors and empty spawn lists, with three historical IDs and three new ones. The biome effects supply the current dimension's sky and fog colors and cave ambience on 1.21.1. The original seven zoom passes determine the Canyons, Salt Flats and dune region footprints. Inside the dunes, a separately seeded five-pass layer selects Dune Sea, Craggy Dunes and Soft Dunes with initial weights of 2:1:1. The Craggy and Soft Dunes density profiles are shifted up 21 and 29 blocks to match the Dune Sea baseline. Canyon biome columns above Y=75 on the four-block biome grid use Canyon Highlands in line with the rocky surface transition. `#pswg:is_tatooine` gives the derelict structure access to all six biomes alongside its original biome tag members.
+
+The 24 fork and 22 upstream heads were verified again on 2026-12-01. The two dune variants from `1.19.3` are the only additional active regions in the layered generator. The later version ports translate the generator APIs, and `feature/blasters` adds a GameTest fixture. The derelict container is the placed structure in the current bundle.
+
 ## Gaps in the release scope
 
 | Finding | Evidence in the baselines and port | Acceptance check |

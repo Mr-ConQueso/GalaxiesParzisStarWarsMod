@@ -11,7 +11,7 @@ public final class CachingLayerSampler implements LayerSampler
 	private final int cacheCapacity;
 	private final BiomeCache cache;
 
-	CachingLayerSampler(int cacheCapacity, LayerOperator operator)
+	public CachingLayerSampler(int cacheCapacity, LayerOperator operator)
 	{
 		this.cache = new BiomeCache(operator, cacheCapacity);
 		this.cacheCapacity = cacheCapacity;

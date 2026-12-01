@@ -2,11 +2,9 @@ package dev.pswg.species;
 
 import dev.pswg.species.Species.Appearance;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -16,10 +14,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public final class Mannequin extends ArmorStand
+public final class Mannequin extends ArmorStand implements SpeciesActor
 {
 	private static final EntityDataAccessor<CompoundTag> APPEARANCE = SynchedEntityData.defineId(Mannequin.class, EntityDataSerializers.COMPOUND_TAG);
-	private Appearance cachedAppearance = Species.DEFAULT;
+	private final SpeciesAppearanceData look = new SpeciesAppearanceData(Species.DEFAULT);
 
 	public Mannequin(EntityType<? extends ArmorStand> type, Level level) { super(type, level); }
 
@@ -30,33 +28,25 @@ public final class Mannequin extends ArmorStand
 		data.define(APPEARANCE, new CompoundTag());
 	}
 
-	public Appearance appearance() { return cachedAppearance; }
+	@Override public Appearance appearance() { return look.get(); }
 
-	public void appearance(Appearance appearance)
-	{
-		var encoded = (CompoundTag) Appearance.CODEC.encodeStart(NbtOps.INSTANCE, appearance).getOrThrow();
-		entityData.set(APPEARANCE, encoded);
-	}
+	@Override public boolean canEditAppearance() { return !isMarker(); }
+
+	@Override public void appearance(Appearance appearance) { look.set(entityData, APPEARANCE, appearance); }
 
 	@Override
 	public void onSyncedDataUpdated(EntityDataAccessor<?> key)
 	{
 		super.onSyncedDataUpdated(key);
 		if (APPEARANCE.equals(key))
-			cachedAppearance = Appearance.CODEC.parse(NbtOps.INSTANCE, entityData.get(APPEARANCE)).result()
-					.flatMap(Species::validate).orElse(Species.DEFAULT);
+			look.update(entityData.get(APPEARANCE));
 	}
 
 	@Override
 	public InteractionResult interactAt(Player player, Vec3 hit, InteractionHand hand)
 	{
-		if (!isMarker() && player.getItemInHand(hand).is(SpeciesItems.WIZARD.get()))
-		{
-			if (player instanceof ServerPlayer server)
-				SpeciesNetwork.open(server, getId(), appearance());
-			return InteractionResult.sidedSuccess(level().isClientSide);
-		}
-		return super.interactAt(player, hit, hand);
+		var result = editAppearance(this, player, hand);
+		return result == InteractionResult.PASS ? super.interactAt(player, hit, hand) : result;
 	}
 
 	@Override public ItemStack getPickResult() { return new ItemStack(SpeciesItems.MANNEQUIN.get()); }

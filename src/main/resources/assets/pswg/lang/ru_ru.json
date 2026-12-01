@@ -704,5 +704,6 @@
   "tooltip.pswg.blaster.controls": "Изменить режим стрельбы: %s, Перезарядка: %s",
   "tooltip.pswg.blaster.stats.unknown": "Неизвестная статистика",
   "tooltip.pswg.lightsaber.controls": "Переключать: %s",
-  "tooltip.pswg.lightsaber.info": "§bСветовой меч"
+  "tooltip.pswg.lightsaber.info": "§bСветовой меч",
+  "screen.pswg.apply": "Принять"
 }

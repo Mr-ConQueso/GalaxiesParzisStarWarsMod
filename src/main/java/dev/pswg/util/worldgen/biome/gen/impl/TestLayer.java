@@ -10,7 +10,6 @@ public class TestLayer implements InitLayer
 	@Override
 	public int sample(LayerSampleContext<?> context, int x, int z)
 	{
-		//TODO: update with the other biomes
 		if (context.nextInt(2) == 0)
 		{
 			return BiomeList.getId(TerrainBiomes.TATOOINE_CANYON);

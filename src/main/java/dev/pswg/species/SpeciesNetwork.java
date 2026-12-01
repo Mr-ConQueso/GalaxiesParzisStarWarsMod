@@ -6,6 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -49,9 +50,11 @@ public final class SpeciesNetwork
 		Species.validate(appearance).ifPresent(verified -> {
 			if (entity == player.getId())
 				Species.set(player, verified);
-			else if (player.level().getEntity(entity) instanceof Mannequin mannequin && player.canInteractWithEntity(mannequin, 0)
+			else if (player.level().getEntity(entity) instanceof LivingEntity actor
+					&& actor instanceof SpeciesActor editable && actor.isAlive() && editable.canEditAppearance()
+					&& player.canInteractWithEntity(actor, 0)
 					&& (player.getMainHandItem().is(SpeciesItems.WIZARD.get()) || player.getOffhandItem().is(SpeciesItems.WIZARD.get())))
-				mannequin.appearance(verified);
+				editable.appearance(verified);
 		});
 	}
 

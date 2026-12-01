@@ -2,6 +2,7 @@
 	"replace": false,
 
 	"values": [
+		"#pswg:is_tatooine",
 		"#minecraft:is_jungle",
 		"#minecraft:is_forest",
 		"#minecraft:is_taiga",
