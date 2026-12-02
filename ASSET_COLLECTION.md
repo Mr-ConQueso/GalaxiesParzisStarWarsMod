@@ -57,6 +57,8 @@ The 34 modeled blocks appear in Construction. They have placement rotation, mode
 
 The bunk inherits vanilla bed placement, sleep, respawn, and breaking behavior. Its P3D head and foot match the vanilla bed states, and villagers can claim its head as a home. Right-click a Cantina Chair or either half of the Cantina Table Set to sit. Press Sneak to dismount. The table set seats one player facing the tabletop. The Imperial Door uses the sliding door’s ten-tick animation and collision, with a built-in panel that opens manually or by redstone. Wall consoles align with the clicked wall face and expose their buttons to the room.
 
+Both antennas are four blocks tall with a one-block-wide footprint. Their meshes use a 16 × 64 × 16 pixel grid with a centered, two-pixel mast. Pixel-aligned braces connect the upper fins to the mast. Placement checks all four cells and breaking any section removes the assembly. Re-place antennas from earlier builds to populate the two new upper sections.
+
 | Remaining behavior or source | Missing pieces and implementation path |
 | --- | --- |
 | Padded Crate | The Padded Crate remains a decorative model and needs a storage capacity and an inventory implementation. |

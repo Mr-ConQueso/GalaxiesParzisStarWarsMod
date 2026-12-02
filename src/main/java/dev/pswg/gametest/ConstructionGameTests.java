@@ -2,6 +2,7 @@ package dev.pswg.gametest;
 
 import com.mojang.authlib.GameProfile;
 import dev.pswg.Galaxies;
+import dev.pswg.block.AntennaBlock;
 import dev.pswg.block.ImperialLighting;
 import dev.pswg.block.MultipartBlock;
 import dev.pswg.blockEntity.CorrugatedCrateBlockEntity;
@@ -10,6 +11,7 @@ import dev.pswg.container.Crates;
 import dev.pswg.container.DecorativeContent;
 import dev.pswg.container.GalaxiesItems;
 import dev.pswg.container.LegacyConstruction;
+import dev.pswg.rendering.p3d.P3dModel;
 import dev.pswg.sabers.Sabers;
 import dev.pswg.screen.CorrugatedCrateMenu;
 import dev.pswg.utilities.LegacyUtilities;
@@ -48,12 +50,14 @@ import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -98,6 +102,45 @@ public final class ConstructionGameTests
 			test.assertBlockPresent(Blocks.AIR, anchor);
 			test.assertBlockPresent(Blocks.AIR, extension);
 			test.assertItemEntityCountIs(block.asItem(), anchor, 3, 1);
+		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void antennasUseAFullPixelGridAndFourCells(GameTestHelper test) throws IOException
+	{
+		var level = test.getLevel();
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var base = new BlockPos(2, 1, 2);
+		var tip = base.above(3);
+		test.setBlock(base.below(), Blocks.STONE);
+		for (int height = 0; height < 4; height++)
+			test.setBlock(base.above(height), Blocks.AIR);
+		for (var id : List.of("gray_antenna", "brown_antenna"))
+		{
+			var antenna = (AntennaBlock) BuiltInRegistries.BLOCK.get(Galaxies.id(id));
+			try (var stream = ConstructionGameTests.class.getResourceAsStream("/assets/pswg/models/block/collection/" + id + ".p3d"))
+			{
+				var mesh = P3dModel.read(stream, true);
+				test.assertValueEqual(mesh.modelBounds(), new AABB(-0.5, 0, -0.5, 0.5, 4, 0.5), "The mesh fits exactly in the four-cell column");
+				for (var part : mesh.roots())
+					for (var face : part.faces())
+						for (var vertex : face.vertices())
+							test.assertTrue(vertex.x() * 16 == Math.rint(vertex.x() * 16)
+									&& vertex.y() * 16 == Math.rint(vertex.y() * 16)
+									&& vertex.z() * 16 == Math.rint(vertex.z() * 16), "Antenna vertices are on the block pixel grid");
+			}
+			test.setBlock(tip, Blocks.STONE);
+			test.assertTrue(!place(test, antenna, base, player, Direction.WEST).consumesAction(), "The uppermost cell must be clear");
+			test.assertBlockPresent(Blocks.AIR, base);
+			test.setBlock(tip, Blocks.AIR);
+			test.assertTrue(place(test, antenna, base, player, Direction.WEST).consumesAction(), "The full antenna places");
+			for (int height = 0; height < 4; height++)
+				test.assertValueEqual(antenna.partIndex(test.getBlockState(base.above(height))), height, "Each block selects the matching mesh slice");
+			level.destroyBlock(test.absolutePos(tip), true);
+			for (int height = 0; height < 4; height++)
+				test.assertBlockPresent(Blocks.AIR, base.above(height));
+			test.assertItemEntityCountIs(antenna.asItem(), base, 5, 1);
 		}
 		test.succeed();
 	}

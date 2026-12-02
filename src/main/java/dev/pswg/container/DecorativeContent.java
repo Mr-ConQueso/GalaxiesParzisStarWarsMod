@@ -1,6 +1,7 @@
 package dev.pswg.container;
 
 import dev.pswg.Galaxies;
+import dev.pswg.block.AntennaBlock;
 import dev.pswg.block.BunkBlock;
 import dev.pswg.block.MultipartBlock;
 import dev.pswg.block.WideBlock;
@@ -84,8 +85,8 @@ public final class DecorativeContent
 
 	static
 	{
-		column("gray_antenna", SoundType.METAL, Block.box(4.01, 0, 3.81, 11.99, 16, 12.19), Block.box(4.01, 0, 3.81, 11.99, 16, 12.19));
-		column("brown_antenna", SoundType.METAL, Block.box(4.01, 0, 3.81, 11.99, 16, 12.19), Block.box(4.01, 0, 3.81, 11.99, 16, 12.19));
+		add("gray_antenna", () -> new AntennaBlock(properties(SoundType.METAL, 0)));
+		add("brown_antenna", () -> new AntennaBlock(properties(SoundType.METAL, 0)));
 		wide("ceiling_panel_light", SoundType.METAL, 14, Block.box(4.21, 0, 0, 11.79, 16, 14.26), Block.box(4.21, 0, 1.74, 11.79, 16, 16));
 		block("clothing_rack", SoundType.WOOD, 0, Block.box(0.93, 0, 0, 15.07, 13.82, 16));
 		COMPANION_CRATE = add("companion_crate", () -> new Storage(Block.box(0.49, 0, 0.49, 15.5, 15, 15.5)));
