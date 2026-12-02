@@ -49,7 +49,7 @@ The three new creatures are available through the PSWG Spawn Eggs tab and `/summ
 | --- | --- |
 | `models/Blocks/Antenna`, `Beds`, `Ceiling Light`, `ClothingRack`, `Dish`, and `Table&Chair` | Gray and brown antennas, the bunk, ceiling panel light, clothing rack, satellite dish, cantina table, chair, table set, centerpiece and workshop bench. |
 | `models/Blocks/Imperial Console`, `Tall Console`, `Wall Consoles`, and `Vases` | Three Imperial consoles, two tall consoles, four wall consoles, seven standard vase models, and two smaller Vase 3 models. |
-| Crate and utility models | Companion and Double Companion crates, Padded Crate, Mos Eisley Barrel and the Imperial Door. |
+| Crate and utility models | Companion and Double Companion crates, Padded Crate, Mos Eisley Barrel and the Imperial Door. The Companion Crate and barrel each store 15 stacks. Both halves of the Double Companion Crate open the same 30-slot inventory. All three use the PSWG crate menu and support hoppers. |
 | `models/items` and `textures/items/Paint Gun` | Bacta Bomb, C1 Personal Commlink, Commtech Reader, Electrobinoculars, Sonic Imploder, Tracking Fob, and one Paint Gun with 17 appearances. |
 | `models/blasters` | The 15 distinct models are playable in Blasters. The A280C export maps to the existing A-280. See the [blaster profiles](#blasters). |
 
@@ -59,7 +59,7 @@ The bunk inherits vanilla bed placement, sleep, respawn, and breaking behavior. 
 
 | Remaining behavior or source | Missing pieces and implementation path |
 | --- | --- |
-| Decorative containers | The Companion and Padded crates and the Mos Eisley Barrel need a storage capacity and an inventory implementation. |
+| Padded Crate | The Padded Crate remains a decorative model and needs a storage capacity and an inventory implementation. |
 | Antenna, dish, seismic sensor, consoles, and workshop bench | Decide the production recipes, signal range, redstone behavior, and/or UI. The existing cutter, mixer, and workbench provide placement and menu patterns. |
 | Handheld gadgets | The Bacta Bomb needs an effect and delivery rules. The Sonic Imploder needs a charge definition, sound, and effect. The comlink, Commtech Reader and Tracking Fob need interaction targets and tracked state. Electrobinoculars need a zoom overlay and controls. Paint application needs target validation and a way to acquire or spend paint. |
 | Existing blocks and items with multiple exports | The plate, 23 servings, 33 current drink pairs, drills and parts, grenade piles, current workbenches, crates, repeller, lamp, scaffold, hangar and cluster lights, and cable coupling already have runtime models. The collected `.blend`, `.bbmodel`, OBJ, P3D, and identical aliases are useful to edit the same families. The EMP art is a sprite without a dedicated mesh or gameplay definition. |
@@ -122,3 +122,5 @@ A packaged pilot used the Phoenix 2 spawner, and a second client rendered the re
 The catalog update passed 66 dedicated GameTests on Java 21 and NeoForge 21.1.199. Two datagen passes left 1,103 generated files byte-identical. Two packaged clients rendered the archived blasters, including the offhand WESTAR Carbine, and verified the Z-6 reload and round counter. The paint swatches are visible in the inventory and in hand, and the sliding door renders its colored insert with the relocated mesh. [Catalog update captures](run/client/screenshots/catalog-update)
 
 The furniture update passed 70 dedicated GameTests on Java 21 with NeoForge 21.1.93 and 21.1.199. Two datagen passes left all 1,103 generated files byte-identical. Two packaged clients checked both seats, sleeping in the bunk, the fixed Imperial Door, both sides of the rack, and the resized inventory icons. [Furniture captures](run/client/screenshots/functional-furniture)
+
+The companion storage update passed 72 dedicated GameTests on Java 21 with NeoForge 21.1.93 and 21.1.199. Two datagen passes left all 1,103 generated files byte-identical. Two packaged clients opened opposite halves of one Double Companion Crate and saw the same change after a shift-click. The dedicated server restored the inventories of all three storage blocks after a restart. [Companion storage captures](run/client/screenshots/companion-storage)

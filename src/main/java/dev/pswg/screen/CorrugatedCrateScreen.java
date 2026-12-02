@@ -14,11 +14,8 @@ public final class CorrugatedCrateScreen extends AbstractContainerScreen<Corruga
 	public CorrugatedCrateScreen(CorrugatedCrateMenu menu, Inventory inventory, Component title)
 	{
 		super(menu, inventory, title);
-		if (menu.columns() == 13)
-		{
-			imageWidth = 248;
-			inventoryLabelX = 44;
-		}
+		imageWidth = menu.imageWidth();
+		inventoryLabelX = menu.playerInventoryX();
 		texture = Galaxies.id("textures/gui/container/crate_" + menu.columns() + "x3.png");
 	}
 

@@ -4,6 +4,7 @@ import dev.pswg.Galaxies;
 import dev.pswg.block.BunkBlock;
 import dev.pswg.block.MultipartBlock;
 import dev.pswg.block.WideBlock;
+import dev.pswg.blockEntity.CorrugatedCrateBlockEntity;
 import dev.pswg.util.VoxelShapeUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,7 +12,9 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -22,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -74,6 +78,9 @@ public final class DecorativeContent
 
 	private static final VoxelShape CHAIR = Shapes.or(Block.box(1.81, 0, 2.67, 14.19, 7.1, 13.33),
 			Block.box(10.4, 7.1, 2.67, 14.19, 16, 13.33));
+	static final DeferredBlock<Storage> COMPANION_CRATE;
+	static final DeferredBlock<WideBlock<CorrugatedCrateBlockEntity>> DOUBLE_COMPANION_CRATE;
+	static final DeferredBlock<Storage> MOS_EISLEY_BARREL;
 
 	static
 	{
@@ -81,8 +88,10 @@ public final class DecorativeContent
 		column("brown_antenna", SoundType.METAL, Block.box(4.01, 0, 3.81, 11.99, 16, 12.19), Block.box(4.01, 0, 3.81, 11.99, 16, 12.19));
 		wide("ceiling_panel_light", SoundType.METAL, 14, Block.box(4.21, 0, 0, 11.79, 16, 14.26), Block.box(4.21, 0, 1.74, 11.79, 16, 16));
 		block("clothing_rack", SoundType.WOOD, 0, Block.box(0.93, 0, 0, 15.07, 13.82, 16));
-		block("companion_crate", SoundType.METAL, 0, Block.box(0.49, 0, 0.49, 15.5, 15, 15.5));
-		wide("double_companion_crate", SoundType.METAL, 0, Block.box(0.49, 0, 0, 15.5, 15, 15.5), Block.box(0.49, 0, 0.5, 15.5, 15, 16));
+		COMPANION_CRATE = add("companion_crate", () -> new Storage(Block.box(0.49, 0, 0.49, 15.5, 15, 15.5)));
+		DOUBLE_COMPANION_CRATE = add("double_companion_crate",
+				() -> new WideBlock<>(properties(SoundType.METAL, 0), Crates.COMPANION_STORAGE,
+						Block.box(0.49, 0, 0, 15.5, 15, 15.5), Block.box(0.49, 0, 0.5, 15.5, 15, 16)));
 		column("satellite_dish", SoundType.METAL, Block.box(1.23, 0, 0, 14.77, 16, 16), Block.box(1.23, 0, 0, 14.77, 5.65, 16), true);
 		column("imperial_console", SoundType.METAL, Block.box(0, 0, 0.99, 16, 16, 15), Block.box(0, 0, 0.99, 16, 8, 15), true);
 		column("imperial_console_2", SoundType.METAL, Block.box(0, 0, 0.99, 16, 16, 15), Block.box(0, 0, 0.99, 16, 8, 15), true);
@@ -114,7 +123,7 @@ public final class DecorativeContent
 		wallConsole("wall_console_2", Block.box(0, 4.5, 4.61, 3, 11.5, 11.39));
 		wallConsole("wall_console_3", Block.box(0, 3.5, 4.75, 3.25, 12.5, 11.25));
 		wallConsole("wall_console_4", Block.box(0, 3.5, 4.5, 2, 12.5, 11.5));
-		block("mos_eisley_barrel", SoundType.METAL, 0, Block.box(3.24, 0, 3.24, 12.76, 16, 12.76));
+		MOS_EISLEY_BARREL = add("mos_eisley_barrel", () -> new Storage(Block.box(3.24, 0, 3.24, 12.76, 16, 12.76)));
 
 		for (String id : List.of(
 				"bacta_bomb", "c1_personal_commlink", "commtech_reader", "electrobinoculars", "sonic_imploder", "tracking_fob",
@@ -200,6 +209,42 @@ public final class DecorativeContent
 	{
 		PlayerFacingDecoration(Properties properties, VoxelShape shape) { super(properties, shape); }
 		@Override protected Direction placementFacing(BlockPlaceContext context) { return context.getHorizontalDirection(); }
+	}
+
+	static final class Storage extends LegacyConstruction.Decoration implements EntityBlock
+	{
+		Storage(VoxelShape shape) { super(DecorativeContent.properties(SoundType.METAL, 0).pushReaction(PushReaction.BLOCK), shape); }
+
+		@Override
+		public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
+		{
+			return Crates.COMPANION_STORAGE.get().create(pos, state);
+		}
+
+		@Override
+		protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos)
+		{
+			return level.getBlockEntity(pos) instanceof CorrugatedCrateBlockEntity crate ? crate : null;
+		}
+
+		@Override
+		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)
+		{
+			var menu = getMenuProvider(state, level, pos);
+			if (menu == null)
+				return InteractionResult.PASS;
+			if (!level.isClientSide)
+				player.openMenu(menu);
+			return InteractionResult.sidedSuccess(level.isClientSide);
+		}
+
+		@Override
+		protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving)
+		{
+			if (!level.isClientSide && !level.restoringBlockSnapshots)
+				Containers.dropContentsOnDestroy(state, replacement, level, pos);
+			super.onRemove(state, level, pos, replacement, moving);
+		}
 	}
 
 	private static final class TableSet extends WideBlock<BlockEntity>

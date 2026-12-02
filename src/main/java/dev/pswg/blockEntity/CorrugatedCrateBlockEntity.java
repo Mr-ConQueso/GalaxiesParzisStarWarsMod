@@ -21,7 +21,7 @@ public final class CorrugatedCrateBlockEntity extends RandomizableContainerBlock
 {
 	public static final int SIZE = 15;
 	private final Supplier<MenuType<CorrugatedCrateMenu>> menu;
-	private final String name;
+	private final Component name;
 	private final int columns;
 	private NonNullList<ItemStack> inventory;
 
@@ -32,6 +32,12 @@ public final class CorrugatedCrateBlockEntity extends RandomizableContainerBlock
 
 	public CorrugatedCrateBlockEntity(BlockEntityType<?> type, Supplier<MenuType<CorrugatedCrateMenu>> menu,
 	                                  BlockPos pos, BlockState state, String name, int columns)
+	{
+		this(type, menu, pos, state, Component.translatable("container.pswg." + name), columns);
+	}
+
+	public CorrugatedCrateBlockEntity(BlockEntityType<?> type, Supplier<MenuType<CorrugatedCrateMenu>> menu,
+	                                  BlockPos pos, BlockState state, Component name, int columns)
 	{
 		super(type, pos, state);
 		this.menu = menu;
@@ -49,7 +55,7 @@ public final class CorrugatedCrateBlockEntity extends RandomizableContainerBlock
 	@Override
 	protected Component getDefaultName()
 	{
-		return Component.translatable("container.pswg." + name);
+		return name;
 	}
 
 	@Override

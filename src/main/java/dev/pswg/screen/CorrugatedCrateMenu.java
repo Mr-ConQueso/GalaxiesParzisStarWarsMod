@@ -33,8 +33,8 @@ public final class CorrugatedCrateMenu extends AbstractContainerMenu
 		this.crate = crate;
 		this.columns = columns;
 		crate.startOpen(playerInventory.player);
-		int crateX = columns == 13 ? 8 : 44;
-		int playerX = columns == 13 ? 44 : 8;
+		int crateX = (imageWidth() - columns * 18) / 2 + 1;
+		int playerX = playerInventoryX();
 		for (int row = 0; row < 3; row++)
 			for (int column = 0; column < columns; column++)
 				addSlot(new Slot(crate, column + row * columns, column * 18 + crateX, row * 18 + 18));
@@ -48,6 +48,8 @@ public final class CorrugatedCrateMenu extends AbstractContainerMenu
 	}
 
 	public int columns() { return columns; }
+	public int imageWidth() { return Math.max(176, columns * 18 + 14); }
+	public int playerInventoryX() { return (imageWidth() - 9 * 18) / 2 + 1; }
 
 	@Override
 	public boolean stillValid(Player player)

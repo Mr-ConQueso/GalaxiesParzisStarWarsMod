@@ -50,6 +50,7 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -361,6 +362,77 @@ public final class ConstructionGameTests
 		level.destroyBlock(end, true);
 		for (var part : List.of(anchor, anchor.north(), anchor.south()))
 			test.assertBlockPresent(Blocks.AIR, part);
+		test.assertItemEntityCountIs(block.asItem(), anchor, 3, 1);
+		test.assertItemEntityCountIs(Items.DIAMOND, anchor, 3, 2);
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void companionCrateAndMosEisleyBarrelUseTheCrateMenu(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var anchor = new BlockPos(2, 1, 2);
+		var pos = test.absolutePos(anchor);
+		test.setBlock(anchor.below(), Blocks.STONE);
+		for (var id : List.of("companion_crate", "mos_eisley_barrel"))
+		{
+			var block = BuiltInRegistries.BLOCK.get(Galaxies.id(id));
+			test.assertTrue(place(test, block, anchor, player, Direction.WEST).consumesAction(), id + " places through its existing item");
+			var crate = (CorrugatedCrateBlockEntity) level.getBlockEntity(pos);
+			var menu = (CorrugatedCrateMenu) level.getBlockState(pos).getMenuProvider(level, pos).createMenu(1, player.getInventory(), player);
+			var items = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.UP);
+			test.assertTrue(menu.getType() == Crates.MENU.get() && items != null && items.getSlots() == 15,
+					id + " provides the existing 15-slot menu and automation");
+			items.insertItem(14, new ItemStack(Items.COPPER_INGOT), false);
+			crate.loadWithComponents(crate.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
+			test.assertTrue(menu.getSlot(14).getItem().is(Items.COPPER_INGOT), id + " keeps its contents in block entity data");
+			level.destroyBlock(pos, true);
+			test.assertItemEntityCountIs(block.asItem(), anchor, 2, 1);
+		}
+		test.assertItemEntityCountIs(Items.COPPER_INGOT, anchor, 2, 2);
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void doubleCompanionCrateSharesOneInventory(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var other = test.makeMockPlayer(GameType.SURVIVAL);
+		var block = BuiltInRegistries.BLOCK.get(Galaxies.id("double_companion_crate"));
+		var anchor = new BlockPos(3, 1, 3);
+		var pos = test.absolutePos(anchor);
+		var extension = pos.west();
+		test.setBlock(anchor.below(), Blocks.STONE);
+		test.assertTrue(place(test, block, anchor, player, Direction.SOUTH).consumesAction(), "The rotated double crate places both halves");
+		var crate = (CorrugatedCrateBlockEntity) level.getBlockEntity(pos);
+		var farHalf = level.getBlockState(extension).getMenuProvider(level, extension);
+		var nearHalf = level.getBlockState(pos).getMenuProvider(level, pos);
+		test.assertTrue(farHalf == crate && nearHalf == crate && level.getBlockEntity(extension) == null, "Both halves resolve the anchor inventory");
+		var first = (CorrugatedCrateMenu) nearHalf.createMenu(1, player.getInventory(), player);
+		var second = (CorrugatedCrateMenu) farHalf.createMenu(1, other.getInventory(), other);
+		test.assertTrue(first.getType() == Crates.DOUBLE_COMPANION_MENU.get() && crate.getContainerSize() == 30,
+				"The shared menu exposes 30 slots");
+
+		var farItems = level.getCapability(Capabilities.ItemHandler.BLOCK, extension, Direction.UP);
+		var nearItems = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.WEST);
+		test.assertTrue(farItems != null && nearItems != null && farItems.getSlots() == 30 && nearItems.getSlots() == 30,
+				"Automation reaches the shared inventory from both halves");
+		farItems.insertItem(0, new ItemStack(Items.IRON_INGOT, 3), false);
+		nearItems.insertItem(29, new ItemStack(Items.DIAMOND, 2), false);
+		test.assertTrue(first.getSlot(0).getItem().is(Items.IRON_INGOT) && second.getSlot(29).getItem().is(Items.DIAMOND),
+				"Both menus see the same inserts");
+		first.quickMoveStack(player, 0);
+		test.assertTrue(second.getSlot(0).getItem().isEmpty() && player.getInventory().countItem(Items.IRON_INGOT) == 3,
+				"A shift-click updates the opposite half without duplicating the stack");
+		crate.loadWithComponents(crate.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
+		test.assertValueEqual(second.getSlot(29).getItem().getCount(), 2, "The final slot survives save and reload");
+
+		level.destroyBlock(extension, true);
+		test.assertBlockPresent(Blocks.AIR, anchor);
+		test.assertTrue(!first.stillValid(player) && level.getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.UP) == null,
+				"Removing the extension closes access to both halves");
 		test.assertItemEntityCountIs(block.asItem(), anchor, 3, 1);
 		test.assertItemEntityCountIs(Items.DIAMOND, anchor, 3, 2);
 		test.succeed();

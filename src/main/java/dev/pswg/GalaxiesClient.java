@@ -76,6 +76,7 @@ public final class GalaxiesClient
 		event.register(Crates.KYBER_MENU.get(), CorrugatedCrateScreen::new);
 		event.register(Crates.TOOLBOX_MENU.get(), CorrugatedCrateScreen::new);
 		event.register(Crates.SEGMENTED_MENU.get(), CorrugatedCrateScreen::new);
+		event.register(Crates.DOUBLE_COMPANION_MENU.get(), CorrugatedCrateScreen::new);
 		event.register(Workstations.MIXER_MENU.get(), MixerScreen::new);
 		event.register(Workstations.SCRAPPING_MENU.get(), ScrappingScreen::new);
 	}
