@@ -6,5 +6,6 @@
   "textures": {
     "particle": "pswg:block/collection/clothing_rack",
     "texture": "pswg:block/collection/clothing_rack"
-  }
+  },
+  "double_sided": true
 }

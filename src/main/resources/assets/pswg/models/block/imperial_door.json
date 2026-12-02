@@ -6,6 +6,14 @@
     "particle": "pswg:block/collection/imperial_door",
     "texture": "pswg:block/collection/imperial_door"
   },
-  "multipart_block": "pswg:imperial_door",
-  "clip_axes": "y"
+  "clip_axes": "y",
+  "rotation_y": -90,
+  "hidden_parts": [
+    "door"
+  ],
+  "slice": [
+    0,
+    0,
+    0
+  ]
 }

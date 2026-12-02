@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,half=lower": {
       "model": "pswg:block/imperial_door"
     },
-    "facing=south": {
+    "facing=east,half=upper": {
+      "model": "pswg:block/imperial_door_upper"
+    },
+    "facing=south,half=lower": {
       "model": "pswg:block/imperial_door",
       "y": 90
     },
-    "facing=west": {
+    "facing=south,half=upper": {
+      "model": "pswg:block/imperial_door_upper",
+      "y": 90
+    },
+    "facing=west,half=lower": {
       "model": "pswg:block/imperial_door",
       "y": 180
     },
-    "facing=north": {
+    "facing=west,half=upper": {
+      "model": "pswg:block/imperial_door_upper",
+      "y": 180
+    },
+    "facing=north,half=lower": {
       "model": "pswg:block/imperial_door",
+      "y": 270
+    },
+    "facing=north,half=upper": {
+      "model": "pswg:block/imperial_door_upper",
       "y": 270
     }
   }

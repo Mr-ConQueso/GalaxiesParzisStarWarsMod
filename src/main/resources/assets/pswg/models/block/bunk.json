@@ -6,6 +6,10 @@
     "particle": "pswg:block/collection/bunk",
     "texture": "pswg:block/collection/bunk"
   },
-  "multipart_block": "pswg:bunk",
-  "clip_axes": "z"
+  "clip_axes": "z",
+  "slice": [
+    0,
+    0,
+    0
+  ]
 }

@@ -43,34 +43,33 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public final class SlidingDoor extends WaterloggedUtility
+public class SlidingDoor extends WaterloggedUtility
 {
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	public static final IntegerProperty INSERT = IntegerProperty.create("door_color", 0, 16);
-	public static final float SLIDE_DISTANCE = 1.352F;
-	private static final float MODEL_SCALE = 0.625F;
 	private static final int ANIMATION_TICKS = 10;
-	private static final VoxelShape[][] OUTLINE = frameShapes(true);
-	private static final VoxelShape[][] COLLISION = frameShapes(false);
+	private static final VoxelShape[][] OUTLINE = frameShapes(true, 4);
+	private static final VoxelShape[][] COLLISION = frameShapes(false, 4);
 
 	public SlidingDoor(Properties properties)
 	{
 		super(properties.dynamicShape());
-		registerDefaultState(defaultBlockState().setValue(FACING, Direction.EAST).setValue(HALF, DoubleBlockHalf.LOWER)
-				.setValue(OPEN, true).setValue(POWERED, false).setValue(INSERT, 0));
+		var state = defaultBlockState().setValue(FACING, Direction.EAST).setValue(HALF, DoubleBlockHalf.LOWER)
+				.setValue(OPEN, acceptsInsert()).setValue(POWERED, false);
+		registerDefaultState(acceptsInsert() ? state.setValue(INSERT, 0) : state);
 	}
 
-	private static VoxelShape[][] frameShapes(boolean outline)
+	private static VoxelShape[][] frameShapes(boolean outline, int inset)
 	{
 		var shapes = new VoxelShape[2][4];
-		var posts = Shapes.or(Block.box(4, 0, 0, 12, 16, 1), Block.box(4, 0, 15, 12, 16, 16));
+		var posts = Shapes.or(Block.box(inset, 0, 0, 16 - inset, 16, 1), Block.box(inset, 0, 15, 16 - inset, 16, 16));
 		for (var half : DoubleBlockHalf.values())
 		{
 			boolean upper = half == DoubleBlockHalf.UPPER;
-			var trim = Block.box(4, upper ? 15 : 0, 0, 12, upper ? 16 : 1, 16);
+			var trim = Block.box(inset, upper ? 15 : 0, 0, 16 - inset, upper ? 16 : 1, 16);
 			var frame = outline ? Shapes.or(posts, trim) : posts;
 			for (int rotation = 0; rotation < 4; rotation++)
 				shapes[half.ordinal()][rotation] = VoxelShapeUtil.rotate(frame, rotation);
@@ -80,11 +79,24 @@ public final class SlidingDoor extends WaterloggedUtility
 
 	public static DyeColor color(BlockState state)
 	{
-		int color = state.getValue(INSERT);
+		int color = state.getOptionalValue(INSERT).orElse(0);
 		return color == 0 ? null : DyeColor.byId(color - 1);
 	}
 
-	@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { super.createBlockStateDefinition(builder); builder.add(FACING, HALF, OPEN, POWERED, INSERT); }
+	protected boolean acceptsInsert() { return true; }
+	public float panelScale() { return 0.625F; }
+	public float panelTravel() { return 1.352F; }
+	public float panelClipEdge() { return 0.7F; }
+	private boolean hasPanel(BlockState state) { return !acceptsInsert() || color(state) != null; }
+
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
+	{
+		super.createBlockStateDefinition(builder);
+		builder.add(FACING, HALF, OPEN, POWERED);
+		if (acceptsInsert())
+			builder.add(INSERT);
+	}
 	@Override protected BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
 	@Override protected BlockState mirror(BlockState state, Mirror mirror) { return state.rotate(mirror.getRotation(state.getValue(FACING))); }
 	@Override protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) { return shape(state, world, pos, OUTLINE); }
@@ -92,17 +104,17 @@ public final class SlidingDoor extends WaterloggedUtility
 	@Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new Animation(pos, state) : null; }
 	@Override protected boolean isPathfindable(BlockState state, PathComputationType path) { return state.getValue(OPEN) && path != PathComputationType.WATER; }
 
-	private static VoxelShape shape(BlockState state, BlockGetter world, BlockPos pos, VoxelShape[][] frames)
+	protected final VoxelShape shape(BlockState state, BlockGetter world, BlockPos pos, VoxelShape[][] frames)
 	{
 		var half = state.getValue(HALF);
 		int rotation = (state.getValue(FACING).get2DDataValue() + 1) % 4;
 		var frame = frames[half.ordinal()][rotation];
-		if (color(state) == null)
+		if (!hasPanel(state))
 			return frame;
 		float openness = world.getBlockEntity(lower(state, pos)) instanceof Animation animation
 				? animation.openness(0) : state.getValue(OPEN) ? 1 : 0;
 		boolean upper = half == DoubleBlockHalf.UPPER;
-		double edge = 1 + openness * SLIDE_DISTANCE * MODEL_SCALE * 16;
+		double edge = 1 + openness * panelTravel() * panelScale() * 16;
 		var panel = Block.box(6, upper ? 0 : 1, edge, 10, upper ? 15 : 16, 15);
 		return Shapes.or(frame, VoxelShapeUtil.rotate(panel, rotation));
 	}
@@ -122,8 +134,9 @@ public final class SlidingDoor extends WaterloggedUtility
 		var world = context.getLevel();
 		if (pos.getY() >= world.getMaxBuildHeight() - 1 || !world.getBlockState(pos.above()).canBeReplaced(context))
 			return null;
+		boolean powered = world.hasNeighborSignal(pos) || world.hasNeighborSignal(pos.above());
 		return super.getStateForPlacement(context).setValue(FACING, context.getHorizontalDirection())
-				.setValue(POWERED, world.hasNeighborSignal(pos) || world.hasNeighborSignal(pos.above()));
+				.setValue(POWERED, powered).setValue(OPEN, acceptsInsert() || powered);
 	}
 
 	@Override
@@ -166,7 +179,7 @@ public final class SlidingDoor extends WaterloggedUtility
 	@Override
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
-		if (color(state) != null || !(stack.getItem() instanceof DoorInsertItem insert))
+		if (hasPanel(state) || !(stack.getItem() instanceof DoorInsertItem insert))
 			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		if (!world.isClientSide && player.mayBuild())
 		{
@@ -184,7 +197,7 @@ public final class SlidingDoor extends WaterloggedUtility
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit)
 	{
-		if (color(state) == null)
+		if (!hasPanel(state))
 			return InteractionResult.PASS;
 		if (!world.isClientSide)
 		{
@@ -203,7 +216,7 @@ public final class SlidingDoor extends WaterloggedUtility
 		var lower = world.getBlockState(bottom);
 		if (!lower.is(this)) return;
 		boolean powered = world.hasNeighborSignal(bottom) || world.hasNeighborSignal(bottom.above());
-		if (powered != lower.getValue(POWERED)) change(world, bottom, lower, color(lower) == null || powered, powered, null);
+		if (powered != lower.getValue(POWERED)) change(world, bottom, lower, !hasPanel(lower) || powered, powered, null);
 	}
 
 	private static BlockPos lower(BlockState state, BlockPos pos) { return state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below(); }
@@ -221,6 +234,20 @@ public final class SlidingDoor extends WaterloggedUtility
 			world.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.65F, 1.15F);
 			world.gameEvent(player, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
 		}
+	}
+
+	public static final class Imperial extends SlidingDoor
+	{
+		private static final VoxelShape[][] OUTLINE = frameShapes(true, 0);
+		private static final VoxelShape[][] COLLISION = frameShapes(false, 0);
+
+		public Imperial(Properties properties) { super(properties); }
+		@Override protected boolean acceptsInsert() { return false; }
+		@Override public float panelScale() { return 1; }
+		@Override public float panelTravel() { return 0.875F; }
+		@Override public float panelClipEdge() { return 0.4375F; }
+		@Override protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) { return shape(state, world, pos, OUTLINE); }
+		@Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) { return shape(state, world, pos, COLLISION); }
 	}
 
 	public static final class Animation extends BlockEntity

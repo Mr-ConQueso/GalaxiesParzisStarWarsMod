@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=north,part=foot": {
       "model": "pswg:block/bunk"
     },
-    "facing=south": {
+    "facing=north,part=head": {
+      "model": "pswg:block/bunk_head"
+    },
+    "facing=east,part=foot": {
       "model": "pswg:block/bunk",
       "y": 90
     },
-    "facing=west": {
+    "facing=east,part=head": {
+      "model": "pswg:block/bunk_head",
+      "y": 90
+    },
+    "facing=south,part=foot": {
       "model": "pswg:block/bunk",
       "y": 180
     },
-    "facing=north": {
+    "facing=south,part=head": {
+      "model": "pswg:block/bunk_head",
+      "y": 180
+    },
+    "facing=west,part=foot": {
       "model": "pswg:block/bunk",
+      "y": 270
+    },
+    "facing=west,part=head": {
+      "model": "pswg:block/bunk_head",
       "y": 270
     }
   }

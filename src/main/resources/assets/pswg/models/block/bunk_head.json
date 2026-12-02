@@ -1,0 +1,15 @@
+{
+  "loader": "pswg:p3d",
+  "p3d": "pswg:block/collection/bunk",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "pswg:block/collection/bunk",
+    "texture": "pswg:block/collection/bunk"
+  },
+  "clip_axes": "z",
+  "slice": [
+    0,
+    0,
+    -1
+  ]
+}

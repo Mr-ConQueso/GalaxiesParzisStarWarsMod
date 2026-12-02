@@ -93,7 +93,7 @@ public abstract class MultipartBlock<T extends BlockEntity> extends BaseEntityBl
 	{
 		var level = context.getLevel();
 		var anchor = context.getClickedPos();
-		var state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+		var state = defaultBlockState().setValue(FACING, placementFacing(context));
 		var properties = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
 		state = properties.apply(state).setValue(partProperty(), 0);
 		var player = context.getPlayer();
@@ -128,7 +128,12 @@ public abstract class MultipartBlock<T extends BlockEntity> extends BaseEntityBl
 		return state.setValue(partProperty(), index).setValue(WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER));
 	}
 
-	private BlockPos offset(BlockState state, int index)
+	protected Direction placementFacing(BlockPlaceContext context)
+	{
+		return context.getHorizontalDirection().getOpposite();
+	}
+
+	protected final BlockPos offset(BlockState state, int index)
 	{
 		return eastFacingOffset(index).rotate(switch (state.getValue(FACING))
 		{

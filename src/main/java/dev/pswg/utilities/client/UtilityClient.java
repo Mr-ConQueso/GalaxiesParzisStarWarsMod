@@ -73,15 +73,18 @@ public final class UtilityClient
 	private static final class DoorRenderer implements BlockEntityRenderer<SlidingDoor.Animation>
 	{
 		private static final ResourceLocation MODEL = Galaxies.id("block/sliding_door");
+		private static final ResourceLocation IMPERIAL_MODEL = Galaxies.id("block/collection/imperial_door");
+		private static final ResourceLocation IMPERIAL_TEXTURE = Galaxies.id("textures/block/collection/imperial_door.png");
 		@Override
 		public void render(SlidingDoor.Animation door, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay)
 		{
 			var state = door.getBlockState();
-			if (!state.is(LegacyUtilities.SLIDING_DOOR.get())) return;
-			var model = P3dResources.MODELS.get(MODEL);
+			if (!(state.getBlock() instanceof SlidingDoor block)) return;
+			boolean fixed = block instanceof SlidingDoor.Imperial;
+			var model = P3dResources.MODELS.get(fixed ? IMPERIAL_MODEL : MODEL);
 			var color = SlidingDoor.color(state);
-			if (model == null || color == null) return;
-			var texture = Galaxies.id("textures/block/model/door/sliding_1x2/door_" + color.getName() + ".png");
+			if (model == null || !fixed && color == null) return;
+			var texture = fixed ? IMPERIAL_TEXTURE : Galaxies.id("textures/block/model/door/sliding_1x2/door_" + color.getName() + ".png");
 			pose.pushPose();
 			pose.translate(0.5, 0, 0.5);
 			pose.mulPose(Axis.YP.rotationDegrees(switch (state.getValue(SlidingDoor.FACING))
@@ -91,14 +94,15 @@ public final class UtilityClient
 				case WEST -> 180;
 				default -> 0;
 			}));
-			float travel = SlidingDoor.SLIDE_DISTANCE * door.openness(partial);
+			float travel = block.panelTravel() * door.openness(partial);
 			pose.mulPose(Axis.YN.rotationDegrees(90));
-			pose.scale(0.625F, 0.625F, 0.625F);
+			float scale = block.panelScale();
+			pose.scale(scale, scale, scale);
 			pose.translate(travel, 0, 0);
 			// The leaf retracts into the jamb at the edge of the opening.
 			for (var part : model.roots())
 				if (part.name().equals("door"))
-					P3dRenderer.renderClipped(part, pose, buffers, texture, 0.7F - travel, light, overlay);
+					P3dRenderer.renderClipped(part, pose, buffers, texture, block.panelClipEdge() - travel, light, overlay);
 			pose.popPose();
 		}
 		@Override public AABB getRenderBoundingBox(SlidingDoor.Animation door) { return new AABB(door.getBlockPos()).expandTowards(0, 1, 0); }

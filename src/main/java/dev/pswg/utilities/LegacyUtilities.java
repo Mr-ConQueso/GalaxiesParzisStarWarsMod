@@ -41,6 +41,8 @@ public final class LegacyUtilities
 	public static final DeferredBlock<MoistureVaporator> VAPORATOR = block("gx8_moisture_vaporator", () -> new MoistureVaporator(machine().strength(10)));
 	public static final DeferredBlock<PowerCoupling> COUPLING = block("power_coupling", () -> new PowerCoupling(machine()));
 	public static final DeferredBlock<SlidingDoor> SLIDING_DOOR = block("sliding_door", () -> new SlidingDoor(machine()));
+	public static final DeferredBlock<SlidingDoor.Imperial> IMPERIAL_DOOR = block("imperial_door",
+			() -> new SlidingDoor.Imperial(BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(1.5F).noOcclusion()));
 	public static final DeferredBlock<CreatureCage.Metal> CAGE = block("creature_cage", () -> new CreatureCage.Metal(cage()));
 	public static final DeferredBlock<CreatureCage.Terrarium> TERRARIUM = block("creature_terrarium", () -> new CreatureCage.Terrarium(cage()));
 	public static final List<DeferredBlock<CreatureCage.Terrarium>> DYED_TERRARIA = Arrays.stream(DyeColor.values())
@@ -55,7 +57,7 @@ public final class LegacyUtilities
 	public static final Supplier<BlockEntityType<PowerCoupling.Links>> COUPLING_ENTITY = ENTITIES.register("power_coupling",
 			() -> BlockEntityType.Builder.of(PowerCoupling.Links::new, COUPLING.get()).build(null));
 	public static final Supplier<BlockEntityType<SlidingDoor.Animation>> DOOR_ENTITY = ENTITIES.register("sliding_door",
-			() -> BlockEntityType.Builder.of(SlidingDoor.Animation::new, SLIDING_DOOR.get()).build(null));
+			() -> BlockEntityType.Builder.of(SlidingDoor.Animation::new, SLIDING_DOOR.get(), IMPERIAL_DOOR.get()).build(null));
 	public static final Supplier<BlockEntityType<CreatureCage.Contents>> CAGE_ENTITY = ENTITIES.register("creature_terrarium",
 			() -> BlockEntityType.Builder.of(CreatureCage.Contents::new, Stream.concat(Stream.of(CAGE, TERRARIUM), DYED_TERRARIA.stream())
 					.map(DeferredBlock::get).toArray(Block[]::new)).build(null));

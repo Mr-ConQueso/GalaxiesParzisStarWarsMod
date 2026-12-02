@@ -1,5 +1,6 @@
 package dev.pswg.gametest;
 
+import com.mojang.authlib.GameProfile;
 import dev.pswg.Galaxies;
 import dev.pswg.block.ImperialLighting;
 import dev.pswg.block.MultipartBlock;
@@ -20,21 +21,33 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -42,6 +55,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @GameTestHolder(Galaxies.MODID)
 @PrefixGameTestTemplate(false)
@@ -69,10 +83,10 @@ public final class ConstructionGameTests
 		var player = test.makeMockPlayer(GameType.SURVIVAL);
 		var anchor = new BlockPos(2, 1, 2);
 		test.setBlock(anchor.below(), Blocks.STONE);
-		for (String id : List.of("bunk", "tall_console"))
+		for (String id : List.of("cantina_table_set", "tall_console"))
 		{
 			var block = (MultipartBlock<?>) BuiltInRegistries.BLOCK.get(Galaxies.id(id));
-			var extension = anchor.offset(block.eastFacingOffset(1));
+			var extension = anchor.offset(block.eastFacingOffset(1).rotate(Rotation.CLOCKWISE_180));
 			test.setBlock(extension, Blocks.STONE);
 			test.assertTrue(!place(test, block, anchor, player, Direction.WEST).consumesAction(), "Obstruction refuses " + id);
 			test.assertBlockPresent(Blocks.AIR, anchor);
@@ -85,6 +99,146 @@ public final class ConstructionGameTests
 			test.assertItemEntityCountIs(block.asItem(), anchor, 3, 1);
 		}
 		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void bunkPlacesAndSetsSpawnLikeAVanillaBed(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "bunk-test"), false);
+		var player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), ClientInformation.createDefault());
+		new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player, cookie);
+		var bunk = DecorativeContent.BUNK.get();
+		var foot = new BlockPos(2, 1, 2);
+		var head = foot.east();
+		test.setBlock(foot.below(), Blocks.STONE);
+		test.setBlock(head.below(), Blocks.STONE);
+		test.setBlock(head, Blocks.STONE);
+		test.assertTrue(!place(test, bunk, foot, player, Direction.EAST).consumesAction(), "The bed rejects an obstructed head");
+		test.setBlock(head, Blocks.AIR);
+		test.assertTrue(place(test, bunk, foot, player, Direction.EAST).consumesAction(), "The bunk places along the player's view");
+		test.assertValueEqual(test.getBlockState(foot).getValue(BedBlock.PART), BedPart.FOOT, "The clicked base is the foot");
+		test.assertValueEqual(test.getBlockState(head).getValue(BedBlock.PART), BedPart.HEAD, "The head occupies the next cell");
+		test.assertTrue(test.getBlockState(head).is(net.minecraft.tags.BlockTags.BEDS)
+				&& PoiTypes.forState(test.getBlockState(head)).orElseThrow().is(PoiTypes.HOME), "Villagers can find the bunk");
+		var pos = test.absolutePos(foot);
+		player.setPos(Vec3.atBottomCenterOf(pos.west()));
+		var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+		test.getBlockState(foot).useWithoutItem(level, player, hit);
+		test.assertValueEqual(player.getRespawnPosition(), test.absolutePos(head), "Interacting with the foot sets the vanilla respawn point");
+		if (player.isSleeping())
+			player.stopSleepInBed(true, false);
+		level.destroyBlock(pos, true);
+		test.assertBlockPresent(Blocks.AIR, head);
+		test.assertItemEntityCountIs(bunk.asItem(), foot, 3, 1);
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void catalogFurnitureUsesPlayerAndWallFacing(GameTestHelper test)
+	{
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var support = new BlockPos(3, 0, 3);
+		test.setBlock(support, Blocks.STONE);
+		var floor = test.absolutePos(support);
+		player.setYRot(Direction.SOUTH.toYRot());
+		player.setPos(Vec3.atBottomCenterOf(floor.north(3).above()));
+		for (String id : List.of("imperial_console", "imperial_console_2", "imperial_console_3", "satellite_dish",
+				"cantina_chair", "cantina_table", "cantina_table_set", "tall_console", "white_tall_console"))
+		{
+			var block = BuiltInRegistries.BLOCK.get(Galaxies.id(id));
+			var hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
+			var context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, new ItemStack(block), hit);
+			var state = block.getStateForPlacement(context);
+			test.assertValueEqual(state.getValue(BlockStateProperties.HORIZONTAL_FACING), Direction.SOUTH, id + " reverses its prior placement");
+		}
+
+		for (int index = 1; index <= 4; index++)
+		{
+			var block = BuiltInRegistries.BLOCK.get(Galaxies.id("wall_console_" + index));
+			var hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0.5, 0, 0), Direction.EAST, floor, false);
+			var context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, new ItemStack(block), hit);
+			var state = block.getStateForPlacement(context);
+			test.assertValueEqual(state.getValue(BlockStateProperties.HORIZONTAL_FACING), Direction.EAST, "The console follows the wall face");
+		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void cantinaSeatsAreExclusiveAndFaceTheTable(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var other = test.makeMockPlayer(GameType.SURVIVAL);
+		var chair = BuiltInRegistries.BLOCK.get(Galaxies.id("cantina_chair"));
+		var set = BuiltInRegistries.BLOCK.get(Galaxies.id("cantina_table_set"));
+		var anchor = new BlockPos(3, 1, 3);
+		var table = anchor.north();
+		test.setBlock(anchor.below(), Blocks.STONE);
+		test.setBlock(table.below(), Blocks.STONE);
+		test.assertTrue(place(test, chair, anchor, player, Direction.EAST).consumesAction(), "The chair places");
+		var state = test.getBlockState(anchor);
+		test.assertValueEqual(state.getValue(BlockStateProperties.HORIZONTAL_FACING), Direction.EAST, "The chair front faces the player");
+		var pos = test.absolutePos(anchor);
+		var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+		test.assertTrue(state.useWithoutItem(level, player, hit).consumesAction() && player.isPassenger(), "The player can sit");
+		state.useWithoutItem(level, other, hit);
+		test.assertTrue(!other.isPassenger(), "The occupied chair has no second seat");
+		var chairSeat = player.getVehicle();
+		test.setBlock(anchor, Blocks.AIR);
+		test.runAfterDelay(3, () -> {
+			test.assertTrue(!player.isPassenger() && !chairSeat.isAlive(), "Breaking a chair releases its rider and removes the seat");
+			test.assertTrue(place(test, set, anchor, player, Direction.EAST).consumesAction(), "The table set places");
+			test.assertBlockPresent(set, table);
+			var tablePos = test.absolutePos(table);
+			var tableHit = new BlockHitResult(Vec3.atCenterOf(tablePos), Direction.UP, tablePos, false);
+			test.getBlockState(table).useWithoutItem(level, player, tableHit);
+			test.assertTrue(player.isPassenger() && player.getVehicle().blockPosition().equals(pos)
+					&& Direction.fromYRot(player.getVehicle().getYRot()) == Direction.NORTH, "Either half seats the rider facing the table");
+			test.setBlock(table, Blocks.AIR);
+			test.runAfterDelay(3, () -> {
+				test.assertTrue(!player.isPassenger(), "Breaking the tabletop also clears its seat");
+				test.succeed();
+			});
+		});
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void imperialDoorUsesFixedAnimatedPanel(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var block = LegacyUtilities.IMPERIAL_DOOR.get();
+		var lower = new BlockPos(2, 1, 2);
+		var top = lower.above();
+		test.setBlock(lower.below(), Blocks.STONE);
+		test.setBlock(top, Blocks.STONE);
+		test.assertTrue(!place(test, block, lower, player, Direction.EAST).consumesAction(), "Placement checks clearance for the upper half");
+		test.setBlock(top, Blocks.AIR);
+		test.assertTrue(place(test, block, lower, player, Direction.EAST).consumesAction(), "The Imperial Door places through its item");
+		var topPos = test.absolutePos(top);
+		var state = test.getBlockState(top);
+		test.assertTrue(state.is(block) && state.getValue(SlidingDoor.HALF) == DoubleBlockHalf.UPPER
+				&& !state.getValue(SlidingDoor.OPEN) && !state.hasProperty(SlidingDoor.INSERT), "Its built-in panel starts closed with no insert property");
+		var animation = (SlidingDoor.Animation) level.getBlockEntity(test.absolutePos(lower));
+		var hit = new BlockHitResult(Vec3.atCenterOf(topPos), Direction.WEST, topPos, false);
+		state.useWithoutItem(level, player, hit);
+		test.assertTrue(test.getBlockState(top).getValue(SlidingDoor.OPEN), "Right-clicking the top opens both halves");
+		test.runAfterDelay(4, () -> {
+			float progress = animation.openness(0);
+			test.assertTrue(progress > 0 && progress < 1, "The fixed panel animates");
+			test.getBlockState(top).useWithoutItem(level, player, hit);
+			test.assertTrue(!test.getBlockState(lower).getValue(SlidingDoor.OPEN)
+					&& Math.abs(animation.openness(0) - progress) < 0.001F, "Reversing preserves the panel position");
+			test.setBlock(top.east(), Blocks.REDSTONE_BLOCK);
+			test.assertTrue(test.getBlockState(lower).getValue(SlidingDoor.OPEN), "The upper half responds to redstone");
+			test.setBlock(top.east(), Blocks.AIR);
+			test.assertTrue(!test.getBlockState(lower).getValue(SlidingDoor.OPEN), "Removing power closes the fixed panel");
+			level.destroyBlock(topPos, true);
+			test.assertBlockPresent(Blocks.AIR, lower);
+			test.assertItemEntityCountIs(block.asItem(), lower, 3, 1);
+			test.succeed();
+		});
 	}
 
 	@GameTest(template = "port_test_empty")

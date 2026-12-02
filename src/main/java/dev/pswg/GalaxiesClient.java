@@ -16,11 +16,13 @@ import dev.pswg.rendering.p3d.P3dResources;
 import dev.pswg.rendering.nem.NemModels;
 import dev.pswg.screen.CorrugatedCrateScreen;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
@@ -59,6 +61,12 @@ public final class GalaxiesClient
 					var color = stack.get(DecorativeContent.PAINT_COLOR.get());
 					return color == null ? 0F : (color.getId() + 1) / 16F;
 				}));
+	}
+
+	@SubscribeEvent
+	public static void registerSeatRenderer(EntityRenderersEvent.RegisterRenderers event)
+	{
+		event.registerEntityRenderer(DecorativeContent.SEAT.get(), NoopRenderer::new);
 	}
 
 	@SubscribeEvent

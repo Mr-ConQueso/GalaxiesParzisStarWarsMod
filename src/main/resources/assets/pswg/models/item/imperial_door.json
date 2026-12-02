@@ -6,5 +6,6 @@
   "textures": {
     "particle": "pswg:block/collection/imperial_door",
     "texture": "pswg:block/collection/imperial_door"
-  }
+  },
+  "rotation_y": -90
 }

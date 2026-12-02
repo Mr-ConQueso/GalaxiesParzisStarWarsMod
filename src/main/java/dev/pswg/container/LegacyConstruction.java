@@ -161,7 +161,7 @@ public final class LegacyConstruction
 		}
 	}
 
-	static final class Decoration extends WaterloggableBlock
+	static class Decoration extends WaterloggableBlock
 	{
 		private final VoxelShape[] shapes = new VoxelShape[4];
 
@@ -182,8 +182,10 @@ public final class LegacyConstruction
 		@Override
 		public BlockState getStateForPlacement(BlockPlaceContext context)
 		{
-			return super.getStateForPlacement(context).setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite());
+			return super.getStateForPlacement(context).setValue(BlockStateProperties.HORIZONTAL_FACING, placementFacing(context));
 		}
+
+		protected Direction placementFacing(BlockPlaceContext context) { return context.getHorizontalDirection().getOpposite(); }
 
 		@Override
 		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)

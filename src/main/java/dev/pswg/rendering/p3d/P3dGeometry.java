@@ -40,7 +40,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 public record P3dGeometry(P3dModel model, float scale, float y, float z, float yaw, Set<String> hidden, boolean fitItem,
-                          ResourceLocation multipart, BlockPos slice, List<Direction.Axis> clipAxes)
+                          ResourceLocation multipart, BlockPos slice, List<Direction.Axis> clipAxes, boolean doubleSided)
 		implements IUnbakedGeometry<P3dGeometry>
 {
 	private static final float CLIP_EPSILON = 0.00001F;
@@ -68,7 +68,8 @@ public record P3dGeometry(P3dModel model, float scale, float y, float z, float y
 			}
 			return new P3dGeometry(P3dModel.read(input, true), GsonHelper.getAsFloat(json, "scale", 1),
 					GsonHelper.getAsFloat(json, "y", 0), GsonHelper.getAsFloat(json, "z", 0), GsonHelper.getAsFloat(json, "rotation_y", 0),
-					Set.copyOf(excluded), GsonHelper.getAsBoolean(json, "fit_item", false), multipart, slice, List.copyOf(clipAxes));
+					Set.copyOf(excluded), GsonHelper.getAsBoolean(json, "fit_item", false), multipart, slice, List.copyOf(clipAxes),
+					GsonHelper.getAsBoolean(json, "double_sided", false));
 		}
 		catch (IOException e)
 		{
@@ -137,18 +138,9 @@ public record P3dGeometry(P3dModel model, float scale, float y, float z, float y
 				vertices = clipSlice(vertices, axis, lower, (float) axis.choose(normal.x, normal.y, normal.z));
 			}
 			localNormals.transform(normal).normalize();
-			consumer.setDirection(Direction.getNearest(normal.x, normal.y, normal.z));
-			P3dClip.emitQuads(vertices, quad -> {
-				for (var vertex : quad)
-				{
-					local.transformPosition(position.set(vertex.x(), vertex.y(), vertex.z()));
-					consumer.addVertex(position.x, position.y, position.z).setColor(-1)
-							.setUv(sprite.getU(vertex.u()), sprite.getV(vertex.v()))
-							.setLight(part.material() == 3 ? LightTexture.FULL_BRIGHT : 0)
-							.setNormal(normal.x, normal.y, normal.z);
-				}
-				quads.add(consumer.bakeQuad());
-			});
+			bakeFaces(vertices, normal, local, sprite, part.material(), consumer, quads);
+			if (doubleSided)
+				bakeFaces(vertices.reversed(), normal.negate(), local, sprite, part.material(), consumer, quads);
 		}
 		if (!quads.isEmpty())
 		{
@@ -157,6 +149,24 @@ public record P3dGeometry(P3dModel model, float scale, float y, float z, float y
 		}
 		for (var child : part.children())
 			bakePart(context, builder, child, transform, local, offset, sprite);
+	}
+
+	private static void bakeFaces(List<P3dModel.Vertex> vertices, Vector3f normal, Matrix4f local,
+	                              TextureAtlasSprite sprite, int material, QuadBakingVertexConsumer consumer, List<BakedQuad> quads)
+	{
+		consumer.setDirection(Direction.getNearest(normal.x, normal.y, normal.z));
+		var position = new Vector3f();
+		P3dClip.emitQuads(vertices, quad -> {
+			for (var vertex : quad)
+			{
+				local.transformPosition(position.set(vertex.x(), vertex.y(), vertex.z()));
+				consumer.addVertex(position.x, position.y, position.z).setColor(-1)
+						.setUv(sprite.getU(vertex.u()), sprite.getV(vertex.v()))
+						.setLight(material == 3 ? LightTexture.FULL_BRIGHT : 0)
+						.setNormal(normal.x, normal.y, normal.z);
+			}
+			quads.add(consumer.bakeQuad());
+		});
 	}
 
 	private static List<P3dModel.Vertex> clipSlice(List<P3dModel.Vertex> vertices, Direction.Axis axis, int lower, float normal)

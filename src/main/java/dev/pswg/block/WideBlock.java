@@ -10,7 +10,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 import java.util.function.Supplier;
 
-public final class WideBlock<T extends BlockEntity> extends MultipartBlock<T>
+public class WideBlock<T extends BlockEntity> extends MultipartBlock<T>
 {
 	private static final IntegerProperty PART = IntegerProperty.create("part", 0, 1);
 	private static final VoxelShape BENCH = Shapes.or(box(0, 10, 0, 16, 13, 16),
