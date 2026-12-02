@@ -6,6 +6,8 @@ import dev.pswg.block.MultipartBlock;
 import dev.pswg.blockEntity.CorrugatedCrateBlockEntity;
 import dev.pswg.blasters.BlasterWorkbench;
 import dev.pswg.container.Crates;
+import dev.pswg.container.DecorativeContent;
+import dev.pswg.container.GalaxiesItems;
 import dev.pswg.container.LegacyConstruction;
 import dev.pswg.sabers.Sabers;
 import dev.pswg.screen.CorrugatedCrateMenu;
@@ -21,6 +23,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlockItemStateProperties;
@@ -65,7 +69,7 @@ public final class ConstructionGameTests
 		var player = test.makeMockPlayer(GameType.SURVIVAL);
 		var anchor = new BlockPos(2, 1, 2);
 		test.setBlock(anchor.below(), Blocks.STONE);
-		for (String id : List.of("bunk", "tall_console", "tatooine_home_door"))
+		for (String id : List.of("bunk", "tall_console"))
 		{
 			var block = (MultipartBlock<?>) BuiltInRegistries.BLOCK.get(Galaxies.id(id));
 			var extension = anchor.offset(block.eastFacingOffset(1));
@@ -79,6 +83,29 @@ public final class ConstructionGameTests
 			test.assertBlockPresent(Blocks.AIR, anchor);
 			test.assertBlockPresent(Blocks.AIR, extension);
 			test.assertItemEntityCountIs(block.asItem(), anchor, 3, 1);
+		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void paintGunColorsShareAnItemAndPersist(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var registries = level.registryAccess();
+		var items = BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(GalaxiesItems.ITEMS_TAB);
+		items.buildContents(new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), false, registries));
+
+		var gun = DecorativeContent.PAINT_GUN;
+		test.assertTrue(items.contains(gun.toStack()) && !gun.toStack().has(DecorativeContent.PAINT_COLOR.get()),
+				"The unpainted item is available in PSWG Items");
+		for (var color : DyeColor.values())
+		{
+			var stack = gun.toStack();
+			stack.set(DecorativeContent.PAINT_COLOR.get(), color);
+			test.assertTrue(items.contains(stack), "PSWG Items offers " + color);
+			var restored = ItemStack.parse(registries, stack.save(registries)).orElseThrow();
+			test.assertTrue(restored.is(gun.get()) && restored.get(DecorativeContent.PAINT_COLOR.get()) == color,
+					"The same paint gun item restores color " + color);
 		}
 		test.succeed();
 	}

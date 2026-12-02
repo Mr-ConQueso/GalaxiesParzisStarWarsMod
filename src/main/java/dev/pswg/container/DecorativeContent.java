@@ -4,15 +4,21 @@ import dev.pswg.Galaxies;
 import dev.pswg.block.MultipartBlock;
 import dev.pswg.block.WideBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.List;
@@ -23,6 +29,21 @@ public final class DecorativeContent
 	private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Galaxies.MODID);
 	private static final DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(Galaxies.MODID);
 	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Galaxies.MODID);
+	private static final DeferredRegister.DataComponents COMPONENTS =
+			DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Galaxies.MODID);
+
+	public static final Supplier<DataComponentType<DyeColor>> PAINT_COLOR = COMPONENTS.registerComponentType("paint_color",
+			builder -> builder.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC));
+	public static final DeferredItem<Item> PAINT_GUN = ITEMS.register("paint_gun", () -> new Item(new Item.Properties())
+	{
+		@Override
+		public Component getName(ItemStack stack)
+		{
+			var color = stack.get(PAINT_COLOR.get());
+			return color == null ? super.getName(stack) : Component.translatable("item.pswg.paint_gun.colored",
+					Component.translatable("color.minecraft." + color.getName()));
+		}
+	});
 
 	static
 	{
@@ -45,7 +66,6 @@ public final class DecorativeContent
 		column("tall_console", SoundType.METAL, Block.box(0.84, 0, 0, 15.16, 16, 16), Block.box(0.84, 0, 0, 15.16, 16, 16));
 		column("white_tall_console", SoundType.METAL, Block.box(0.84, 0, 0, 15.16, 16, 16), Block.box(0.84, 0, 0, 15.16, 16, 16));
 		column("imperial_door", SoundType.METAL, Block.box(0, 0, 0, 16, 16, 16), Block.box(0, 0, 0, 16, 16, 16));
-		block("cantina_stool", SoundType.WOOD, 0, Block.box(0, 0, 0, 16, 16, 16));
 		wide("workshop_bench", SoundType.WOOD, 0, Block.box(0.88, 0, 0, 15.12, 16, 14.23), Block.box(0.88, 0, 1.77, 15.12, 16, 16));
 		block("vase_1", SoundType.DECORATED_POT, 0, Block.box(5.63, 0, 4.02, 10.37, 12, 11.98));
 		block("vase_2", SoundType.DECORATED_POT, 0, Block.box(3.01, 0, 3.68, 12.99, 16, 12.32));
@@ -61,27 +81,12 @@ public final class DecorativeContent
 		block("wall_console_3", SoundType.METAL, 0, Block.box(0, 3.5, 4.75, 3.25, 12.5, 11.25));
 		block("wall_console_4", SoundType.METAL, 0, Block.box(0, 3.5, 4.5, 2, 12.5, 11.5));
 		column("seismic_sensor", SoundType.METAL, Block.box(2.33, 0, 2.33, 13.67, 16, 13.67), Block.box(2.33, 0, 2.33, 13.67, 1, 13.67));
-		column("gx1_moisture_condenser", SoundType.METAL, Block.box(3.2, 0, 3.2, 12.8, 16, 12.8), Block.box(3.2, 0, 3.2, 12.8, 8, 12.8));
-		column("gx7_moisture_vaporator", SoundType.METAL, Block.box(5.24, 0, 5.24, 10.76, 16, 10.76), Block.box(5.24, 0, 5.24, 10.76, 8, 10.76));
 		block("hoth_ceiling_light", SoundType.METAL, 13, Block.box(0, 7.46, 4.26, 16, 16, 11.74));
 		block("mos_eisley_barrel", SoundType.METAL, 0, Block.box(3.24, 0, 3.24, 12.76, 16, 12.76));
-		block("imperial_crate", SoundType.METAL, 0, Block.box(0, 0, 0.2, 16, 15.6, 15.8));
-		block("octagonal_crate", SoundType.METAL, 0, Block.box(5.33, 0, 0, 10.67, 5.34, 16));
-		block("waffle_crate", SoundType.METAL, 0, Block.box(1.99, 0, 0, 14, 4.45, 16));
-		block("large_square_pipe", SoundType.METAL, 0, Block.box(0, 0, 0, 16, 16, 16));
-		block("tube_machine", SoundType.METAL, 0, Shapes.block());
-		column("tatooine_home_door", SoundType.METAL, Block.box(3.99, 0, 0, 12, 16, 16), Block.box(3.99, 0, 0, 12, 8, 16));
-		block("scrap_heap", SoundType.METAL, 0, Block.box(0.5, 0, 1.03, 15.5, 4.04, 14.97));
-		block("floor_cluster_light", SoundType.METAL, 13, Block.box(0, 0, 2.58, 16, 6.76, 13.42));
 
 		for (String id : List.of(
 				"bacta_bomb", "c1_personal_commlink", "commtech_reader", "electrobinoculars", "sonic_imploder", "tracking_fob",
-				"paint_gun", "black_paint_gun", "blue_paint_gun", "brown_paint_gun", "cyan_paint_gun", "dark_gray_paint_gun",
-				"green_paint_gun", "light_blue_paint_gun", "light_gray_paint_gun", "lime_paint_gun", "magenta_paint_gun",
-				"orange_paint_gun", "pink_paint_gun", "purple_paint_gun", "red_paint_gun", "white_paint_gun", "yellow_paint_gun",
-				"padawan_kenobi_hilt", "malachor_hilt",
-				"old_republic_hilt", "stellan_gios_hilt", "senate_hilt", "saber_emitter_1", "saber_emitter_2", "saber_emitter_3",
-				"saber_emitter_4", "saber_grip_1", "saber_grip_2", "saber_grip_3", "mm9_rocket", "z6_av_rocket"))
+				"mm9_rocket", "z6_av_rocket"))
 			ITEMS.registerSimpleItem(id);
 	}
 
@@ -92,11 +97,20 @@ public final class DecorativeContent
 		BLOCKS.register(bus);
 		BLOCK_ITEMS.register(bus);
 		ITEMS.register(bus);
+		COMPONENTS.register(bus);
 		bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
 			if (event.getTabKey().equals(GalaxiesBlocks.CONSTRUCTION_TAB))
 				BLOCK_ITEMS.getEntries().forEach(item -> event.accept(item.get()));
 			if (event.getTabKey().equals(GalaxiesItems.ITEMS_TAB))
+			{
 				ITEMS.getEntries().forEach(item -> event.accept(item.get()));
+				for (DyeColor color : DyeColor.values())
+				{
+					var stack = PAINT_GUN.toStack();
+					stack.set(PAINT_COLOR.get(), color);
+					event.accept(stack);
+				}
+			}
 		});
 	}
 

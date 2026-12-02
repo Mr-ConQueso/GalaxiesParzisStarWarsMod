@@ -1,6 +1,6 @@
 {
   "loader": "pswg:p3d",
-  "p3d": "pswg:block/tatooine_home_door",
+  "p3d": "pswg:block/sliding_door",
   "parent": "minecraft:block/block",
   "fit_item": true,
   "display": {

@@ -1,6 +1,7 @@
 package dev.pswg;
 
 import dev.pswg.container.Crates;
+import dev.pswg.container.DecorativeContent;
 import dev.pswg.gadgets.Workstations;
 import dev.pswg.gadgets.client.MixerScreen;
 import dev.pswg.gadgets.client.ScrappingScreen;
@@ -14,9 +15,11 @@ import dev.pswg.rendering.p3d.P3dGeometry;
 import dev.pswg.rendering.p3d.P3dResources;
 import dev.pswg.rendering.nem.NemModels;
 import dev.pswg.screen.CorrugatedCrateScreen;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -46,6 +49,16 @@ public final class GalaxiesClient
 	public static void registerItemColors(RegisterColorHandlersEvent.Item event)
 	{
 		DrinkColors.register(event);
+	}
+
+	@SubscribeEvent
+	public static void registerItemProperties(FMLClientSetupEvent event)
+	{
+		event.enqueueWork(() -> ItemProperties.register(DecorativeContent.PAINT_GUN.get(), Galaxies.id("paint_color"),
+				(stack, level, entity, seed) -> {
+					var color = stack.get(DecorativeContent.PAINT_COLOR.get());
+					return color == null ? 0F : (color.getId() + 1) / 16F;
+				}));
 	}
 
 	@SubscribeEvent

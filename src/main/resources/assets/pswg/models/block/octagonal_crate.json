@@ -1,9 +1,0 @@
-{
-  "loader": "pswg:p3d",
-  "p3d": "pswg:block/collection/octagonal_crate",
-  "ambientocclusion": false,
-  "textures": {
-    "particle": "pswg:block/collection/octagonal_crate",
-    "texture": "pswg:block/collection/octagonal_crate"
-  }
-}

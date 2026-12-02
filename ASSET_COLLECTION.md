@@ -47,21 +47,19 @@ The three new creatures are available through the PSWG Spawn Eggs tab and `/summ
 
 | Source | Result in the port |
 | --- | --- |
-| `models/Blocks/Antenna`, `Beds`, `Ceiling Light`, `ClothingRack`, `Dish`, and `Table&Chair` | Gray and brown antennas, the bunk, ceiling panel light, clothing rack, satellite dish, cantina table, chair, table set and centerpiece. The stool and unassigned workshop bench also have block items. |
+| `models/Blocks/Antenna`, `Beds`, `Ceiling Light`, `ClothingRack`, `Dish`, and `Table&Chair` | Gray and brown antennas, the bunk, ceiling panel light, clothing rack, satellite dish, cantina table, chair, table set, centerpiece and workshop bench. |
 | `models/Blocks/Imperial Console`, `Tall Console`, `Wall Consoles`, and `Vases` | Three Imperial consoles, two tall consoles, four wall consoles, seven standard vase models, and two smaller Vase 3 models. |
-| Crate, utility, and light models | Companion and Double Companion crates, Padded Crate, Imperial Cube Crate, Octagonal Crate, Waffle Crate, Mos Eisley Barrel, Large Square Pipe, Tube Machine, both doors, Floor Cluster Light, Hoth Ceiling Light, Seismic Sensor, GX-1 and GX-7. The Tatooine Home Door uses `door2x3.fbx` and its mapped texture at a two-block scale. The three outdoor machines, Hoth light and Scrap Heap use recolored UV templates. The Waffle Crate and floor light use existing PSWG surfaces. The Tube Machine uses the 1.7.10 runtime model and texture. |
-| `models/items` and `textures/items/Paint Gun` | Bacta Bomb, C1 Personal Commlink, Commtech Reader, Electrobinoculars, Sonic Imploder, Tracking Fob, and 17 paint gun appearances. |
+| Crate, utility, and light models | Companion and Double Companion crates, Padded Crate, Mos Eisley Barrel, Imperial Door, Hoth Ceiling Light and Seismic Sensor. The light and sensor use recolored UV templates. |
+| `models/items` and `textures/items/Paint Gun` | Bacta Bomb, C1 Personal Commlink, Commtech Reader, Electrobinoculars, Sonic Imploder, Tracking Fob, and one Paint Gun with 17 appearances. |
 | `models/blasters` | The 15 distinct models are playable in Blasters. The A280C export maps to the existing A-280. See the [blaster profiles](#blasters). |
-| `models/sabers` | Padawan Kenobi, Malachor, Old Republic, Stellan Gios, and Senate hilts, plus the four emitter and three grip models. The Stellan and `highRepSaber` projects use the same modeled hilt. |
 
-The 47 modeled blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The 37 remaining modeled props are in Items. Survival recipes need acquisition design.
+The 36 modeled blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The nine modeled props are in Items. The Paint Gun uses the `pswg:paint_color` component for the 16 dye appearances and displays its original unpainted texture when the component is absent. For example, `/give @s pswg:paint_gun[pswg:paint_color="red"]` gives the red variant.
 
 | Remaining behavior or source | Missing pieces and implementation path |
 | --- | --- |
 | Bunk, chairs, door, and containers | Add sleeping and seating interactions or reuse the sliding-door controller and crate inventory types once their intended behavior is chosen. The current forms are decorative. |
-| GX-1, GX-7, antenna, dish, seismic sensor, consoles, and workshop bench | Decide the production recipes, signal range, redstone behavior, and/or UI. The GX-8 controller already supplies moisture generation and persistence. The existing cutter, mixer, and workbench provide placement and menu patterns. |
-| Handheld gadgets | The Bacta Bomb needs an effect and delivery rules. The Sonic Imploder needs a charge definition, sound, and effect. The comlink, Commtech Reader and Tracking Fob need interaction targets and tracked state. Electrobinoculars need a zoom overlay and controls. The paint gun needs a palette, target validation, and a way to acquire or spend paint. |
-| New saber models | Functional sabers need emitter sockets, blade styles, and forge presets. The emitter and grip parts also need an assembly format. |
+| Antenna, dish, seismic sensor, consoles, and workshop bench | Decide the production recipes, signal range, redstone behavior, and/or UI. The existing cutter, mixer, and workbench provide placement and menu patterns. |
+| Handheld gadgets | The Bacta Bomb needs an effect and delivery rules. The Sonic Imploder needs a charge definition, sound, and effect. The comlink, Commtech Reader and Tracking Fob need interaction targets and tracked state. Electrobinoculars need a zoom overlay and controls. Paint application needs target validation and a way to acquire or spend paint. |
 | Existing blocks and items with multiple exports | The plate, 23 servings, 33 current drink pairs, drills and parts, grenade piles, current workbenches, crates, repeller, lamp, scaffold, hangar and cluster lights, and cable coupling already have runtime models. The collected `.blend`, `.bbmodel`, OBJ, P3D, and identical aliases are useful to edit the same families. The EMP art is a sprite without a dedicated mesh or gameplay definition. |
 
 ## Blasters
@@ -117,4 +115,6 @@ The 68 new armor pieces and four Back items appear in Gear. The new cloth and me
 
 The Java 21 build and all 63 dedicated GameTests passed on NeoForge 21.1.93. Both repeat datagen passes left the 1,103 generated files byte-identical. The JAR contains the registered block, item, armor, creature and vehicle assets and the NeoForge metadata.
 
-A packaged pilot used the Phoenix 2 spawner, and a second client rendered the resulting livery and sample worn kits. The local dedicated server restored the livery and hound skin after a restart. The final JAR also accepted TIE/LN flight input and rendered the last three decorations and the held Tracking Fob. [In-game captures](run/client/screenshots/asset-collection)
+A packaged pilot used the Phoenix 2 spawner, and a second client rendered the resulting livery and sample worn kits. The local dedicated server restored the livery and hound skin after a restart. The final JAR also accepted TIE/LN flight input and rendered the held Tracking Fob. [In-game captures](run/client/screenshots/asset-collection)
+
+The catalog update passed 66 dedicated GameTests on Java 21 and NeoForge 21.1.199. Two datagen passes left 1,103 generated files byte-identical. Two packaged clients rendered the archived blasters, including the offhand WESTAR Carbine, and verified the Z-6 reload and round counter. The paint swatches are visible in the inventory and in hand, and the sliding door renders its colored insert with the relocated mesh. [Catalog update captures](run/client/screenshots/catalog-update)

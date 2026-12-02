@@ -1,9 +1,0 @@
-{
-  "loader": "pswg:p3d",
-  "p3d": "pswg:block/collection/imperial_crate",
-  "ambientocclusion": false,
-  "textures": {
-    "particle": "pswg:block/collection/imperial_crate",
-    "texture": "pswg:block/collection/imperial_crate"
-  }
-}

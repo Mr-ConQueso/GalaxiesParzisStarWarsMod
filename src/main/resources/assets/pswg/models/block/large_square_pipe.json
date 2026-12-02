@@ -1,9 +1,0 @@
-{
-  "loader": "pswg:p3d",
-  "p3d": "pswg:block/collection/large_square_pipe",
-  "ambientocclusion": false,
-  "textures": {
-    "particle": "pswg:block/collection/large_square_pipe",
-    "texture": "pswg:block/collection/large_square_pipe"
-  }
-}

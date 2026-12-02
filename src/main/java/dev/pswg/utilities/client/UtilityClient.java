@@ -72,7 +72,7 @@ public final class UtilityClient
 
 	private static final class DoorRenderer implements BlockEntityRenderer<SlidingDoor.Animation>
 	{
-		private static final ResourceLocation MODEL = Galaxies.id("block/tatooine_home_door");
+		private static final ResourceLocation MODEL = Galaxies.id("block/sliding_door");
 		@Override
 		public void render(SlidingDoor.Animation door, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay)
 		{

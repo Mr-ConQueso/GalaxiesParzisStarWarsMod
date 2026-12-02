@@ -1,6 +1,6 @@
 {
   "loader": "pswg:p3d",
-  "p3d": "pswg:block/tatooine_home_door",
+  "p3d": "pswg:block/sliding_door",
   "scale": 0.625,
   "rotation_y": -90,
   "hidden_parts": [
