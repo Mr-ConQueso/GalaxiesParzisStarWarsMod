@@ -1,0 +1,314 @@
+{
+  "exporter": "Blockbench NEMi exporter, headless",
+  "name": "kyuzo",
+  "tex": {
+    "w": 150,
+    "h": 150
+  },
+  "parts": {
+    "head": {
+      "rot": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "boxes": [
+        {
+          "tex": {
+            "u": 64,
+            "v": 88
+          },
+          "pos": {
+            "x": -4,
+            "y": -8,
+            "z": -4
+          },
+          "size": {
+            "x": 8,
+            "y": 8,
+            "z": 8
+          },
+          "inflate": 0,
+          "mirrored": false
+        },
+        {
+          "tex": {
+            "u": 92,
+            "v": 0
+          },
+          "pos": {
+            "x": -4.5,
+            "y": -8,
+            "z": -4.5
+          },
+          "size": {
+            "x": 9,
+            "y": 8,
+            "z": 9
+          },
+          "inflate": 0.11,
+          "mirrored": false
+        },
+        {
+          "tex": {
+            "u": 92,
+            "v": 17
+          },
+          "pos": {
+            "x": -4.5,
+            "y": -8,
+            "z": -4.5
+          },
+          "size": {
+            "x": 9,
+            "y": 8,
+            "z": 9
+          },
+          "inflate": 0.3,
+          "mirrored": false
+        },
+        {
+          "tex": {
+            "u": 64,
+            "v": 88
+          },
+          "pos": {
+            "x": -1.5,
+            "y": -3.8500000000000014,
+            "z": -4.5
+          },
+          "size": {
+            "x": 3,
+            "y": 4,
+            "z": 1
+          },
+          "inflate": 0.1,
+          "mirrored": false
+        },
+        {
+          "tex": {
+            "u": 88,
+            "v": 89
+          },
+          "pos": {
+            "x": -4,
+            "y": -5.474999999999994,
+            "z": -4.0249999999999995
+          },
+          "size": {
+            "x": 8,
+            "y": 1,
+            "z": 0
+          },
+          "inflate": 0,
+          "mirrored": false
+        },
+        {
+          "tex": {
+            "u": 67,
+            "v": 76
+          },
+          "pos": {
+            "x": -4,
+            "y": -6.074999999999989,
+            "z": -4.05
+          },
+          "size": {
+            "x": 8,
+            "y": 6,
+            "z": 5
+          },
+          "inflate": 0.2,
+          "mirrored": false
+        }
+      ],
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "embomouthfilter": {
+      "parent": "head",
+      "rot": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "boxes": [
+        {
+          "tex": {
+            "u": 64,
+            "v": 72
+          },
+          "pos": {
+            "x": 1,
+            "y": -2.3999999999999915,
+            "z": -0.7249999999999996
+          },
+          "size": {
+            "x": 3,
+            "y": 3,
+            "z": 1
+          },
+          "inflate": 0.2,
+          "mirrored": false
+        },
+        {
+          "tex": {
+            "u": 72,
+            "v": 72
+          },
+          "pos": {
+            "x": 1.5,
+            "y": -2.074999999999985,
+            "z": -0.949999999999994
+          },
+          "size": {
+            "x": 2,
+            "y": 3,
+            "z": 0
+          },
+          "inflate": 0,
+          "mirrored": false
+        }
+      ],
+      "pos": {
+        "x": -2.5,
+        "y": -0.8500000000000014,
+        "z": -3.7750000000000004
+      }
+    },
+    "head_r1": {
+      "parent": "embomouthfilter",
+      "rot": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 7.5
+      },
+      "boxes": [
+        {
+          "tex": {
+            "u": 64,
+            "v": 76
+          },
+          "pos": {
+            "x": -1,
+            "y": -0.5,
+            "z": -0.5
+          },
+          "size": {
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          "inflate": 0,
+          "mirrored": true
+        }
+      ],
+      "pos": {
+        "x": 0,
+        "y": -0.5,
+        "z": 0
+      }
+    },
+    "head_r2": {
+      "parent": "embomouthfilter",
+      "rot": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": -7.5
+      },
+      "boxes": [
+        {
+          "tex": {
+            "u": 64,
+            "v": 76
+          },
+          "pos": {
+            "x": -1,
+            "y": -0.5,
+            "z": -0.5
+          },
+          "size": {
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          "inflate": 0,
+          "mirrored": false
+        }
+      ],
+      "pos": {
+        "x": 5,
+        "y": -0.5,
+        "z": 0
+      }
+    },
+    "headwear": {
+      "parent": "head",
+      "rot": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "boxes": [
+        {
+          "tex": {
+            "u": 0,
+            "v": 0
+          },
+          "pos": {
+            "x": -4,
+            "y": -8,
+            "z": -4
+          },
+          "size": {
+            "x": 8,
+            "y": 8,
+            "z": 8
+          },
+          "inflate": 0,
+          "mirrored": false
+        }
+      ],
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "hat": {
+      "rot": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "boxes": [
+        {
+          "tex": {
+            "u": 32,
+            "v": 0
+          },
+          "pos": {
+            "x": -4,
+            "y": -8,
+            "z": -4
+          },
+          "size": {
+            "x": 8,
+            "y": 8,
+            "z": 8
+          },
+          "inflate": 0,
+          "mirrored": false
+        }
+      ],
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    }
+  }
+}

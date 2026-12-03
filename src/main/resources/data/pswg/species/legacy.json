@@ -2718,7 +2718,7 @@
     "model": "species/gotal",
     "options": {
       "humanoid_eye_color": [
-        "226622"
+        "f3c150"
       ],
       "humanoid_clothes_underlayer": [
         "none",
@@ -2883,9 +2883,6 @@
         "5",
         "6",
         "7"
-      ],
-      "eye_color": [
-        "f3c150"
       ]
     },
     "layers": [
@@ -2899,7 +2896,7 @@
       },
       {
         "path": "gotal/eyes_whites",
-        "tint": "eye_color"
+        "tint": "humanoid_eye_color"
       },
       {
         "path": "gotal/eyes"
@@ -3145,7 +3142,12 @@
       },
       {
         "path": "humanoid/humanoid_clothes_accessories/{value}",
-        "option": "humanoid_clothes_accessories"
+        "option": "humanoid_clothes_accessories",
+        "variants": {
+          "goggles_black": "gran/accessories/goggles_black",
+          "goggles_green": "gran/accessories/goggles_green",
+          "goggles_orange": "gran/accessories/goggles_orange"
+        }
       },
       {
         "path": "humanoid/humanoid_clothes_outerwear/{value}",
@@ -3316,6 +3318,1283 @@
       },
       {
         "path": "ongree/mouth/{value}",
+        "option": "mouth"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_underlayer/{value}",
+        "option": "humanoid_clothes_underlayer"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_top/{value}",
+        "option": "humanoid_clothes_top"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_bottom/{value}",
+        "option": "humanoid_clothes_bottom"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_belt/{value}",
+        "option": "humanoid_clothes_belt"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_boots/{value}",
+        "option": "humanoid_clothes_boots"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_gloves/{value}",
+        "option": "humanoid_clothes_gloves"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_accessories/{value}",
+        "option": "humanoid_clothes_accessories",
+        "variants": {
+          "goggles_black": "ongree/accessories/goggles_black",
+          "goggles_green": "ongree/accessories/goggles_green",
+          "goggles_orange": "ongree/accessories/goggles_orange"
+        }
+      },
+      {
+        "path": "humanoid/humanoid_clothes_outerwear/{value}",
+        "option": "humanoid_clothes_outerwear"
+      }
+    ]
+  },
+  "mimbanese": {
+    "model": "species/mimbanese",
+    "options": {
+      "body": [
+        "red",
+        "gray",
+        "maroon",
+        "orange"
+      ],
+      "eyes": [
+        "cyan",
+        "blue",
+        "green"
+      ],
+      "humanoid_clothes_underlayer": [
+        "none",
+        "body_glove",
+        "jumpsuit",
+        "radar_technician",
+        "imperial_pilot",
+        "mimbanese_insurgent"
+      ],
+      "humanoid_clothes_top": [
+        "tatooine_civ1",
+        "the_gunslinger",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "kakashi_black",
+        "kakashi_dark_blue",
+        "kakashi_sleeveless_black",
+        "kakashi_sleeveless_dark_blue",
+        "kakashi_tan",
+        "shirt_black",
+        "shirt_brown",
+        "vest"
+      ],
+      "humanoid_clothes_bottom": [
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "cargo_brown",
+        "cargo_green"
+      ],
+      "humanoid_clothes_belt": [
+        "none",
+        "default",
+        "tatooine_civ1",
+        "jedi1",
+        "jedi2",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_boots": [
+        "none",
+        "default",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_scout_trooper",
+        "mimbanese_insurgent"
+      ],
+      "humanoid_clothes_gloves": [
+        "none",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "mimbanese_insurgent"
+      ],
+      "humanoid_clothes_accessories": [
+        "none",
+        "the_marshall",
+        "goggles_black",
+        "goggles_green",
+        "goggles_orange",
+        "mouthcover_black",
+        "mouthcover_blue",
+        "mouthcover_red",
+        "scarf_blue",
+        "scarf_brown",
+        "scarf_green",
+        "scarf_tan",
+        "yes"
+      ],
+      "humanoid_clothes_outerwear": [
+        "none",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "ballistic",
+        "light1",
+        "radar_technician",
+        "senatorial_vest",
+        "heavy_blue",
+        "heavy_green",
+        "jedi_robe_brown",
+        "jedi_robe_tan",
+        "shroud_black",
+        "shroud_brown",
+        "shroud_tan",
+        "sleeveless",
+        "vest1",
+        "vest2"
+      ]
+    },
+    "layers": [
+      {
+        "path": "mimbanese/body/{value}",
+        "option": "body"
+      },
+      {
+        "path": "mimbanese/eyes/{value}",
+        "option": "eyes"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_underlayer/{value}",
+        "option": "humanoid_clothes_underlayer"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_top/{value}",
+        "option": "humanoid_clothes_top"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_bottom/{value}",
+        "option": "humanoid_clothes_bottom"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_belt/{value}",
+        "option": "humanoid_clothes_belt"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_boots/{value}",
+        "option": "humanoid_clothes_boots"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_gloves/{value}",
+        "option": "humanoid_clothes_gloves"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_accessories/{value}",
+        "option": "humanoid_clothes_accessories"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_outerwear/{value}",
+        "option": "humanoid_clothes_outerwear"
+      }
+    ]
+  },
+  "arcona": {
+    "model": "species/arcona",
+    "options": {
+      "body": [
+        "clay",
+        "brick",
+        "dirt",
+        "gold",
+        "pine",
+        "plum",
+        "sand",
+        "tart"
+      ],
+      "eyes": [
+        "green",
+        "lime",
+        "orange",
+        "pink",
+        "purple",
+        "yellow"
+      ],
+      "eye_shape": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "humanoid_clothes_underlayer": [
+        "none",
+        "body_glove",
+        "jumpsuit",
+        "radar_technician",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_top": [
+        "tatooine_civ1",
+        "the_gunslinger",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "kakashi_black",
+        "kakashi_dark_blue",
+        "kakashi_sleeveless_black",
+        "kakashi_sleeveless_dark_blue",
+        "kakashi_tan",
+        "shirt_black",
+        "shirt_brown",
+        "vest"
+      ],
+      "humanoid_clothes_bottom": [
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "cargo_brown",
+        "cargo_green"
+      ],
+      "humanoid_clothes_belt": [
+        "none",
+        "default",
+        "tatooine_civ1",
+        "jedi1",
+        "jedi2",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_boots": [
+        "none",
+        "default",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_scout_trooper"
+      ],
+      "humanoid_clothes_gloves": [
+        "none",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer"
+      ],
+      "humanoid_clothes_accessories": [
+        "none",
+        "the_marshall",
+        "goggles_black",
+        "goggles_green",
+        "goggles_orange",
+        "mouthcover_black",
+        "mouthcover_blue",
+        "mouthcover_red",
+        "scarf_blue",
+        "scarf_brown",
+        "scarf_green",
+        "scarf_tan",
+        "yes"
+      ],
+      "humanoid_clothes_outerwear": [
+        "none",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "ballistic",
+        "light1",
+        "radar_technician",
+        "senatorial_vest",
+        "heavy_blue",
+        "heavy_green",
+        "jedi_robe_brown",
+        "jedi_robe_tan",
+        "shroud_black",
+        "shroud_brown",
+        "shroud_tan",
+        "sleeveless",
+        "vest1",
+        "vest2"
+      ]
+    },
+    "layers": [
+      {
+        "path": "arcona/{gender}/body/{value}",
+        "option": "body"
+      },
+      {
+        "path": "arcona/eyes/{value}",
+        "option": "eyes"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_underlayer/{value}",
+        "option": "humanoid_clothes_underlayer"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_top/{value}",
+        "option": "humanoid_clothes_top"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_bottom/{value}",
+        "option": "humanoid_clothes_bottom"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_belt/{value}",
+        "option": "humanoid_clothes_belt"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_boots/{value}",
+        "option": "humanoid_clothes_boots"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_gloves/{value}",
+        "option": "humanoid_clothes_gloves"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_accessories/{value}",
+        "option": "humanoid_clothes_accessories"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_outerwear/{value}",
+        "option": "humanoid_clothes_outerwear"
+      }
+    ]
+  },
+  "iktotchi": {
+    "model": "species/iktotchi",
+    "options": {
+      "body": [
+        "orange",
+        "peach",
+        "red",
+        "tan"
+      ],
+      "horn_color": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "humanoid_clothes_underlayer": [
+        "none",
+        "body_glove",
+        "jumpsuit",
+        "radar_technician",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_top": [
+        "tatooine_civ1",
+        "the_gunslinger",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "kakashi_black",
+        "kakashi_dark_blue",
+        "kakashi_sleeveless_black",
+        "kakashi_sleeveless_dark_blue",
+        "kakashi_tan",
+        "shirt_black",
+        "shirt_brown",
+        "vest"
+      ],
+      "humanoid_clothes_bottom": [
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "cargo_brown",
+        "cargo_green"
+      ],
+      "humanoid_clothes_belt": [
+        "none",
+        "default",
+        "tatooine_civ1",
+        "jedi1",
+        "jedi2",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_boots": [
+        "none",
+        "default",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_scout_trooper"
+      ],
+      "humanoid_clothes_gloves": [
+        "none",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer"
+      ],
+      "humanoid_clothes_accessories": [
+        "none",
+        "the_marshall",
+        "goggles_black",
+        "goggles_green",
+        "goggles_orange",
+        "mouthcover_black",
+        "mouthcover_blue",
+        "mouthcover_red",
+        "scarf_blue",
+        "scarf_brown",
+        "scarf_green",
+        "scarf_tan",
+        "yes"
+      ],
+      "humanoid_clothes_outerwear": [
+        "none",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "ballistic",
+        "light1",
+        "radar_technician",
+        "senatorial_vest",
+        "heavy_blue",
+        "heavy_green",
+        "jedi_robe_brown",
+        "jedi_robe_tan",
+        "shroud_black",
+        "shroud_brown",
+        "shroud_tan",
+        "sleeveless",
+        "vest1",
+        "vest2"
+      ]
+    },
+    "layers": [
+      {
+        "path": "iktotchi/{gender}/body/{value}",
+        "option": "body"
+      },
+      {
+        "path": "iktotchi/horns/{value}",
+        "option": "horn_color"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_underlayer/{value}",
+        "option": "humanoid_clothes_underlayer"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_top/{value}",
+        "option": "humanoid_clothes_top"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_bottom/{value}",
+        "option": "humanoid_clothes_bottom"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_belt/{value}",
+        "option": "humanoid_clothes_belt"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_boots/{value}",
+        "option": "humanoid_clothes_boots"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_gloves/{value}",
+        "option": "humanoid_clothes_gloves"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_accessories/{value}",
+        "option": "humanoid_clothes_accessories"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_outerwear/{value}",
+        "option": "humanoid_clothes_outerwear"
+      }
+    ]
+  },
+  "kyuzo": {
+    "model": "species/kyuzo",
+    "options": {
+      "body": [
+        "tan",
+        "green",
+        "maroon",
+        "olive",
+        "peach",
+        "pink"
+      ],
+      "eyes": [
+        "orange",
+        "lime",
+        "olive",
+        "red",
+        "yellow"
+      ],
+      "mouth_cover": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "none"
+      ],
+      "humanoid_clothes_underlayer": [
+        "none",
+        "body_glove",
+        "jumpsuit",
+        "radar_technician",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_top": [
+        "tatooine_civ1",
+        "the_gunslinger",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "kakashi_black",
+        "kakashi_dark_blue",
+        "kakashi_sleeveless_black",
+        "kakashi_sleeveless_dark_blue",
+        "kakashi_tan",
+        "shirt_black",
+        "shirt_brown",
+        "vest"
+      ],
+      "humanoid_clothes_bottom": [
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "cargo_brown",
+        "cargo_green"
+      ],
+      "humanoid_clothes_belt": [
+        "none",
+        "default",
+        "tatooine_civ1",
+        "jedi1",
+        "jedi2",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_boots": [
+        "none",
+        "default",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_scout_trooper"
+      ],
+      "humanoid_clothes_gloves": [
+        "none",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer"
+      ],
+      "humanoid_clothes_accessories": [
+        "none",
+        "the_marshall",
+        "goggles_black",
+        "goggles_green",
+        "goggles_orange",
+        "mouthcover_black",
+        "mouthcover_blue",
+        "mouthcover_red",
+        "scarf_blue",
+        "scarf_brown",
+        "scarf_green",
+        "scarf_tan",
+        "yes"
+      ],
+      "humanoid_clothes_outerwear": [
+        "none",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "ballistic",
+        "light1",
+        "radar_technician",
+        "senatorial_vest",
+        "heavy_blue",
+        "heavy_green",
+        "jedi_robe_brown",
+        "jedi_robe_tan",
+        "shroud_black",
+        "shroud_brown",
+        "shroud_tan",
+        "sleeveless",
+        "vest1",
+        "vest2"
+      ]
+    },
+    "layers": [
+      {
+        "path": "kyuzo/{gender}/body/{value}",
+        "option": "body"
+      },
+      {
+        "path": "kyuzo/eyes/{value}",
+        "option": "eyes"
+      },
+      {
+        "path": "kyuzo/mouth_cover/{value}",
+        "option": "mouth_cover"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_underlayer/{value}",
+        "option": "humanoid_clothes_underlayer"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_top/{value}",
+        "option": "humanoid_clothes_top"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_bottom/{value}",
+        "option": "humanoid_clothes_bottom"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_belt/{value}",
+        "option": "humanoid_clothes_belt"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_boots/{value}",
+        "option": "humanoid_clothes_boots"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_gloves/{value}",
+        "option": "humanoid_clothes_gloves"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_accessories/{value}",
+        "option": "humanoid_clothes_accessories"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_outerwear/{value}",
+        "option": "humanoid_clothes_outerwear"
+      }
+    ]
+  },
+  "mon_calamari": {
+    "model": "species/mon_calamari",
+    "options": {
+      "body": [
+        "f6d09a",
+        "d9e7f7",
+        "c9b83b",
+        "9e572d"
+      ],
+      "eyes": [
+        "yellow",
+        "blue",
+        "green",
+        "light_blue",
+        "lime",
+        "orange",
+        "pink",
+        "purple",
+        "red"
+      ],
+      "eye_shape": [
+        "narrow",
+        "open"
+      ],
+      "pattern": [
+        "none",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ],
+      "chin_markings": [
+        "none",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      "humanoid_clothes_underlayer": [
+        "none",
+        "body_glove",
+        "jumpsuit",
+        "radar_technician",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_top": [
+        "tatooine_civ1",
+        "the_gunslinger",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "kakashi_black",
+        "kakashi_dark_blue",
+        "kakashi_sleeveless_black",
+        "kakashi_sleeveless_dark_blue",
+        "kakashi_tan",
+        "shirt_black",
+        "shirt_brown",
+        "vest"
+      ],
+      "humanoid_clothes_bottom": [
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "cargo_brown",
+        "cargo_green"
+      ],
+      "humanoid_clothes_belt": [
+        "none",
+        "default",
+        "tatooine_civ1",
+        "jedi1",
+        "jedi2",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_pilot"
+      ],
+      "humanoid_clothes_boots": [
+        "none",
+        "default",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_scout_trooper"
+      ],
+      "humanoid_clothes_gloves": [
+        "none",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer"
+      ],
+      "humanoid_clothes_accessories": [
+        "none",
+        "the_marshall",
+        "goggles_black",
+        "goggles_green",
+        "goggles_orange",
+        "mouthcover_black",
+        "mouthcover_blue",
+        "mouthcover_red",
+        "scarf_blue",
+        "scarf_brown",
+        "scarf_green",
+        "scarf_tan",
+        "yes"
+      ],
+      "humanoid_clothes_outerwear": [
+        "none",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "ballistic",
+        "light1",
+        "radar_technician",
+        "senatorial_vest",
+        "heavy_blue",
+        "heavy_green",
+        "jedi_robe_brown",
+        "jedi_robe_tan",
+        "shroud_black",
+        "shroud_brown",
+        "shroud_tan",
+        "sleeveless",
+        "vest1",
+        "vest2"
+      ]
+    },
+    "layers": [
+      {
+        "path": "mon_calamari/{gender}/body/{value}",
+        "option": "body"
+      },
+      {
+        "path": "mon_calamari/pattern/{value}",
+        "option": "pattern",
+        "tint": "body"
+      },
+      {
+        "path": "mon_calamari/chin_markings/{value}",
+        "option": "chin_markings",
+        "tint": "body"
+      },
+      {
+        "path": "mon_calamari/eyes/{value}",
+        "option": "eyes"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_underlayer/{value}",
+        "option": "humanoid_clothes_underlayer"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_top/{value}",
+        "option": "humanoid_clothes_top"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_bottom/{value}",
+        "option": "humanoid_clothes_bottom"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_belt/{value}",
+        "option": "humanoid_clothes_belt"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_boots/{value}",
+        "option": "humanoid_clothes_boots"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_gloves/{value}",
+        "option": "humanoid_clothes_gloves"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_accessories/{value}",
+        "option": "humanoid_clothes_accessories"
+      },
+      {
+        "path": "humanoid/humanoid_clothes_outerwear/{value}",
+        "option": "humanoid_clothes_outerwear"
+      }
+    ]
+  },
+  "trandoshan": {
+    "model": "species/trandoshan",
+    "options": {
+      "body": [
+        "lime",
+        "blue",
+        "charcoal",
+        "forest_green",
+        "gray",
+        "green",
+        "indigo",
+        "maroon",
+        "orange",
+        "pink",
+        "swamp_green",
+        "turquoise",
+        "yellow_green"
+      ],
+      "eyes": [
+        "yellow",
+        "black",
+        "dark_red",
+        "orange",
+        "purple",
+        "red"
+      ],
+      "eye_clouding": [
+        "none",
+        "left",
+        "right",
+        "both"
+      ],
+      "mouth": [
+        "straight",
+        "smile",
+        "none"
+      ],
+      "head_shape": [
+        "1",
+        "2"
+      ],
+      "horns": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16"
+      ],
+      "humanoid_clothes_underlayer": [
+        "none",
+        "body_glove",
+        "jumpsuit",
+        "radar_technician",
+        "imperial_pilot",
+        "trandoshan_yellow_jumpsuit"
+      ],
+      "humanoid_clothes_top": [
+        "tatooine_civ1",
+        "the_gunslinger",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "kakashi_black",
+        "kakashi_dark_blue",
+        "kakashi_sleeveless_black",
+        "kakashi_sleeveless_dark_blue",
+        "kakashi_tan",
+        "shirt_black",
+        "shirt_brown",
+        "vest"
+      ],
+      "humanoid_clothes_bottom": [
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_director",
+        "imperial_officer_gray",
+        "imperial_officer_khaki",
+        "cargo_brown",
+        "cargo_green"
+      ],
+      "humanoid_clothes_belt": [
+        "none",
+        "default",
+        "tatooine_civ1",
+        "jedi1",
+        "jedi2",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_pilot",
+        "trandoshan_belt"
+      ],
+      "humanoid_clothes_boots": [
+        "none",
+        "default",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer",
+        "imperial_scout_trooper",
+        "trandoshan_ankle_band"
+      ],
+      "humanoid_clothes_gloves": [
+        "none",
+        "imperial_pilot1",
+        "imperial_pilot2",
+        "rebel_pilot",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "the_knight",
+        "the_gunslinger",
+        "the_marshall",
+        "imperial_officer"
+      ],
+      "humanoid_clothes_accessories": [
+        "none",
+        "the_marshall",
+        "goggles_black",
+        "goggles_green",
+        "goggles_orange",
+        "mouthcover_black",
+        "mouthcover_blue",
+        "mouthcover_red",
+        "scarf_blue",
+        "scarf_brown",
+        "scarf_green",
+        "scarf_tan",
+        "yes"
+      ],
+      "humanoid_clothes_outerwear": [
+        "none",
+        "tatooine_civ1",
+        "jedi1",
+        "smuggler1",
+        "smuggler2",
+        "smuggler3",
+        "the_knight",
+        "the_gunslinger",
+        "ballistic",
+        "light1",
+        "radar_technician",
+        "senatorial_vest",
+        "heavy_blue",
+        "heavy_green",
+        "jedi_robe_brown",
+        "jedi_robe_tan",
+        "shroud_black",
+        "shroud_brown",
+        "shroud_tan",
+        "sleeveless",
+        "vest1",
+        "vest2",
+        "trandoshan_ballistic_vest"
+      ]
+    },
+    "layers": [
+      {
+        "path": "trandoshan/{gender}/body/{value}",
+        "option": "body"
+      },
+      {
+        "path": "trandoshan/eyes/{value}",
+        "option": "eyes"
+      },
+      {
+        "path": "trandoshan/eye_clouding/{value}",
+        "option": "eye_clouding"
+      },
+      {
+        "path": "trandoshan/mouth/{value}",
         "option": "mouth"
       },
       {

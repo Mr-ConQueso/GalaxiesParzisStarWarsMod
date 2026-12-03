@@ -702,7 +702,7 @@ public final class LegacyGameTests
 	{
 		var level = test.getLevel();
 		var player = serverPlayer(test);
-		test.assertValueEqual(Species.PROFILES.size(), 16, "All playable master species loaded");
+		test.assertValueEqual(Species.PROFILES.size(), 22, "The legacy species and six archived species are loaded");
 		test.assertValueEqual(Species.appearance(player), Species.DEFAULT, "New players keep their Minecraft skin");
 		var look = new Species.Appearance("togruta", true, Map.of("body", "teal", "face", "5", "humanoid_eye_color", "80123456"));
 		SpeciesNetwork.select(player, player.getId(), look);
@@ -723,11 +723,35 @@ public final class LegacyGameTests
 		test.assertValueEqual(humanoidAppearance.appearance(), Species.create("human", false), "Humanoids start as human");
 		if (SpeciesItems.usesSwbbHumanoid())
 			SwbbHumanoidChecks.verify(test, humanoid, player);
+		var insurgent = Map.of("body", "orange", "eyes", "blue", "humanoid_clothes_underlayer", "mimbanese_insurgent",
+				"humanoid_clothes_boots", "mimbanese_insurgent", "humanoid_clothes_gloves", "mimbanese_insurgent");
+		var arcona = Map.of("body", "pine", "eyes", "pink", "eye_shape", "10",
+				"humanoid_clothes_accessories", "goggles_green");
+		var gotal = Map.of("fur", "chocolate", "skin", "tan", "horns", "2", "beard", "3", "humanoid_eye_color", "ff00ff");
+		var iktotchi = Map.of("body", "red", "horn_color", "4", "humanoid_clothes_outerwear", "jedi1");
+		var kyuzo = Map.of("body", "green", "eyes", "lime", "mouth_cover", "8",
+				"humanoid_clothes_underlayer", "jumpsuit");
+		var monCalamari = Map.of("body", "d9e7f7", "pattern", "7", "chin_markings", "3", "eyes", "red",
+				"eye_shape", "open", "humanoid_clothes_outerwear", "shroud_brown");
+		var trandoshan = Map.of("body", "indigo", "eyes", "purple", "eye_clouding", "left", "mouth", "smile",
+				"head_shape", "2", "horns", "16", "humanoid_clothes_underlayer", "trandoshan_yellow_jumpsuit",
+				"humanoid_clothes_outerwear", "trandoshan_ballistic_vest", "humanoid_clothes_belt", "trandoshan_belt",
+				"humanoid_clothes_boots", "trandoshan_ankle_band");
 		for (String species : Species.PROFILES.keySet())
 		{
 			for (boolean female : new boolean[] { false, true })
 			{
-				var appearance = Species.create(species, female);
+				var appearance = switch (species)
+				{
+					case "arcona" -> new Species.Appearance(species, female, arcona);
+					case "gotal" -> new Species.Appearance(species, female, gotal);
+					case "iktotchi" -> new Species.Appearance(species, female, iktotchi);
+					case "kyuzo" -> new Species.Appearance(species, female, kyuzo);
+					case "mimbanese" -> new Species.Appearance(species, female, insurgent);
+					case "mon_calamari" -> new Species.Appearance(species, female, monCalamari);
+					case "trandoshan" -> new Species.Appearance(species, female, trandoshan);
+					default -> Species.create(species, female);
+				};
 				SpeciesNetwork.select(player, humanoid.getId(), appearance);
 				test.assertValueEqual(humanoidAppearance.appearance(), appearance, "The wizard can select " + species);
 				var copy = SpeciesItems.HUMANOID.get().create(level);

@@ -169,7 +169,7 @@ public final class Species
 
 	public record Profile(String model, Map<String, List<String>> options, List<Layer> layers) {}
 
-	public record Layer(String path, String option, String tint) {}
+	public record Layer(String path, String option, String tint, Map<String, String> variants) {}
 
 	public record Appearance(String species, boolean female, Map<String, String> options)
 	{

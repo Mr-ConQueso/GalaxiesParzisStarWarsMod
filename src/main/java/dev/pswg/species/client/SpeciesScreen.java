@@ -27,10 +27,11 @@ final class SpeciesScreen extends Screen
 	private static final ResourceLocation BACKGROUND = Galaxies.id("textures/gui/character/background.png");
 	private static final ResourceLocation ICONS = Galaxies.id("textures/gui/character/icons.png");
 	private static final Map<String, Integer> PORTRAITS = Map.ofEntries(
-			Map.entry("aqualish", 8), Map.entry("bith", 12), Map.entry("chagrian", 9), Map.entry("chiss", 3),
+			Map.entry("aqualish", 8), Map.entry("arcona", 22), Map.entry("bith", 12), Map.entry("chagrian", 9), Map.entry("chiss", 3),
 			Map.entry("devaronian", 5), Map.entry("duros", 7), Map.entry("gotal", 18), Map.entry("gran", 20),
-			Map.entry("human", 2), Map.entry("jawa", 1), Map.entry("ongree", 19), Map.entry("pantoran", 4),
-			Map.entry("rodian", 11), Map.entry("togruta", 10), Map.entry("twilek", 6), Map.entry("wookiee", 13));
+			Map.entry("human", 2), Map.entry("iktotchi", 17), Map.entry("jawa", 1), Map.entry("kyuzo", 23), Map.entry("mimbanese", 21),
+			Map.entry("mon_calamari", 16), Map.entry("ongree", 19), Map.entry("pantoran", 4),
+			Map.entry("rodian", 11), Map.entry("togruta", 10), Map.entry("trandoshan", 14), Map.entry("twilek", 6), Map.entry("wookiee", 13));
 	private static final List<String> SPECIES = Species.PROFILES.keySet().stream().sorted().toList();
 	private static final int WIDTH = 427;
 	private static final int HEIGHT = 240;
@@ -503,9 +504,23 @@ final class SpeciesScreen extends Screen
 					label = optionLabel(option, entry);
 					indent = 7;
 				}
-				var lines = font.split(label, speciesList ? 60 : width);
-				if (!lines.isEmpty())
-					graphics.drawString(font, lines.getFirst(), x + indent, row + 6, highlighted ? WHITE : DARK, false);
+				int color = highlighted ? WHITE : DARK;
+				if (speciesList)
+				{
+					float labelScale = Math.min(1F, (width - indent) / (float)Math.max(1, font.width(label)));
+					var pose = graphics.pose();
+					pose.pushPose();
+					pose.translate(x + indent, row + 6 + (1 - labelScale) * font.lineHeight / 2, 0);
+					pose.scale(labelScale, labelScale, 1);
+					graphics.drawString(font, label, 0, 0, color, false);
+					pose.popPose();
+				}
+				else
+				{
+					var lines = font.split(label, width);
+					if (!lines.isEmpty())
+						graphics.drawString(font, lines.getFirst(), x + indent, row + 6, color, false);
+				}
 			}
 			graphics.disableScissor();
 

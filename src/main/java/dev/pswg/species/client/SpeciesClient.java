@@ -11,6 +11,7 @@ import dev.pswg.species.SpeciesNetwork;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -36,6 +37,7 @@ public final class SpeciesClient
 	private static final KeyMapping KEY = new KeyMapping("key.pswg.species_select", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.pswg.keybinds");
 	private static final LinkedHashMap<Appearance, ResourceLocation> SKINS = new LinkedHashMap<>(32, 0.75F, true);
 	private static final Map<ResourceLocation, PlayerModel<AbstractClientPlayer>> MODELS = new HashMap<>();
+	private static final int[] ARCONA_BROW_ROWS = { 8, 10, 11, 12, 13 };
 	private static LivingEntity previewActor;
 	private static Appearance preview;
 
@@ -138,14 +140,10 @@ public final class SpeciesClient
 			model.body.getChild("chest").visible = appearance.female() && actor.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
 		if (head.hasChild("hair"))
 			head.getChild("hair").visible = !dev.pswg.rendering.g3d.G3dWornArmor.hidesSkinOverlay(actor.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
-		if (appearance.profile().options().containsKey("horns"))
-			for (int i = 1; i <= 6; i++)
-				if (head.hasChild("horns" + i))
-					head.getChild("horns" + i).visible = appearance.value("horns").equals(Integer.toString(i));
-		if (appearance.profile().options().containsKey("beard"))
-			for (int i = 1; i <= 7; i++)
-				if (head.hasChild("beard" + i))
-					head.getChild("beard" + i).visible = appearance.value("beard").equals(Integer.toString(i));
+		selectHeadPart(head, appearance, "horns");
+		selectHeadPart(head, appearance, "beard");
+		selectHeadPart(head, appearance, "head_shape");
+		selectHeadPart(head, appearance, "eye_shape");
 		if (head.hasChild("TailBaseL") && head.hasChild("TailBaseR"))
 		{
 			float angle = pitch * Mth.DEG_TO_RAD;
@@ -161,6 +159,20 @@ public final class SpeciesClient
 				bottom.xRot = (-3.15F * fourth + 2.57F * squared - 23.03F * angle - 2.93F) * Mth.DEG_TO_RAD;
 				base.zRot = (side.equals("L") ? Math.max(0, y) : Math.min(0, y)) * (2 / 9F) + y / 9F;
 			}
+		}
+	}
+
+	private static void selectHeadPart(ModelPart head, Appearance appearance, String option)
+	{
+		var variants = appearance.profile().options().get(option);
+		if (variants == null)
+			return;
+		String selected = appearance.value(option);
+		for (String variant : variants)
+		{
+			String name = option + variant;
+			if (head.hasChild(name))
+				head.getChild(name).visible = variant.equals(selected);
 		}
 	}
 
@@ -186,7 +198,8 @@ public final class SpeciesClient
 					if (("humanoid_clothes_top".equals(layer.option()) || "humanoid_clothes_bottom".equals(layer.option()))
 							&& !selected.value("humanoid_clothes_underlayer").equals("none"))
 						continue;
-					String path = layer.path().replace("{gender}", selected.gender()).replace("{value}", value);
+					String template = layer.variants() == null ? layer.path() : layer.variants().getOrDefault(value, layer.path());
+					String path = template.replace("{gender}", selected.gender()).replace("{value}", value);
 					var id = Galaxies.id("textures/species/" + path + ".png");
 					String valueTint = layer.tint() == null ? "ffffff" : selected.value(layer.tint());
 					int tint = Integer.parseUnsignedInt(valueTint, 16);
@@ -207,6 +220,8 @@ public final class SpeciesClient
 							}
 					}
 				}
+				if (selected.species().equals("arcona"))
+					fitArconaHeadwear(skin);
 				return minecraft.getTextureManager().register("pswg_species", new DynamicTexture(skin));
 			}
 			catch (IOException | RuntimeException e)
@@ -216,5 +231,22 @@ public final class SpeciesClient
 				return null;
 			}
 		});
+	}
+
+	private static void fitArconaHeadwear(NativeImage skin)
+	{
+		// Split the shared cube unwrap at the brow so goggles reach the eyes and collars follow the jaw.
+		skin.fillRect(64, 0, 32, 64, 0);
+		for (int layer = 0; layer < 2; layer++)
+		{
+			// Each layer gets a brow tile and a jaw tile. Their adjoining caps stay transparent.
+			int sourceX = layer * 32;
+			int tileY = layer * 32;
+			skin.copyRect(skin, sourceX + 8, 0, 72, tileY, 8, 8, false, false);
+			for (int row = 0; row < ARCONA_BROW_ROWS.length; row++)
+				skin.copyRect(skin, sourceX, ARCONA_BROW_ROWS[row], 64, tileY + 8 + row, 32, 1, false, false);
+			skin.copyRect(skin, sourceX + 16, 0, 80, tileY + 16, 8, 8, false, false);
+			skin.copyRect(skin, sourceX, 14, 64, tileY + 24, 32, 2, false, false);
+		}
 	}
 }
