@@ -3,6 +3,7 @@ package dev.pswg.species.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.rendering.nem.NemModels;
 import dev.pswg.species.Species;
 import dev.pswg.species.Species.Appearance;
@@ -14,6 +15,8 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +24,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -69,6 +73,19 @@ public final class SpeciesClient
 				SKINS.clear();
 				MODELS.clear();
 			});
+		}
+	}
+
+	@SubscribeEvent
+	public static void login(ClientPlayerNetworkEvent.LoggingIn event)
+	{
+		var tip = GalaxiesConfig.SHOW_CHARACTER_CUSTOMIZE_TIP;
+		if (tip.isTrue())
+		{
+			event.getPlayer().displayClientMessage(Component.translatable("msg.pswg.tip.customize_character",
+					KEY.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.GOLD)), false);
+			tip.set(false);
+			tip.save();
 		}
 	}
 

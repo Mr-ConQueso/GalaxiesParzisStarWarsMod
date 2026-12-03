@@ -3,6 +3,7 @@ package dev.pswg.blasters.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.blasters.BlasterDefinition;
 import dev.pswg.blasters.BlasterItem;
 import dev.pswg.blasters.Blasters;
@@ -40,6 +41,7 @@ public final class BlasterSight
 	private static final ResourceLocation SNIPER = Galaxies.id("textures/gui/overlay/sniper.png");
 	private static final int SCOPE_TEXTURE_SIZE = 256;
 	private static ItemStack aimedStack = ItemStack.EMPTY;
+	private static int recoilTick = Integer.MIN_VALUE;
 	private static float previousProgress;
 	private static float progress;
 	private static float previousLegacyFovScale = 1F;
@@ -58,6 +60,15 @@ public final class BlasterSight
 	@SubscribeEvent
 	public static void tick(ClientTickEvent.Post event)
 	{
+		var client = Minecraft.getInstance();
+		var local = client.player;
+		if (GalaxiesConfig.FORCE_FIRST_PERSON_ADS.isTrue() && local != null && client.getCameraEntity() == local
+				&& !client.options.getCameraType().isFirstPerson())
+		{
+			var held = local.getItemInHand(BlasterItem.firingHand(local));
+			if (BlasterItem.isBlaster(held) && BlasterItem.state(held).isAiming())
+				client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+		}
 		var player = firstPersonPlayer();
 		var stack = player == null ? ItemStack.EMPTY : player.getItemInHand(BlasterItem.firingHand(player));
 		if (!sameBlaster(stack, aimedStack))
@@ -80,8 +91,28 @@ public final class BlasterSight
 	public static void logout(ClientPlayerNetworkEvent.LoggingOut event)
 	{
 		aimedStack = ItemStack.EMPTY;
+		recoilTick = Integer.MIN_VALUE;
 		previousProgress = progress = 0;
 		previousLegacyFovScale = legacyFovScale = 1F;
+	}
+
+	public static void shake(int tick)
+	{
+		recoilTick = tick;
+	}
+
+	@SubscribeEvent
+	public static void shakeCamera(ViewportEvent.ComputeCameraAngles event)
+	{
+		var player = Minecraft.getInstance().player;
+		if (!GalaxiesConfig.ENABLE_SCREEN_SHAKE.isTrue() || player == null || event.getCamera().getEntity() != player
+				|| recoilTick == Integer.MIN_VALUE)
+			return;
+		float remaining = Math.max(0F, (8 - (player.tickCount - recoilTick) - (float) event.getPartialTick()) / 6F);
+		float impulse = remaining * remaining * remaining;
+		float side = player.getMainArm() == HumanoidArm.LEFT ? 1 : -1;
+		event.setYaw(event.getYaw() + 0.1F * side * impulse);
+		event.setRoll(event.getRoll() - 0.4F * impulse);
 	}
 
 	@SubscribeEvent

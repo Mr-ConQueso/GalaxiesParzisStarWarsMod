@@ -204,7 +204,7 @@ public class ChargeClusterBlock extends WaterloggableBlock
 		{
 			case THERMAL -> count + 4;
 			case FRAGMENTATION, IMPACT, INFERNO -> count / 2 + 2;
-			case CRYOBAN -> count + 3;
+			case CRYOBAN -> variant.basePower() + count - 1;
 			default -> count;
 		};
 		var charge = GadgetCharge.create(variant, level, Vec3.atBottomCenterOf(pos), owner);

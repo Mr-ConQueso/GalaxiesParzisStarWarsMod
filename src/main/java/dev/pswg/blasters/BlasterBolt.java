@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -246,8 +247,12 @@ public final class BlasterBolt extends Projectile implements IEntityWithComplexS
 			scaled *= (float) (falloff == 0 ? 1 - fraction : 1 - Math.pow(fraction, falloff / fraction));
 		}
 		var target = hit.getEntity();
-		if (GalaxiesConfig.ALLOW_BLASTER_NONLIVING_DAMAGE.isTrue()
-				|| (target instanceof LivingEntity && !(target instanceof ArmorStand)))
+		if (target instanceof ArmorStand)
+		{
+			if (GalaxiesConfig.ALLOW_BLASTER_NONLIVING_DAMAGE.isTrue())
+				target.hurt(damageSources().source(DamageTypes.ARROW, this, getOwner()), scaled);
+		}
+		else if (target instanceof LivingEntity || GalaxiesConfig.ALLOW_BLASTER_NONLIVING_DAMAGE.isTrue())
 			target.hurt(damageSources().thrown(this, getOwner()), scaled);
 	}
 

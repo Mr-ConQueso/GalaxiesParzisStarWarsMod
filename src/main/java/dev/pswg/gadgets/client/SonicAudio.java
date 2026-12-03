@@ -1,5 +1,6 @@
 package dev.pswg.gadgets.client;
 
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.gadgets.Demolitions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -8,11 +9,9 @@ import net.minecraft.util.Mth;
 
 public final class SonicAudio
 {
-	private static final int MUFFLE_TICKS = 50;
-	private static final int FADE_TICKS = 10;
 	private static ClientLevel blastLevel;
 	private static int ticksRemaining;
-	private static int dampening;
+	private static float dampening;
 
 	public static void start()
 	{
@@ -20,24 +19,26 @@ public final class SonicAudio
 		if (blastLevel != level)
 			dampening = 0;
 		blastLevel = level;
-		ticksRemaining = MUFFLE_TICKS;
+		ticksRemaining = GalaxiesConfig.SONIC_MUFFLE_TICKS.getAsInt();
 	}
 
 	public static boolean tick()
 	{
-		int previous = dampening;
+		float previous = dampening;
+		float fade = 1F / GalaxiesConfig.SONIC_MUFFLE_FADE_TICKS.getAsInt();
 		if (blastLevel == null || blastLevel != Minecraft.getInstance().level)
 		{
 			blastLevel = null;
-			ticksRemaining = dampening = 0;
+			ticksRemaining = 0;
+			dampening = 0;
 		}
 		else if (ticksRemaining > 0)
 		{
 			ticksRemaining--;
-			dampening = Math.min(dampening + 1, FADE_TICKS);
+			dampening = Math.min(dampening + fade, 1F);
 		}
 		else if (dampening > 0)
-			dampening--;
+			dampening = Math.max(dampening - fade, 0F);
 
 		if (ticksRemaining == 0 && dampening == 0)
 			blastLevel = null;
@@ -49,7 +50,7 @@ public final class SonicAudio
 		if (dampening == 0 || Demolitions.SONIC_BLAST_ID.equals(sound.getLocation()))
 			return 1F;
 		// Keep channels alive so loops and music recover at the original volume.
-		return Mth.lerp((float) dampening / FADE_TICKS, 1F, 0.01F);
+		return Mth.lerp(dampening, 1F, GalaxiesConfig.SONIC_MUFFLE_VOLUME.get().floatValue());
 	}
 
 	private SonicAudio() {}

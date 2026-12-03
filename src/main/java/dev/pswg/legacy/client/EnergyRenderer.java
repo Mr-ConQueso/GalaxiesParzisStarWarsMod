@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.util.worldgen.noise.OpenSimplexNoise;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -37,6 +38,28 @@ public final class EnergyRenderer
 		float bottom = radius * 0.018F;
 		float top = taper ? radius * 0.012F : bottom;
 		float[] hsv = java.awt.Color.RGBtoHSB(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, null);
+		boolean shaders = GalaxiesConfig.IMPROVED_SHADER_ENERGY.isTrue() && IrisShaders.active();
+		int firstLayer = shaders ? GalaxiesConfig.ENERGY_MIN_GLOW_LAYER.getAsInt() : 0;
+		int lastLayer = shaders ? Math.max(firstLayer, GalaxiesConfig.ENERGY_MAX_GLOW_LAYER.getAsInt()) : 14;
+		double gradientStart = shaders ? firstLayer * (0.018 / 0.0028) + GalaxiesConfig.ENERGY_GRADIENT_OFFSET.getAsDouble() : 0;
+		float thicknessScale = shaders ? GalaxiesConfig.ENERGY_LAYER_THICKNESS_SCALAR.get().floatValue() : 1F;
+		if (firstLayer == 0)
+			beamCore(out, pose.last(), length, bottom, top, hsv[1], unstable);
+		for (int layer = Math.max(1, firstLayer); layer <= lastLayer; layer++)
+		{
+			double progress = firstLayer == lastLayer ? 0 : (double) (layer - firstLayer) / (lastLayer - firstLayer);
+			double x = Mth.lerp(progress, Mth.clamp(gradientStart, 0, 60), 60);
+			float hue = unstable ? (float) DISTORTION.sample(0, (System.currentTimeMillis() - layer * 10) / 200.0) * 0.02F : 0;
+			int color = glow(hsv, x, hue);
+			if ((color >>> 24) < 16)
+				continue;
+			float thickness = radius * layer * 0.0028F * thicknessScale;
+			box(out, pose.last(), -thickness, length + thickness, bottom + thickness, top + thickness, 0, color, true);
+		}
+	}
+
+	private static void beamCore(VertexConsumer out, PoseStack.Pose pose, float length, float bottom, float top, float saturation, boolean unstable)
+	{
 		double time = (System.currentTimeMillis() % Integer.MAX_VALUE) / 4.0;
 		int segments = unstable ? 35 : 1;
 		for (int i = 0; i < segments; i++)
@@ -45,20 +68,10 @@ public final class EnergyRenderer
 			float b = (float) (i + 1) / segments;
 			float lowNoise = unstable ? (float) DISTORTION.sample(time, 5 * a * length) * 0.005F : 0;
 			float highNoise = unstable ? (float) DISTORTION.sample(time, 5 * b * length) * 0.005F : 0;
-			float saturation = unstable ? 0.07F * (1 - (float) DISTORTION.sample(time, 3 * a * length)) * hsv[1] : 0;
-			int color = 0xff000000 | Mth.hsvToRgb(0, saturation, 1);
-			box(out, pose.last(), a * length, b * length, Mth.lerp(a, bottom, top) + lowNoise,
+			float coreSaturation = unstable ? 0.07F * (1 - (float) DISTORTION.sample(time, 3 * a * length)) * saturation : 0;
+			int color = 0xff000000 | Mth.hsvToRgb(0, coreSaturation, 1);
+			box(out, pose, a * length, b * length, Mth.lerp(a, bottom, top) + lowNoise,
 					Mth.lerp(b, bottom, top) + highNoise, 0, color, false);
-		}
-		for (int layer = 1; layer <= 14; layer++)
-		{
-			double x = layer * (60.0 / 14);
-			float hue = unstable ? (float) DISTORTION.sample(0, (System.currentTimeMillis() - layer * 10) / 200.0) * 0.02F : 0;
-			int color = glow(hsv, x, hue);
-			if ((color >>> 24) < 16)
-				continue;
-			float thickness = radius * layer * 0.0028F;
-			box(out, pose.last(), -thickness, length + thickness, bottom + thickness, top + thickness, 0, color, true);
 		}
 	}
 

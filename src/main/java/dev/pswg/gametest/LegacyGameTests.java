@@ -3,6 +3,7 @@ package dev.pswg.gametest;
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.JsonOps;
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.blasters.BlasterBolt;
 import dev.pswg.blasters.BlasterDefinition;
 import dev.pswg.blasters.BlasterItem;
@@ -60,6 +61,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -142,6 +144,76 @@ public final class LegacyGameTests
 				"The Worrt egg also spawns and consumes one item");
 		test.assertValueEqual(level.getEntitiesOfClass(Worrt.class, bounds).size(), 1, "The egg spawns one Worrt");
 		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void vehiclePermissionGatesBoarding(GameTestHelper test)
+	{
+		var permission = GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.getAsInt();
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var ship = Vehicles.type(Vehicles.Kind.X_WING).create(test.getLevel());
+		ship.setPos(Vec3.atBottomCenterOf(test.absolutePos(new BlockPos(2, 1, 2))));
+		try
+		{
+			GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.set(2);
+			ship.interact(player, InteractionHand.MAIN_HAND);
+			test.assertTrue(player.getVehicle() == null, "A non-operator cannot board when the server requires operator permissions");
+			GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.set(0);
+			ship.interact(player, InteractionHand.MAIN_HAND);
+			test.assertTrue(player.getVehicle() == ship, "Level zero permits the same player to board");
+		}
+		finally
+		{
+			player.stopRiding();
+			ship.discard();
+			GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.set(permission);
+		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void blasterDamageRespectsServerOptions(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var shooter = serverPlayer(test);
+		var glass = new BlockPos(3, 2, 2);
+		var start = Vec3.atCenterOf(test.absolutePos(glass)).add(-2, 0, 0);
+		boolean destruction = GalaxiesConfig.ALLOW_DESTRUCTION.isTrue();
+		boolean nonliving = GalaxiesConfig.ALLOW_BLASTER_NONLIVING_DAMAGE.isTrue();
+		try
+		{
+			test.setBlock(glass, Blocks.GLASS);
+			GalaxiesConfig.ALLOW_DESTRUCTION.set(false);
+			hitWithLegacyBolt(level, shooter, start);
+			test.assertBlockPresent(Blocks.GLASS, glass);
+			GalaxiesConfig.ALLOW_DESTRUCTION.set(true);
+			hitWithLegacyBolt(level, shooter, start);
+			test.assertBlockPresent(Blocks.AIR, glass);
+
+			var stand = test.spawn(EntityType.ARMOR_STAND, glass.below());
+			GalaxiesConfig.ALLOW_BLASTER_NONLIVING_DAMAGE.set(false);
+			hitWithLegacyBolt(level, shooter, start);
+			test.assertTrue(stand.isAlive(), "The bolt leaves the armor stand intact when nonliving damage is disabled");
+			GalaxiesConfig.ALLOW_BLASTER_NONLIVING_DAMAGE.set(true);
+			hitWithLegacyBolt(level, shooter, start);
+			test.assertTrue(!stand.isAlive(), "The bolt can break the armor stand when nonliving damage is enabled");
+		}
+		finally
+		{
+			GalaxiesConfig.ALLOW_DESTRUCTION.set(destruction);
+			GalaxiesConfig.ALLOW_BLASTER_NONLIVING_DAMAGE.set(nonliving);
+		}
+		test.succeed();
+	}
+
+	private static void hitWithLegacyBolt(net.minecraft.server.level.ServerLevel level, ServerPlayer shooter, Vec3 start)
+	{
+		var bolt = Blasters.BOLT.get().create(level);
+		bolt.launchFrom(shooter, start, new Vec3(1, 0, 0), 8F, 10, true);
+		var data = bolt.saveWithoutId(new CompoundTag());
+		data.putFloat("Falloff", 5F);
+		bolt.load(data);
+		bolt.tick();
 	}
 
 	@GameTest(template = "port_test_empty")
@@ -627,6 +699,8 @@ public final class LegacyGameTests
 		test.assertTrue(worrt.getDeltaMovement().y > 0.3, "Worrt uses the released speed-dependent hop");
 		var start = droid.position();
 		var target = test.absolutePos(new BlockPos(6, 1, 6));
+		// Keep the random stroll goal from replacing this test's scripted route.
+		droid.removeAllGoals(goal -> goal instanceof WaterAvoidingRandomStrollGoal);
 		droid.setOnGround(true);
 		test.assertTrue(droid.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.2),
 				"The droid finds a route");

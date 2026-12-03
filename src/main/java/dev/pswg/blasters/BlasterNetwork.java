@@ -63,6 +63,7 @@ public final class BlasterNetwork
 			var player = context.player();
 			player.setXRot(Mth.clamp(player.getXRot() + payload.vertical(), -90F, 90F));
 			player.setYRot(player.getYRot() + payload.horizontal());
+			dev.pswg.blasters.client.BlasterSight.shake(player.tickCount);
 		});
 	}
 

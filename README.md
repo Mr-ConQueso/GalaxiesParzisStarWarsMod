@@ -14,6 +14,17 @@ Find the Bacta Bomb in PSWG Gear. Use throws it with a 2.5-second fuse. For 10 s
 
 Find the 15 archived blasters in the PSWG Blasters tab. J reloads them in survival, and pressing the trigger with an empty magazine also starts a reload. Ammo types and reload times are listed in the [blaster profiles](ASSET_COLLECTION.md#blasters).
 
+## Configuration
+
+NeoForge generates these TOML files with defaults and comments. The client file appears on client startup. The server file appears when starting a dedicated server or opening a single-player world. A copy of `pswg-server.toml` in a world's `serverconfig/` folder overrides the instance-wide settings for that world.
+
+| File | Settings |
+| --- | --- |
+| `config/pswg-client.toml` | Flight mouse mode, chase camera, blaster screen shake and first-person aiming, Iris energy rendering and lightsaber brightness, the one-time character tip, the update check, Electrobinocular zoom steps, and Sonic Imploder audio |
+| `config/pswg-server.toml` | Vehicle permission level and hull collisions, blaster damage to nonliving targets, weapon block destruction, Sonic Imploder blast and range, Bacta Bomb healing, CryoBan freezing, and plate capacity |
+
+Set `allowDestruction = false` under `[server]` to protect blocks from weapon effects while keeping entity damage. The server uses the configured gameplay values in both single-player and multiplayer. Blaster profiles and workstation recipes are configured through datapacks. The update check uses the NeoForge fork's GitHub releases and takes effect on client restart. Fabric's crash-report uploader was disabled under Forge and is absent from the port.
+
 ## Development
 
 Use Java 21 and the included Gradle wrapper.

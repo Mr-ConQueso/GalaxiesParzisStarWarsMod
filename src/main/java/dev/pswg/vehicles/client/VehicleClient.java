@@ -3,6 +3,7 @@ package dev.pswg.vehicles.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.rendering.p3d.P3dRenderer;
 import dev.pswg.rendering.p3d.P3dResources;
 import dev.pswg.vehicles.Ship;
@@ -21,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -48,6 +50,10 @@ public final class VehicleClient
 			.map(livery -> RenderType.entityTranslucent(texture(Vehicles.Kind.A_WING, livery))).toList();
 	private static float yaw;
 	private static float pitch;
+	private static Ship cameraShip;
+	private static boolean cameraFront;
+	private static Vec3 previousChaseOffset = Vec3.ZERO;
+	private static Vec3 chaseOffset = Vec3.ZERO;
 	private static final Map<Ship, EngineSound> ENGINES = new HashMap<>();
 
 	private VehicleClient() {}
@@ -125,11 +131,12 @@ public final class VehicleClient
 				if (options.keyRight.isDown()) bits |= VehicleNetwork.RIGHT;
 				if (options.keyLeft.isDown()) bits |= VehicleNetwork.LEFT;
 				if (options.keyAttack.isDown()) bits |= VehicleNetwork.FIRE;
-				if (ROLL.isDown()) bits |= VehicleNetwork.ROLL;
+				if (ROLL.isDown() != GalaxiesConfig.SHIP_ROLL_PRIORITY.isTrue()) bits |= VehicleNetwork.ROLL;
 			}
 			PacketDistributor.sendToServer(new VehicleNetwork.Control(ship.getId(), bits, yaw, pitch));
 		}
 		yaw = pitch = 0;
+		tickChaseCamera(client);
 		ENGINES.values().removeIf(EngineSound::isStopped);
 		if (client.level != null && player != null)
 			for (var entity : client.level.entitiesForRendering())
@@ -140,6 +147,41 @@ public final class VehicleClient
 					ENGINES.put(ship, sound);
 					client.getSoundManager().play(sound);
 				}
+	}
+
+	private static void tickChaseCamera(Minecraft client)
+	{
+		var perspective = client.options.getCameraType();
+		if (perspective.isFirstPerson() || client.getCameraEntity() == null
+				|| !(client.getCameraEntity().getVehicle() instanceof Ship ship) || !ship.kind().flying())
+		{
+			cameraShip = null;
+			return;
+		}
+		boolean front = perspective.isMirrored();
+		var target = chaseTarget(ship, front, 1F);
+		if (ship != cameraShip || front != cameraFront)
+			previousChaseOffset = chaseOffset = target;
+		else
+		{
+			previousChaseOffset = chaseOffset;
+			chaseOffset = chaseOffset.lerp(target, GalaxiesConfig.SHIP_CAMERA_STIFFNESS.getAsDouble());
+		}
+		cameraShip = ship;
+		cameraFront = front;
+	}
+
+	public static Vec3 chaseOffset(Ship ship, boolean front, float partial)
+	{
+		return ship == cameraShip && front == cameraFront ? previousChaseOffset.lerp(chaseOffset, partial)
+				: chaseTarget(ship, front, partial);
+	}
+
+	private static Vec3 chaseTarget(Ship ship, boolean front, float partial)
+	{
+		float distance = (float) (9 * GalaxiesConfig.SHIP_CAMERA_BASE_DISTANCE.getAsDouble()
+				+ 3 * ship.throttle() * GalaxiesConfig.SHIP_CAMERA_SPEED_DISTANCE.getAsDouble());
+		return new Vec3(ship.orientation(partial).transform(new Vector3f(0, 0, front ? -distance : distance)));
 	}
 
 	public static View view(Ship ship, float partial)

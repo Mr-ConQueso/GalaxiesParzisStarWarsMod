@@ -1,5 +1,6 @@
 package dev.pswg;
 
+import dev.pswg.plate.PlateMeal;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -116,7 +117,7 @@ public final class GalaxiesConfig
 			.defineInRange("cryoban.slownessTicks", 100, 0, 1200);
 	public static final ModConfigSpec.IntValue PLATE_CAPACITY = SERVER
 			.comment("Maximum occupancy when adding food to a plate. Existing servings can still be removed and eaten.")
-			.defineInRange("plates.capacity", 15, 1, 15);
+			.defineInRange("plates.capacity", PlateMeal.CAPACITY, 1, PlateMeal.CAPACITY);
 
 	private static final ModConfigSpec CLIENT_SPEC = CLIENT.build();
 	private static final ModConfigSpec SERVER_SPEC = SERVER.build();

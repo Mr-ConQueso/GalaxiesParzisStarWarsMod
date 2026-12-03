@@ -196,10 +196,15 @@ public final class Demolitions
 	public enum Variant
 	{
 		THERMAL(150, 5F), FRAGMENTATION(50, 4F), SMOKE(80, 0F), IMPACT(250, 1.5F), NERVE(60, 0F),
-		INFERNO(80, 4F), CRYOBAN(60, 4F), PRESSURE(50, 2F), TRIPWIRE(60, 2.5F), SONIC(50, 2F), BACTA(50, 0F);
+		INFERNO(80, 4F), CRYOBAN, PRESSURE(50, 2F), TRIPWIRE(60, 2.5F), SONIC, BACTA;
 
 		private final int delay;
 		private final float power;
+
+		Variant()
+		{
+			this(0, 0F);
+		}
 
 		Variant(int delay, float power)
 		{

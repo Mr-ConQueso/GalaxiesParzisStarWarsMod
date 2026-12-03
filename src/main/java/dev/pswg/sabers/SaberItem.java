@@ -1,6 +1,7 @@
 package dev.pswg.sabers;
 
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 
 import java.util.List;
 
@@ -48,6 +50,20 @@ public final class SaberItem extends Item
 	public static Sabers.BladeState state(ItemStack stack)
 	{
 		return stack.getOrDefault(Sabers.BLADE.get(), new Sabers.BladeState(0x6CFF00, false, false, -8));
+	}
+
+	// Iris adds IrisItemLightProvider to Item when installed.
+	public int getLightEmission(Player player, ItemStack stack)
+	{
+		var blade = state(stack);
+		float extent = player == null ? (blade.active() ? 1F : 0F) : blade.extension(player.level().getGameTime(), 1F);
+		return (int) Math.ceil(GalaxiesConfig.LIGHTSABER_SHADER_BRIGHTNESS.getAsInt() * extent);
+	}
+
+	public Vector3f getLightColor(Player player, ItemStack stack)
+	{
+		int rgb = state(stack).color();
+		return new Vector3f((rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F);
 	}
 
 	public static boolean blocks(LivingEntity entity)

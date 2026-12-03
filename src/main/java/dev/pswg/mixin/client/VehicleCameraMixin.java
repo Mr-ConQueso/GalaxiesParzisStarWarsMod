@@ -4,8 +4,10 @@ import dev.pswg.vehicles.Ship;
 import dev.pswg.vehicles.Vehicles;
 import dev.pswg.vehicles.client.VehicleClient;
 import net.minecraft.client.Camera;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +22,7 @@ public abstract class VehicleCameraMixin
 	@Shadow protected abstract void setRotation(float yaw, float pitch, float roll);
 	@Shadow protected abstract void setPosition(double x, double y, double z);
 	@Shadow protected abstract void move(float back, float up, float side);
-	@Shadow private float getMaxZoom(float distance) { throw new AssertionError(); }
+	@Shadow public abstract Vec3 getPosition();
 
 	@Inject(method = "setup", at = @At("TAIL"))
 	private void pswg$camera(BlockGetter level, Entity entity, boolean detached, boolean front, float partial, CallbackInfo ci)
@@ -42,7 +44,18 @@ public abstract class VehicleCameraMixin
 		if (detached)
 		{
 			move(0, 1.5F, 0);
-			move(-getMaxZoom(9), 0, 0);
+			var start = getPosition();
+			var offset = VehicleClient.chaseOffset(ship, front, partial);
+			double clearance = 1;
+			for (int i = 0; i < 8; i++)
+			{
+				var corner = start.add((i & 1) == 0 ? -0.1 : 0.1, (i & 2) == 0 ? -0.1 : 0.1, (i & 4) == 0 ? -0.1 : 0.1);
+				var hit = level.clip(new ClipContext(corner, corner.add(offset), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity));
+				if (hit.getType() != HitResult.Type.MISS && offset.lengthSqr() > 0)
+					clearance = Math.min(clearance, hit.getLocation().distanceTo(corner) / offset.length());
+			}
+			var end = start.add(offset.scale(clearance));
+			setPosition(end.x, end.y, end.z);
 		}
 	}
 }

@@ -78,7 +78,8 @@ public final class GrenadeItem extends Item implements ProjectileItem
 			if (count > 0)
 			{
 				var grenade = GadgetCharge.create(variant, server, player.position().add(0, 1, 0), player);
-				grenade.setPower(count * 2F);
+				if (variant != Demolitions.Variant.SONIC)
+					grenade.setPower(count * 2F);
 				grenade.arm(0);
 				if (server.addFreshEntity(grenade))
 				{

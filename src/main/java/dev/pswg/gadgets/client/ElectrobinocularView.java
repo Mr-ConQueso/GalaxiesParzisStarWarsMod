@@ -2,6 +2,7 @@ package dev.pswg.gadgets.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.container.DecorativeContent;
 import dev.pswg.vehicles.Ship;
 import net.minecraft.client.DeltaTracker;
@@ -20,16 +21,16 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+import java.util.List;
+
 @EventBusSubscriber(modid = Galaxies.MODID, value = Dist.CLIENT)
 public final class ElectrobinocularView
 {
 	private static final int TEXTURE_WIDTH = 640;
 	private static final int TEXTURE_HEIGHT = 320;
 	private static final int BLACK = 0xFF000000;
-	private static final int[] MAGNIFICATIONS = { 2, 3, 4, 6, 8, 10 };
-	private static final int DEFAULT_STEP = 2;
 	private static final ResourceLocation OVERLAY = Galaxies.id("textures/gui/overlay/electrobinoculars.png");
-	private static int zoomStep = DEFAULT_STEP;
+	private static int zoomStep = -1;
 	private static float previousScale = 1F;
 	private static float scale = 1F;
 
@@ -58,12 +59,12 @@ public final class ElectrobinocularView
 	{
 		if (!viewing())
 		{
-			zoomStep = DEFAULT_STEP;
+			zoomStep = -1;
 			previousScale = scale = 1F;
 			return;
 		}
 		previousScale = scale;
-		scale = Mth.lerp(0.5F, scale, 1F / MAGNIFICATIONS[zoomStep]);
+		scale = Mth.lerp(0.5F, scale, 1F / magnification());
 	}
 
 	@SubscribeEvent
@@ -74,10 +75,29 @@ public final class ElectrobinocularView
 		double delta = event.getScrollDeltaY();
 		if (delta != 0)
 		{
-			int steps = (int) Math.round(Mth.clamp(delta, -MAGNIFICATIONS.length, MAGNIFICATIONS.length));
-			zoomStep = Mth.clamp(zoomStep + (steps == 0 ? (int) Math.signum(delta) : steps), 0, MAGNIFICATIONS.length - 1);
+			var magnifications = GalaxiesConfig.BINOCULAR_MAGNIFICATIONS.get();
+			int steps = (int) Math.round(Mth.clamp(delta, -magnifications.size(), magnifications.size()));
+			zoomStep = Mth.clamp(activeStep(magnifications) + (steps == 0 ? (int) Math.signum(delta) : steps), 0, magnifications.size() - 1);
 		}
 		event.setCanceled(true);
+	}
+
+	private static int magnification()
+	{
+		var magnifications = GalaxiesConfig.BINOCULAR_MAGNIFICATIONS.get();
+		return magnifications.get(activeStep(magnifications));
+	}
+
+	private static int activeStep(List<Integer> magnifications)
+	{
+		if (zoomStep >= 0)
+			return Math.min(zoomStep, magnifications.size() - 1);
+		int target = GalaxiesConfig.BINOCULAR_DEFAULT_MAGNIFICATION.getAsInt();
+		int closest = 0;
+		for (int step = 1; step < magnifications.size(); step++)
+			if (Math.abs(magnifications.get(step) - target) < Math.abs(magnifications.get(closest) - target))
+				closest = step;
+		return closest;
 	}
 
 	public static float projectionScale(float partialTick)
@@ -129,7 +149,7 @@ public final class ElectrobinocularView
 		graphics.blit(OVERLAY, x, y, lensWidth, lensHeight, 0F, 0F,
 				TEXTURE_WIDTH, TEXTURE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 		RenderSystem.disableBlend();
-		graphics.drawCenteredString(Minecraft.getInstance().font, MAGNIFICATIONS[zoomStep] + "×",
+		graphics.drawCenteredString(Minecraft.getInstance().font, magnification() + "×",
 				width / 2, y + lensHeight - 12, 0xD6DB8E);
 	}
 

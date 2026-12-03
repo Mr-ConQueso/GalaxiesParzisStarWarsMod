@@ -73,7 +73,13 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 
 	public Map<BlockPos, VisualCell> visualCells() { return visualCells; }
 	public int cloudAge() { return age; }
-	public int maxAge() { return isBacta() ? GalaxiesConfig.serverValue(GalaxiesConfig.BACTA_FOG_TICKS) : MAX_AGE; }
+	public int maxAge()
+	{
+		if (!isBacta())
+			return MAX_AGE;
+		int syncedLifetime = entityData.get(VISUAL_CELLS).getInt("Lifetime");
+		return level().isClientSide && syncedLifetime > 0 ? syncedLifetime : GalaxiesConfig.serverValue(GalaxiesConfig.BACTA_FOG_TICKS);
+	}
 	public boolean isNerveGas() { return kind == Kind.NERVE; }
 	public boolean isBacta() { return kind == Kind.BACTA; }
 
@@ -204,6 +210,7 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 		}
 		var snapshot = snapshot(positions, counts);
 		snapshot.putIntArray("FloorOffsets", offsets);
+		snapshot.putInt("Lifetime", maxAge());
 		entityData.set(VISUAL_CELLS, snapshot);
 	}
 

@@ -1,6 +1,7 @@
 package dev.pswg.gametest;
 
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.container.DecorativeContent;
 import dev.pswg.gadgets.Demolitions;
 import dev.pswg.gadgets.Demolitions.Variant;
@@ -39,6 +40,46 @@ public final class GrenadeGameTests
 {
 	private static final Map<Variant, Integer> CAPACITIES = Map.of(Variant.THERMAL, 5, Variant.FRAGMENTATION, 3,
 			Variant.SMOKE, 5, Variant.IMPACT, 4, Variant.INFERNO, 3, Variant.NERVE, 3, Variant.CRYOBAN, 5);
+
+	@GameTest(template = "port_test_empty")
+	public static void explosivesUseServerSettings(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var glass = new BlockPos(2, 1, 2);
+		var origin = Vec3.atCenterOf(test.absolutePos(glass.above()));
+		boolean destruction = GalaxiesConfig.ALLOW_DESTRUCTION.isTrue();
+		int fuse = GalaxiesConfig.SONIC_FUSE_TICKS.getAsInt();
+		double blastPower = GalaxiesConfig.SONIC_BLAST_POWER.getAsDouble();
+		int fogTicks = GalaxiesConfig.BACTA_FOG_TICKS.getAsInt();
+		try
+		{
+			GalaxiesConfig.ALLOW_DESTRUCTION.set(false);
+			test.setBlock(glass, Blocks.GLASS);
+			var thermal = GadgetCharge.create(Variant.THERMAL, level, origin, null);
+			thermal.arm(0);
+			thermal.tick();
+			test.assertTrue(!thermal.isAlive(), "The charge still detonates with block destruction disabled");
+			test.assertBlockPresent(Blocks.GLASS, glass);
+
+			GalaxiesConfig.SONIC_FUSE_TICKS.set(24);
+			GalaxiesConfig.SONIC_BLAST_POWER.set(3.5);
+			var sonic = Demolitions.SONIC.get().asProjectile(level, origin, Demolitions.SONIC.toStack(), Direction.UP);
+			var saved = sonic.saveWithoutId(new CompoundTag());
+			test.assertValueEqual(saved.getInt("Fuse"), 24, "The dispenser uses the configured fuse");
+			test.assertValueEqual(saved.getFloat("Power"), 3.5F, "The new charge uses the configured blast power");
+
+			GalaxiesConfig.BACTA_FOG_TICKS.set(31);
+			test.assertValueEqual(Demolitions.BACTA_CLOUD.get().create(level).maxAge(), 31, "Bacta fog uses the configured lifetime");
+		}
+		finally
+		{
+			GalaxiesConfig.ALLOW_DESTRUCTION.set(destruction);
+			GalaxiesConfig.SONIC_FUSE_TICKS.set(fuse);
+			GalaxiesConfig.SONIC_BLAST_POWER.set(blastPower);
+			GalaxiesConfig.BACTA_FOG_TICKS.set(fogTicks);
+		}
+		test.succeed();
+	}
 
 	@GameTest(template = "port_test_empty", timeoutTicks = 230)
 	public static void bactaBombHealsAlongTheGround(GameTestHelper test)
