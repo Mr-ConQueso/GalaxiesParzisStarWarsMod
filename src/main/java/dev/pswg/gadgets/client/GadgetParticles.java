@@ -42,7 +42,7 @@ import java.util.WeakHashMap;
 @EventBusSubscriber(modid = Galaxies.MODID, value = Dist.CLIENT)
 public final class GadgetParticles
 {
-	private static final Map<SmokeCloud, Map<BlockPos, Integer>> VISIBLE_CELLS = new WeakHashMap<>();
+	private static final Map<SmokeCloud, Map<BlockPos, SmokeCloud.VisualCell>> VISIBLE_CELLS = new WeakHashMap<>();
 
 	// Keep vanilla particle ticking and eviction, and draw this group through the sorted world geometry layer.
 	private static final ParticleRenderType WORLD_PARTICLES = (tesselator, textures) -> null;
@@ -95,8 +95,10 @@ public final class GadgetParticles
 			for (var entry : cells.entrySet())
 			{
 				var pos = entry.getKey();
-				int present = previous == null ? 0 : previous.getOrDefault(pos, 0);
-				for (int i = present; i < entry.getValue(); i++)
+				var cell = entry.getValue();
+				var oldCell = previous == null ? null : previous.get(pos);
+				int present = oldCell != null && oldCell.floorOffset() == cell.floorOffset() ? oldCell.particles() : 0;
+				for (int i = present; i < cell.particles(); i++)
 				{
 					var random = cloud.getRandom();
 					client.particleEngine.createParticle(new GasParticleOptions(type, cloud.getId(), i),
@@ -269,6 +271,8 @@ public final class GadgetParticles
 		private final BlockPos cell;
 		private final int slot;
 		private final float billowing;
+		private final boolean bacta;
+		private final float floorOffset;
 		private boolean inWater;
 
 		private GasParticle(ClientLevel level, double x, double y, double z, GasParticleOptions type, SpriteSet sprites)
@@ -277,12 +281,20 @@ public final class GadgetParticles
 			cloud = level.getEntity(type.cloudId()) instanceof SmokeCloud gas ? gas : null;
 			cell = BlockPos.containing(x, y, z);
 			slot = type.slot();
+			var initial = cloud == null ? null : cloud.visualCells().get(cell);
+			bacta = initial != null && cloud.isBacta();
+			floorOffset = bacta ? initial.floorOffset() : 0F;
 			billowing = (float) Math.toRadians(random.nextIntBetweenInclusive(1, 10) / 2500F);
 			quadSize = random.nextIntBetweenInclusive(75, 125) / 125F;
-			lifetime = cloud == null ? 120 : SmokeCloud.MAX_AGE * 2;
+			lifetime = cloud == null ? 120 : cloud.maxAge() * 2;
 			age = cloud == null ? 0 : cloud.cloudAge();
 			setAlpha(0);
-			if (type.getType() == Demolitions.NERVE_PARTICLES.get())
+			if (bacta)
+			{
+				setColor(0.22F, 0.9F, 1F);
+				setPos(x, cell.getY() + floorOffset + 0.26 + random.nextDouble() * 0.22, z);
+			}
+			else if (type.getType() == Demolitions.NERVE_PARTICLES.get())
 				setColor(1, 0.9F, 0.6F);
 			setSprite(sprites.get(0, 1));
 		}
@@ -292,14 +304,26 @@ public final class GadgetParticles
 		{
 			// Fabric also ticks gas in both its custom group and the vanilla no-render group.
 			age += cloud == null ? 1 : 2;
-			if (age >= lifetime || cloud != null && (cloud.isRemoved() || cloud.visualCells().getOrDefault(cell, 0) <= slot))
+			var current = cloud == null ? null : cloud.visualCells().get(cell);
+			if (age >= lifetime || cloud != null && (cloud.isRemoved() || current == null
+					|| current.particles() <= slot || current.floorOffset() != floorOffset))
 			{
 				remove();
 				return;
 			}
-			float progress = (float) age / lifetime;
-			float fadeIn = Math.min(1, progress * 10);
-			setAlpha(0.3F * fadeIn * fadeIn * Math.min(1, (1 - progress) * 10));
+			if (bacta)
+			{
+				int ticks = cloud.cloudAge();
+				float fadeIn = Math.min(1, ticks / 12F);
+				float fadeOut = Math.max(0, Math.min(1, (cloud.maxAge() - ticks) / 25F));
+				setAlpha(0.27F * fadeIn * fadeOut);
+			}
+			else
+			{
+				float progress = (float) age / lifetime;
+				float fadeIn = Math.min(1, progress * 10);
+				setAlpha(0.3F * fadeIn * fadeIn * Math.min(1, (1 - progress) * 10));
+			}
 			inWater = level.getFluidState(cell).is(FluidTags.WATER);
 		}
 
@@ -313,7 +337,8 @@ public final class GadgetParticles
 		public void render(VertexConsumer output, Camera camera, float partial)
 		{
 			if (alpha > 0)
-				billboard(output, camera, new Quaternionf(camera.rotation()).rotateZ(billowing), quadSize, quadSize, getLightColor(partial));
+				billboard(output, camera, new Quaternionf(camera.rotation()).rotateZ(billowing),
+						bacta ? quadSize * 1.15F : quadSize, bacta ? quadSize * 0.34F : quadSize, getLightColor(partial));
 		}
 	}
 

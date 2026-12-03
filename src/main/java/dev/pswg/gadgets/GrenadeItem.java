@@ -51,6 +51,8 @@ public final class GrenadeItem extends Item implements ProjectileItem
 			var primed = stack.get(Demolitions.PRIMING_TIME.get());
 			if (primed != null)
 				grenade.arm(remaining(level, primed));
+			else if (variant.armsOnThrow())
+				grenade.arm(variant.fuseTicks());
 			grenade.shootFromRotation(player, player.getXRot(), player.getYRot(), (float) player.getLookAngle().z * 10F, 1F, 0F);
 			if (!server.addFreshEntity(grenade))
 				return InteractionResultHolder.fail(stack);
@@ -110,14 +112,15 @@ public final class GrenadeItem extends Item implements ProjectileItem
 
 	private int remaining(Level level, long primed)
 	{
-		return (int) Mth.clamp(variant.delay - (level.getGameTime() - primed), 0, variant.delay);
+		int fuse = variant.fuseTicks();
+		return (int) Mth.clamp(fuse - (level.getGameTime() - primed), 0, fuse);
 	}
 
 	@Override
 	public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction side)
 	{
 		var grenade = GadgetCharge.create(variant, level, new net.minecraft.world.phys.Vec3(pos.x(), pos.y(), pos.z()), null);
-		grenade.arm(variant.delay);
+		grenade.arm(variant.fuseTicks());
 		return grenade;
 	}
 

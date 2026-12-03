@@ -1,6 +1,8 @@
 package dev.pswg.gadgets;
 
+import dev.pswg.GalaxiesConfig;
 import com.mojang.serialization.Codec;
+import dev.pswg.Galaxies;
 import dev.pswg.container.GalaxiesBlocks;
 import dev.pswg.container.GalaxiesItems;
 import net.minecraft.core.particles.ParticleType;
@@ -36,6 +38,7 @@ public final class Demolitions
 {
 	public static final String NAMESPACE = "pswg_gadgets";
 	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NAMESPACE);
+	private static final DeferredRegister.Items CORE_ITEMS = DeferredRegister.createItems(Galaxies.MODID);
 	private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NAMESPACE);
 	private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, NAMESPACE);
 	private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, NAMESPACE);
@@ -76,6 +79,10 @@ public final class Demolitions
 	public static final DeferredItem<GrenadeItem> NERVE = grenade("nerve_gas_grenade", Variant.NERVE);
 	public static final DeferredItem<GrenadeItem> INFERNO = grenade("inferno_grenade", Variant.INFERNO);
 	public static final DeferredItem<GrenadeItem> CRYOBAN = grenade("cryoban_grenade", Variant.CRYOBAN);
+	public static final DeferredItem<GrenadeItem> SONIC = CORE_ITEMS.register("sonic_imploder",
+			() -> new GrenadeItem(Variant.SONIC, new Item.Properties()));
+	public static final DeferredItem<GrenadeItem> BACTA = CORE_ITEMS.register("bacta_bomb",
+			() -> new GrenadeItem(Variant.BACTA, new Item.Properties()));
 	public static final DeferredItem<PressureMineItem> TRIPWIRE = ITEMS.register("tripwire_mine",
 			() -> new PressureMineItem(Variant.TRIPWIRE, new Item.Properties()));
 	private static final DeferredItem<net.minecraft.world.item.BlockItem> CHARRED_ITEM = ITEMS.registerSimpleBlockItem("charred_block", CHARRED);
@@ -100,12 +107,20 @@ public final class Demolitions
 	public static final Supplier<EntityType<GadgetCharge>> NERVE_ENTITY = entity("nerve_gas_grenade", Variant.NERVE, 0.2F, 0.4F);
 	public static final Supplier<EntityType<GadgetCharge>> INFERNO_ENTITY = entity("inferno_grenade", Variant.INFERNO, 0.15F, 0.3F);
 	public static final Supplier<EntityType<GadgetCharge>> CRYOBAN_ENTITY = entity("cryoban_grenade", Variant.CRYOBAN, 0.2F, 0.4375F);
+	public static final Supplier<EntityType<GadgetCharge>> SONIC_ENTITY = entity("sonic_imploder", Variant.SONIC, 0.25F, 0.25F);
+	public static final Supplier<EntityType<GadgetCharge>> BACTA_ENTITY = entity("bacta_bomb", Variant.BACTA, 0.25F, 0.25F);
 	public static final Supplier<EntityType<GadgetCharge>> TRIPWIRE_ENTITY = entity("tripwire_mine", Variant.TRIPWIRE, 0.2F, 0.1F);
 	public static final Supplier<EntityType<SmokeCloud>> NERVE_CLOUD = ENTITIES.register("nerve_gas",
-			() -> EntityType.Builder.<SmokeCloud>of((type, level) -> new SmokeCloud(type, level, true), MobCategory.MISC)
+			() -> EntityType.Builder.<SmokeCloud>of((type, level) -> new SmokeCloud(type, level, SmokeCloud.Kind.NERVE), MobCategory.MISC)
 					.sized(2F, 2F).clientTrackingRange(10).updateInterval(20).build(id("nerve_gas").toString()));
+	public static final Supplier<EntityType<SmokeCloud>> BACTA_CLOUD = ENTITIES.register("bacta_cloud",
+			() -> EntityType.Builder.<SmokeCloud>of((type, level) -> new SmokeCloud(type, level, SmokeCloud.Kind.BACTA), MobCategory.MISC)
+					.sized(1F, 0.75F).clientTrackingRange(8).updateInterval(20).build(id("bacta_cloud").toString()));
 
 	private static final Map<String, Supplier<SoundEvent>> REGISTERED_SOUNDS = new HashMap<>();
+	public static final ResourceLocation SONIC_BLAST_ID = id("sonic_imploder.explode");
+	public static final Supplier<SoundEvent> SONIC_BLAST = SOUNDS.register(SONIC_BLAST_ID.getPath(),
+			() -> SoundEvent.createVariableRangeEvent(SONIC_BLAST_ID));
 
 	static
 	{
@@ -119,6 +134,7 @@ public final class Demolitions
 	public static void register(IEventBus bus)
 	{
 		ITEMS.register(bus);
+		CORE_ITEMS.register(bus);
 		BLOCKS.register(bus);
 		COMPONENTS.register(bus);
 		ENTITIES.register(bus);
@@ -128,6 +144,7 @@ public final class Demolitions
 		bus.addListener(Demolitions::populateTabs);
 		bus.addListener(Demolitions::registerDispenserBehaviors);
 		bus.addListener(GadgetInput::register);
+		bus.addListener(SonicBlast::register);
 	}
 
 	private static void populateTabs(BuildCreativeModeTabContentsEvent event)
@@ -179,15 +196,36 @@ public final class Demolitions
 	public enum Variant
 	{
 		THERMAL(150, 5F), FRAGMENTATION(50, 4F), SMOKE(80, 0F), IMPACT(250, 1.5F), NERVE(60, 0F),
-		INFERNO(80, 4F), CRYOBAN(60, 4F), PRESSURE(50, 2F), TRIPWIRE(60, 2.5F);
+		INFERNO(80, 4F), CRYOBAN(60, 4F), PRESSURE(50, 2F), TRIPWIRE(60, 2.5F), SONIC(50, 2F), BACTA(50, 0F);
 
-		public final int delay;
-		public final float power;
+		private final int delay;
+		private final float power;
 
 		Variant(int delay, float power)
 		{
 			this.delay = delay;
 			this.power = power;
+		}
+
+		int fuseTicks()
+		{
+			return switch (this)
+			{
+				case SONIC -> GalaxiesConfig.serverValue(GalaxiesConfig.SONIC_FUSE_TICKS);
+				case BACTA -> GalaxiesConfig.serverValue(GalaxiesConfig.BACTA_FUSE_TICKS);
+				case CRYOBAN -> GalaxiesConfig.serverValue(GalaxiesConfig.CRYOBAN_FUSE_TICKS);
+				default -> delay;
+			};
+		}
+
+		float basePower()
+		{
+			return switch (this)
+			{
+				case SONIC -> GalaxiesConfig.serverValue(GalaxiesConfig.SONIC_BLAST_POWER).floatValue();
+				case CRYOBAN -> GalaxiesConfig.serverValue(GalaxiesConfig.CRYOBAN_RADIUS).floatValue();
+				default -> power;
+			};
 		}
 
 		public EntityType<GadgetCharge> entityType()
@@ -203,6 +241,8 @@ public final class Demolitions
 				case NERVE -> NERVE_ENTITY.get();
 				case INFERNO -> INFERNO_ENTITY.get();
 				case CRYOBAN -> CRYOBAN_ENTITY.get();
+				case SONIC -> SONIC_ENTITY.get();
+				case BACTA -> BACTA_ENTITY.get();
 			};
 		}
 
@@ -219,6 +259,8 @@ public final class Demolitions
 				case NERVE -> Demolitions.NERVE.get();
 				case INFERNO -> Demolitions.INFERNO.get();
 				case CRYOBAN -> Demolitions.CRYOBAN.get();
+				case SONIC -> Demolitions.SONIC.get();
+				case BACTA -> Demolitions.BACTA.get();
 			};
 		}
 
@@ -233,13 +275,18 @@ public final class Demolitions
 				case NERVE -> NERVE_CLUSTER.get();
 				case INFERNO -> INFERNO_CLUSTER.get();
 				case CRYOBAN -> CRYOBAN_CLUSTER.get();
-				case PRESSURE, TRIPWIRE -> throw new IllegalStateException("No cluster block for " + this);
+				case PRESSURE, TRIPWIRE, SONIC, BACTA -> throw new IllegalStateException("No cluster block for " + this);
 			};
 		}
 
 		boolean isMine()
 		{
 			return this == PRESSURE || this == TRIPWIRE;
+		}
+
+		boolean armsOnThrow()
+		{
+			return this == SONIC || this == BACTA;
 		}
 
 	}

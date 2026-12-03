@@ -53,7 +53,7 @@ The three new creatures are available through the PSWG Spawn Eggs tab and `/summ
 | `models/items` and `textures/items/Paint Gun` | Bacta Bomb, C1 Personal Commlink, Commtech Reader, Electrobinoculars, Sonic Imploder, Tracking Fob, and one Paint Gun with 17 appearances. |
 | `models/blasters` | The 15 distinct models are playable in Blasters. The A280C export maps to the existing A-280. See the [blaster profiles](#blasters). |
 
-The 34 modeled blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The nine modeled props are in Items. The Paint Gun uses the `pswg:paint_color` component for the 16 dye appearances and displays its original unpainted texture when the component is absent. For example, `/give @s pswg:paint_gun[pswg:paint_color="red"]` gives the red variant.
+The 34 modeled blocks appear in Construction. They have placement rotation, modeled bounds, and drops. Wide or tall assemblies reserve their occupied cells and break as a unit. The modeled handhelds and props appear in Items, with the Bacta Bomb and Sonic Imploder in Gear alongside the other grenades. The Paint Gun uses the `pswg:paint_color` component for the 16 dye appearances and displays its original unpainted texture when the component is absent. For example, `/give @s pswg:paint_gun[pswg:paint_color="red"]` gives the red variant.
 
 The bunk inherits vanilla bed placement, sleep, respawn, and breaking behavior. Its P3D head and foot match the vanilla bed states, and villagers can claim its head as a home. Right-click a Cantina Chair or either half of the Cantina Table Set to sit. Press Sneak to dismount. The table set seats one player facing the tabletop. The Imperial Door uses the sliding door’s ten-tick animation and collision, with a built-in panel that opens manually or by redstone. Wall consoles align with the clicked wall face and expose their buttons to the room.
 
@@ -63,7 +63,7 @@ Both antennas are four blocks tall with a one-block-wide footprint. Their meshes
 | --- | --- |
 | Padded Crate | The Padded Crate remains a decorative model and needs a storage capacity and an inventory implementation. |
 | Antenna, dish, seismic sensor, consoles, and workshop bench | Decide the production recipes, signal range, redstone behavior, and/or UI. The existing cutter, mixer, and workbench provide placement and menu patterns. |
-| Handheld gadgets | The Bacta Bomb needs an effect and delivery rules. The Sonic Imploder needs a charge definition, sound, and effect. The comlink, Commtech Reader and Tracking Fob need interaction targets and tracked state. Electrobinoculars need a zoom overlay and controls. Paint application needs target validation and a way to acquire or spend paint. |
+| Handheld gadgets | The comlink, Commtech Reader and Tracking Fob need interaction targets and tracked state. Paint application needs target validation and a way to acquire or spend paint. |
 | Existing blocks and items with multiple exports | The plate, 23 servings, 33 current drink pairs, drills and parts, grenade piles, current workbenches, crates, repeller, lamp, scaffold, hangar and cluster lights, and cable coupling already have runtime models. The collected `.blend`, `.bbmodel`, OBJ, P3D, and identical aliases are useful to edit the same families. The EMP art is a sprite without a dedicated mesh or gameplay definition. |
 
 ## Blasters

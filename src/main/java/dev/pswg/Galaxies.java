@@ -33,6 +33,7 @@ import dev.pswg.mobs.Creatures;
 import dev.pswg.utilities.LegacyUtilities;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -44,8 +45,9 @@ public final class Galaxies
 	public static final String MODID = "pswg";
 	public static final Logger LOGGER = LogUtils.getLogger();
 
-	public Galaxies(IEventBus modBus)
+	public Galaxies(IEventBus modBus, ModContainer container)
 	{
+		GalaxiesConfig.register(container);
 		NeoForge.EVENT_BUS.addListener(Galaxies::registerReloadListeners);
 		NeoForge.EVENT_BUS.addListener(DimensionCommand::register);
 		GalaxiesBlocks.register(modBus);

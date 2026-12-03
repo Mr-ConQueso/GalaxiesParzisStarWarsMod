@@ -1,5 +1,6 @@
 package dev.pswg.gadgets;
 
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.Galaxies;
 import dev.pswg.particle.GalaxiesParticles;
 import net.minecraft.core.BlockPos;
@@ -87,7 +88,7 @@ public final class GadgetCharge extends Projectile
 	{
 		super(type, level);
 		this.variant = variant;
-		this.power = variant.power;
+		this.power = variant.basePower();
 	}
 
 	public static GadgetCharge create(Demolitions.Variant variant, Level level, Vec3 pos, @Nullable Entity owner)
@@ -117,7 +118,8 @@ public final class GadgetCharge extends Projectile
 
 	boolean canEnterCluster(Demolitions.Variant clusterVariant)
 	{
-		return variant == clusterVariant && !variant.isMine() && isAlive() && !isPrimed() && !isDetonating() && chainDelay < 0;
+		return variant == clusterVariant && !variant.isMine() && !variant.armsOnThrow()
+				&& isAlive() && !isPrimed() && !isDetonating() && chainDelay < 0;
 	}
 
 	public void arm(int remaining)
@@ -160,7 +162,7 @@ public final class GadgetCharge extends Projectile
 		}
 		if (variant.isMine())
 		{
-			if (age >= variant.delay && !isPrimed())
+			if (age >= variant.fuseTicks() && !isPrimed())
 			{
 				arm(0);
 				playSound(Demolitions.sound("shared.arm"), 1F, 1F);
@@ -364,6 +366,11 @@ public final class GadgetCharge extends Projectile
 			playSound(SoundEvents.FIRECHARGE_USE, 3, 0.8F);
 		else if (variant == Demolitions.Variant.CRYOBAN)
 			freezeNearby(level);
+		else if (variant == Demolitions.Variant.BACTA)
+		{
+			BactaFog.release(level, position());
+			discard();
+		}
 		else
 			explode(level);
 	}
@@ -399,12 +406,16 @@ public final class GadgetCharge extends Projectile
 
 	private void freezeNearby(ServerLevel level)
 	{
-		double radius = Mth.clamp(power, 4F, 8F);
+		double baseRadius = GalaxiesConfig.CRYOBAN_RADIUS.getAsDouble();
+		double radius = Mth.clamp(power, baseRadius, baseRadius + 4);
+		int extraFreeze = GalaxiesConfig.CRYOBAN_EXTRA_FREEZE_TICKS.getAsInt();
+		int slowness = GalaxiesConfig.CRYOBAN_SLOWNESS_TICKS.getAsInt();
 		for (var target : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius),
 				entity -> entity.canFreeze() && entity.distanceToSqr(this) <= radius * radius))
 		{
-			target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + 40));
-			target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1), getOwner());
+			target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + extraFreeze));
+			if (slowness > 0)
+				target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slowness, 1), getOwner());
 		}
 		level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.25, getZ(), 40,
 				radius / 3, radius / 5, radius / 3, 0.04);
@@ -432,6 +443,7 @@ public final class GadgetCharge extends Projectile
 
 	private void explode(ServerLevel level)
 	{
+		boolean sonic = variant == Demolitions.Variant.SONIC;
 		var smallFlash = ColorParticleOption.create(GalaxiesParticles.SMALL_FLASH.get(), -1);
 		ParticleOptions visual = switch (variant)
 		{
@@ -439,17 +451,23 @@ public final class GadgetCharge extends Projectile
 			case IMPACT -> power > 2 ? ParticleTypes.FLASH : smallFlash;
 			// Fragmentation already played its wave and spark burst. The explosion packet still carries knockback.
 			case FRAGMENTATION -> new BlockParticleOption(ParticleTypes.BLOCK, Blocks.AIR.defaultBlockState());
+			case SONIC -> Demolitions.FRAGMENTATION_WAVE.get();
 			default -> smallFlash;
 		};
 		var sound = switch (variant)
 		{
 			case THERMAL -> Holder.direct(Demolitions.sound("thermaldetonator.explode"));
 			case FRAGMENTATION -> Holder.direct(SoundEvents.EMPTY);
+			case SONIC -> Holder.direct(Demolitions.SONIC_BLAST.get());
 			default -> SoundEvents.GENERIC_EXPLODE;
 		};
 		level.explode(this, damageSources().explosion(this, getOwner()),
 				variant == Demolitions.Variant.FRAGMENTATION ? FRAG_BLOCKS : null,
-				getX(), getY() + 0.05, getZ(), power, false, Level.ExplosionInteraction.TNT, visual, visual, sound);
+				getX(), getY() + 0.05, getZ(), power, false,
+				!sonic && GalaxiesConfig.ALLOW_DESTRUCTION.isTrue() ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE,
+				visual, visual, sound);
+		if (sonic)
+			SonicBlast.send(level, position());
 		if (variant == Demolitions.Variant.THERMAL || variant == Demolitions.Variant.IMPACT)
 		{
 			int bursts = (int) power * 2;
@@ -518,7 +536,7 @@ public final class GadgetCharge extends Projectile
 		entityData.set(FUSE, tag.contains("Fuse") ? tag.getInt("Fuse") : -1);
 		entityData.set(SETTLED, tag.getBoolean("Settled"));
 		entityData.set(DETONATING, tag.getBoolean("Detonating"));
-		power = tag.contains("Power") ? tag.getFloat("Power") : variant.power;
+		power = tag.contains("Power") ? tag.getFloat("Power") : variant.basePower();
 		age = tag.getInt("Age");
 		settledTicks = tag.getInt("SettledTime");
 		detonationTicks = tag.getInt("DetonationTime");

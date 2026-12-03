@@ -35,6 +35,7 @@
   "subtitle.pswg_gadgets.grenade_arm": "Grenade armed",
   "subtitle.pswg_gadgets.grenade_disarm": "Grenade disarmed",
   "subtitle.pswg_gadgets.grenade_throw": "Grenade thrown",
+  "subtitle.pswg_gadgets.sonic_imploder.explode": "Sonic Imploder blasts",
   "subtitle.pswg_gadgets.thermaldetonator.explode": "Explosion",
   "tag.block.pswg_gadgets.detonates_grenade": "Detonates Grenade",
   "tag.block.pswg_gadgets.fragmentation_destroy": "Fragmenetation Grenade Destroy",

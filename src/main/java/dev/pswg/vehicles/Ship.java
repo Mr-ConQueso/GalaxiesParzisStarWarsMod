@@ -1,5 +1,6 @@
 package dev.pswg.vehicles;
 
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.Galaxies;
 import dev.pswg.blasters.BlasterBolt;
 import dev.pswg.blasters.Blasters;
@@ -138,7 +139,8 @@ public final class Ship extends Entity
 	@Override
 	protected boolean canAddPassenger(Entity passenger)
 	{
-		return passenger instanceof Player && getPassengers().size() < kind.seats;
+		return passenger instanceof Player player && getPassengers().size() < kind.seats
+				&& (level().isClientSide || player.hasPermissions(GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.getAsInt()));
 	}
 
 	@Override
@@ -364,7 +366,7 @@ public final class Ship extends Entity
 
 	private boolean usesVanillaHull()
 	{
-		return kind == Vehicles.Kind.A_WING || kind == Vehicles.Kind.TIE_LN;
+		return kind == Vehicles.Kind.A_WING || kind == Vehicles.Kind.TIE_LN || !GalaxiesConfig.ALLOW_COMPLEX_COLLISIONS.isTrue();
 	}
 
 	private boolean hullClear(Vec3 center)
@@ -461,6 +463,11 @@ public final class Ship extends Entity
 	{
 		if (pilot() != sender || !(level() instanceof ServerLevel) || !Float.isFinite(yaw) || !Float.isFinite(pitch))
 			return;
+		if (!sender.hasPermissions(GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.getAsInt()))
+		{
+			controls = 0;
+			return;
+		}
 		long time = level().getGameTime();
 		if (lastInput == time)
 			return;

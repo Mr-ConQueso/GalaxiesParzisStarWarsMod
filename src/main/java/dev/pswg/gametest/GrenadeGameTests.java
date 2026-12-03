@@ -1,9 +1,11 @@
 package dev.pswg.gametest;
 
 import dev.pswg.Galaxies;
+import dev.pswg.container.DecorativeContent;
 import dev.pswg.gadgets.Demolitions;
 import dev.pswg.gadgets.Demolitions.Variant;
 import dev.pswg.gadgets.GadgetCharge;
+import dev.pswg.gadgets.SmokeCloud;
 import dev.pswg.model.g3d.G3dResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +18,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -27,6 +30,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @GameTestHolder(Galaxies.MODID)
@@ -35,6 +39,117 @@ public final class GrenadeGameTests
 {
 	private static final Map<Variant, Integer> CAPACITIES = Map.of(Variant.THERMAL, 5, Variant.FRAGMENTATION, 3,
 			Variant.SMOKE, 5, Variant.IMPACT, 4, Variant.INFERNO, 3, Variant.NERVE, 3, Variant.CRYOBAN, 5);
+
+	@GameTest(template = "port_test_empty", timeoutTicks = 230)
+	public static void bactaBombHealsAlongTheGround(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		for (int x = 0; x < 5; x++)
+			for (int z = 0; z < 5; z++)
+				test.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+		for (int z = 0; z < 5; z++)
+			for (int y = 2; y <= 4; y++)
+				test.setBlock(new BlockPos(3, y, z), Blocks.STONE);
+		var slab = new BlockPos(1, 2, 2);
+		test.setBlock(slab, Blocks.STONE_SLAB);
+		var onSlab = test.spawn(EntityType.PIG, slab);
+		onSlab.setPos(Vec3.atBottomCenterOf(test.absolutePos(slab)).add(0, 0.5, 0));
+		var behindWall = test.spawn(EntityType.PIG, new BlockPos(4, 2, 2));
+		var aboveFog = test.spawn(EntityType.PIG, new BlockPos(2, 4, 3));
+		aboveFog.setNoGravity(true);
+		for (var pig : List.of(onSlab, behindWall, aboveFog))
+		{
+			pig.setNoAi(true);
+			pig.setHealth(4);
+		}
+
+		var origin = test.absolutePos(new BlockPos(2, 2, 2));
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		player.setPos(Vec3.atBottomCenterOf(origin));
+		var stack = Demolitions.BACTA.toStack(2);
+		player.setItemInHand(InteractionHand.OFF_HAND, stack);
+		Demolitions.BACTA.get().use(level, player, InteractionHand.OFF_HAND);
+		test.assertValueEqual(stack.getCount(), 1, "Throwing the Bacta Bomb consumes one item");
+		var bounds = new AABB(origin).inflate(4);
+		var thrown = level.getEntitiesOfClass(GadgetCharge.class, bounds, charge -> charge.variant() == Variant.BACTA).getFirst();
+		test.assertTrue(thrown.isPrimed() && thrown.getOwner() == player, "The bomb starts its fuse on throw");
+		thrown.setPos(Vec3.atBottomCenterOf(origin).add(0, 3, 0));
+		thrown.arm(0);
+
+		test.runAfterDelay(5, () -> {
+			var cloud = level.getEntitiesOfClass(SmokeCloud.class, bounds, SmokeCloud::isBacta).getFirst();
+			test.assertTrue(!thrown.isAlive() && Math.abs(cloud.getY() - origin.getY()) < 0.01, "An airborne bomb releases fog on the floor");
+			test.assertValueEqual(cloud.visualCells().get(test.absolutePos(slab)).floorOffset(), 0.5F, "The fog follows the slab surface");
+			test.assertValueEqual(onSlab.getHealth(), 6F, "Fog restores one heart to a mob standing in it");
+			test.assertValueEqual(behindWall.getHealth(), 4F, "A tall wall blocks the fog");
+			test.assertValueEqual(aboveFog.getHealth(), 4F, "Fog stays below the airborne mob");
+			test.assertBlockPresent(Blocks.STONE_SLAB, slab);
+
+			var saved = cloud.saveWithoutId(new CompoundTag());
+			cloud.discard();
+			var restored = Demolitions.BACTA_CLOUD.get().create(level);
+			restored.load(saved);
+			test.assertValueEqual(restored.cloudAge(), cloud.cloudAge(), "The fog retains its age in a save");
+			test.assertTrue(level.addFreshEntity(restored), "The saved cloud reloads");
+			test.runAfterDelay(22, () -> test.assertValueEqual(onSlab.getHealth(), 8F, "The restored fog continues to heal"));
+			test.runAfterDelay(202, () -> {
+				test.assertTrue(!restored.isAlive(), "The fog expires at the end of its original lifetime");
+				test.succeed();
+			});
+		});
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void electrobinocularsStartAndReleaseFromEitherHand(GameTestHelper test)
+	{
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		var binoculars = DecorativeContent.ELECTROBINOCULARS.get();
+		for (var hand : InteractionHand.values())
+		{
+			player.setItemInHand(hand, binoculars.getDefaultInstance());
+			binoculars.use(test.getLevel(), player, hand);
+			test.assertTrue(player.isUsingItem() && player.getUsedItemHand() == hand, "Binoculars start use from " + hand);
+			test.assertValueEqual(player.getUseItem().getUseAnimation(), UseAnim.SPYGLASS, "Binoculars use the spyglass animation");
+			player.releaseUsingItem();
+			test.assertTrue(!player.isUsingItem(), "Releasing use lowers the binoculars");
+			player.setItemInHand(hand, ItemStack.EMPTY);
+		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void sonicImploderFusesAndBlastsWithoutBreakingBlocks(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var origin = test.absolutePos(new BlockPos(2, 1, 2));
+		var player = test.makeMockPlayer(GameType.SURVIVAL);
+		player.setPos(Vec3.atBottomCenterOf(origin));
+		var stack = Demolitions.SONIC.toStack(2);
+		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+		Demolitions.SONIC.get().use(level, player, InteractionHand.MAIN_HAND);
+		test.assertValueEqual(stack.getCount(), 1, "A throw consumes one Imploder");
+		var thrown = level.getEntitiesOfClass(GadgetCharge.class, new AABB(origin).inflate(3),
+				charge -> charge.variant() == Variant.SONIC).getFirst();
+		test.assertTrue(thrown.isPrimed() && thrown.getOwner() == player, "The thrown Imploder automatically starts its fuse");
+		var saved = thrown.saveWithoutId(new CompoundTag());
+		thrown.discard();
+		var charge = GadgetCharge.create(Variant.SONIC, level, Vec3.atBottomCenterOf(origin), null);
+		charge.load(saved);
+		test.assertTrue(charge.isPrimed(), "The fuse persists");
+		charge.setPos(Vec3.atBottomCenterOf(origin));
+		charge.setDeltaMovement(Vec3.ZERO);
+		charge.arm(2);
+		level.addFreshEntity(charge);
+		var fragile = new BlockPos(2, 0, 2);
+		test.setBlock(fragile, Blocks.GLASS);
+		var nearby = test.spawn(EntityType.PIG, new BlockPos(3, 1, 2));
+		test.runAfterDelay(5, () -> {
+			test.assertTrue(!charge.isAlive(), "The Imploder detonates after its fuse");
+			test.assertTrue(nearby.getHealth() < nearby.getMaxHealth(), "The blast damages an exposed nearby mob");
+			test.assertBlockPresent(Blocks.GLASS, fragile);
+			test.succeed();
+		});
+	}
 
 	@GameTest(template = "port_test_empty", timeoutTicks = 340)
 	public static void idleGrenadesConvertAfterReload(GameTestHelper test)

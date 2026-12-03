@@ -23,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpyglassItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -70,6 +71,8 @@ public final class DecorativeContent
 					Component.translatable("color.minecraft." + color.getName()));
 		}
 	});
+	public static final DeferredItem<SpyglassItem> ELECTROBINOCULARS = ITEMS.register("electrobinoculars",
+			() -> new SpyglassItem(new Item.Properties().stacksTo(1)));
 
 	public static final Supplier<EntityType<CantinaSeat>> SEAT = ENTITIES.register("cantina_seat",
 			() -> EntityType.Builder.<CantinaSeat>of(CantinaSeat::new, MobCategory.MISC).sized(0.1F, 0.1F)
@@ -127,7 +130,7 @@ public final class DecorativeContent
 		MOS_EISLEY_BARREL = add("mos_eisley_barrel", () -> new Storage(Block.box(3.24, 0, 3.24, 12.76, 16, 12.76)));
 
 		for (String id : List.of(
-				"bacta_bomb", "c1_personal_commlink", "commtech_reader", "electrobinoculars", "sonic_imploder", "tracking_fob",
+				"c1_personal_commlink", "commtech_reader", "tracking_fob",
 				"mm9_rocket", "z6_av_rocket"))
 			ITEMS.registerSimpleItem(id);
 	}

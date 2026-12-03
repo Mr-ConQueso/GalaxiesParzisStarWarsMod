@@ -17,11 +17,14 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -64,9 +67,10 @@ public final class DemolitionsClient
 		public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)
 		{
 			for (var variant : Demolitions.Variant.values())
-				event.registerEntityRenderer(variant.entityType(), ChargeRenderer::new);
+				event.registerEntityRenderer(variant.entityType(), context -> new ChargeRenderer(context, variant));
 			event.registerEntityRenderer(Demolitions.SMOKE_CLOUD.get(), NoopRenderer::new);
 			event.registerEntityRenderer(Demolitions.NERVE_CLOUD.get(), NoopRenderer::new);
+			event.registerEntityRenderer(Demolitions.BACTA_CLOUD.get(), NoopRenderer::new);
 		}
 
 		@SubscribeEvent
@@ -107,6 +111,8 @@ public final class DemolitionsClient
 		var loaded = new HashMap<ResourceLocation, G3dEntityModel>();
 		for (var variant : Demolitions.Variant.values())
 		{
+			if (usesItemModel(variant))
+				continue;
 			for (boolean primed : new boolean[] { false, true })
 			{
 				var id = model(variant, primed);
@@ -132,16 +138,24 @@ public final class DemolitionsClient
 		{
 			case THERMAL, FRAGMENTATION, SMOKE, INFERNO -> primed ? "_primed_in_hand" : "_in_hand";
 			case IMPACT, NERVE -> "_in_hand";
-			case CRYOBAN, PRESSURE, TRIPWIRE -> "";
+			case CRYOBAN, PRESSURE, TRIPWIRE, SONIC, BACTA -> "";
 		};
 		return Demolitions.id("item/" + item + suffix);
 	}
 
+	private static boolean usesItemModel(Demolitions.Variant variant)
+	{
+		return variant == Demolitions.Variant.SONIC || variant == Demolitions.Variant.BACTA;
+	}
+
 	private static final class ChargeRenderer extends EntityRenderer<GadgetCharge>
 	{
-		private ChargeRenderer(EntityRendererProvider.Context context)
+		private final ItemStack itemModel;
+
+		private ChargeRenderer(EntityRendererProvider.Context context, Demolitions.Variant variant)
 		{
 			super(context);
+			itemModel = usesItemModel(variant) ? variant.item().getDefaultInstance() : ItemStack.EMPTY;
 		}
 
 		@Override
@@ -159,6 +173,15 @@ public final class DemolitionsClient
 		{
 			if (charge.isDetonating() && charge.variant() != Demolitions.Variant.SMOKE && charge.variant() != Demolitions.Variant.NERVE)
 				return;
+			if (!itemModel.isEmpty())
+			{
+				pose.pushPose();
+				pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, charge.yRotO, charge.getYRot())));
+				Minecraft.getInstance().getItemRenderer().renderStatic(itemModel, ItemDisplayContext.GROUND,
+						light, OverlayTexture.NO_OVERLAY, pose, buffers, charge.level(), charge.getId());
+				pose.popPose();
+				return;
+			}
 			var model = models.get(model(charge.variant(), charge.isPrimed()));
 			if (model == null)
 				return;

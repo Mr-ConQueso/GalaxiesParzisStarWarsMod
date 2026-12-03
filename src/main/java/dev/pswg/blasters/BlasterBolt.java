@@ -1,7 +1,9 @@
 package dev.pswg.blasters;
 
 import dev.pswg.Galaxies;
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.blasters.LegacyBlaster.FiringMode;
+import dev.pswg.gadgets.ChargeClusterBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -17,12 +19,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -35,6 +40,8 @@ public final class BlasterBolt extends Projectile implements IEntityWithComplexS
 {
 	private static final double SPEED = 5;
 	private static final TagKey<Block> REFLECTS = TagKey.create(Registries.BLOCK, Galaxies.id("blaster_reflect"));
+	private static final TagKey<Block> DESTROYS = TagKey.create(Registries.BLOCK, Galaxies.id("blaster_destroy"));
+	private static final TagKey<Block> EXPLODES = TagKey.create(Registries.BLOCK, Galaxies.id("blaster_explode"));
 	private float damage;
 	private double range;
 	private double initialRange;
@@ -238,15 +245,43 @@ public final class BlasterBolt extends Projectile implements IEntityWithComplexS
 			double fraction = Math.clamp(1 - range / Math.max(0.01, initialRange), 0.00001, 1);
 			scaled *= (float) (falloff == 0 ? 1 - fraction : 1 - Math.pow(fraction, falloff / fraction));
 		}
-		hit.getEntity().hurt(damageSources().thrown(this, getOwner()), scaled);
+		var target = hit.getEntity();
+		if (GalaxiesConfig.ALLOW_BLASTER_NONLIVING_DAMAGE.isTrue()
+				|| (target instanceof LivingEntity && !(target instanceof ArmorStand)))
+			target.hurt(damageSources().thrown(this, getOwner()), scaled);
 	}
 
 	@Override
 	protected void onHitBlock(BlockHitResult hit)
 	{
 		super.onHitBlock(hit);
-		if (level() instanceof ServerLevel server && mode != FiringMode.STUN)
+		if (level() instanceof ServerLevel server && mode != FiringMode.STUN && !destroyOnImpact(server, hit))
 			BlasterNetwork.sendBoltImpact(server, hit, getDeltaMovement().normalize());
+	}
+
+	private boolean destroyOnImpact(ServerLevel level, BlockHitResult hit)
+	{
+		// The current datapack blaster has its own bolt behavior. Restore block destruction for legacy presets.
+		if (falloff < 0 || mode == FiringMode.ION || !GalaxiesConfig.ALLOW_DESTRUCTION.isTrue())
+			return false;
+		var pos = hit.getBlockPos();
+		var state = level.getBlockState(pos);
+		if (state.is(DESTROYS))
+			return level.destroyBlock(pos, false, this);
+		if (!state.is(EXPLODES) || !level.removeBlock(pos, false))
+			return false;
+		var owner = getOwner() instanceof LivingEntity living ? living : null;
+		if (state.is(Blocks.TNT))
+		{
+			var tnt = new PrimedTnt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, owner);
+			tnt.setFuse(0);
+			level.addFreshEntity(tnt);
+		}
+		else if (state.getBlock() instanceof ChargeClusterBlock cluster)
+			cluster.detonate(state, level, pos, owner);
+		else
+			level.explode(this, getX(), getY(), getZ(), 4F, Level.ExplosionInteraction.BLOCK);
+		return true;
 	}
 
 	@Override

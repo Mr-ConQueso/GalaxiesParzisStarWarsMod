@@ -1,5 +1,6 @@
 package dev.pswg.gadgets;
 
+import dev.pswg.GalaxiesConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -26,21 +28,21 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 {
 	public static final int MAX_AGE = 900;
 	private static final EntityDataAccessor<CompoundTag> VISUAL_CELLS = SynchedEntityData.defineId(SmokeCloud.class, EntityDataSerializers.COMPOUND_TAG);
-	private Map<BlockPos, Integer> visualCells = Map.of();
+	private Map<BlockPos, VisualCell> visualCells = Map.of();
 	private final Map<BlockPos, Float> cells = new ConcurrentHashMap<>(1024);
 	private final Map<UUID, Float> exposure = new HashMap<>();
-	private final boolean nerve;
+	private final Kind kind;
 	private int age;
 
 	public SmokeCloud(EntityType<SmokeCloud> type, Level level)
 	{
-		this(type, level, false);
+		this(type, level, Kind.SMOKE);
 	}
 
-	public SmokeCloud(EntityType<SmokeCloud> type, Level level, boolean nerve)
+	SmokeCloud(EntityType<SmokeCloud> type, Level level, Kind kind)
 	{
 		super(type, level);
-		this.nerve = nerve;
+		this.kind = kind;
 	}
 
 	@Override
@@ -58,16 +60,22 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 			var snapshot = entityData.get(VISUAL_CELLS);
 			var positions = snapshot.getLongArray("Positions");
 			var counts = snapshot.getByteArray("Counts");
-			var updated = new HashMap<BlockPos, Integer>();
+			var offsets = snapshot.getIntArray("FloorOffsets");
+			var updated = new HashMap<BlockPos, VisualCell>();
 			for (int i = 0; i < positions.length; i++)
-				updated.put(BlockPos.of(positions[i]), counts[i] & 0xFF);
+			{
+				float floorOffset = offsets.length == 0 ? 0F : Float.intBitsToFloat(offsets[i]);
+				updated.put(BlockPos.of(positions[i]), new VisualCell(counts[i] & 0xFF, floorOffset));
+			}
 			visualCells = Map.copyOf(updated);
 		}
 	}
 
-	public Map<BlockPos, Integer> visualCells() { return visualCells; }
+	public Map<BlockPos, VisualCell> visualCells() { return visualCells; }
 	public int cloudAge() { return age; }
-	public boolean isNerveGas() { return nerve; }
+	public int maxAge() { return isBacta() ? GalaxiesConfig.serverValue(GalaxiesConfig.BACTA_FOG_TICKS) : MAX_AGE; }
+	public boolean isNerveGas() { return kind == Kind.NERVE; }
+	public boolean isBacta() { return kind == Kind.BACTA; }
 
 	@Override public void writeSpawnData(RegistryFriendlyByteBuf buffer) { buffer.writeVarInt(age); }
 	@Override public void readSpawnData(RegistryFriendlyByteBuf buffer) { age = buffer.readVarInt(); }
@@ -80,9 +88,26 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 		if (!(level() instanceof ServerLevel server))
 			return;
 
-		if (age > MAX_AGE)
+		if (age > maxAge())
 		{
 			discard();
+			return;
+		}
+		if (isBacta())
+		{
+			// Rebuild the footprint from the saved origin on load, then sample changes to the terrain each second.
+			if (visualCells.isEmpty() || age % 20 == 1)
+			{
+				visualCells = BactaFog.spread(server, position());
+				if (visualCells.isEmpty())
+				{
+					discard();
+					return;
+				}
+				syncBactaCells();
+			}
+			if (age % 20 == 1)
+				BactaFog.heal(server, position(), visualCells);
 			return;
 		}
 		if (age == 1 && cells.isEmpty())
@@ -91,11 +116,11 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 			var state = server.getBlockState(origin);
 			if (!state.is(Demolitions.GAS_PASS_THROUGH) && state.isSolid())
 				origin = blockPosition();
-			cells.put(origin, nerve ? 80F : 240F);
+			cells.put(origin, isNerveGas() ? 80F : 240F);
 		}
 		if (age > 1)
 			diffuse(server);
-		if (nerve)
+		if (isNerveGas())
 			applyExposure(server);
 		if (age == 1 || age % 6 == 0)
 			syncVisualCells();
@@ -104,7 +129,7 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 	private void diffuse(ServerLevel level)
 	{
 		int totalPermeability = 0;
-		float diffusion = nerve ? 0.7F : 0.9F;
+		float diffusion = isNerveGas() ? 0.7F : 0.9F;
 		for (var cell : cells.entrySet())
 		{
 			var pos = cell.getKey();
@@ -161,10 +186,33 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 			positions[index] = cell.getKey().asLong();
 			counts[index++] = (byte) count;
 		}
-		var snapshot = new CompoundTag();
-		snapshot.putLongArray("Positions", java.util.Arrays.copyOf(positions, index));
-		snapshot.putByteArray("Counts", java.util.Arrays.copyOf(counts, index));
+		var snapshot = snapshot(Arrays.copyOf(positions, index), Arrays.copyOf(counts, index));
 		entityData.set(VISUAL_CELLS, snapshot);
+	}
+
+	private void syncBactaCells()
+	{
+		var positions = new long[visualCells.size()];
+		var counts = new byte[positions.length];
+		var offsets = new int[positions.length];
+		int index = 0;
+		for (var entry : visualCells.entrySet())
+		{
+			positions[index] = entry.getKey().asLong();
+			counts[index] = (byte) entry.getValue().particles();
+			offsets[index++] = Float.floatToRawIntBits(entry.getValue().floorOffset());
+		}
+		var snapshot = snapshot(positions, counts);
+		snapshot.putIntArray("FloorOffsets", offsets);
+		entityData.set(VISUAL_CELLS, snapshot);
+	}
+
+	private static CompoundTag snapshot(long[] positions, byte[] counts)
+	{
+		var tag = new CompoundTag();
+		tag.putLongArray("Positions", positions);
+		tag.putByteArray("Counts", counts);
+		return tag;
 	}
 
 	private void applyExposure(ServerLevel level)
@@ -228,4 +276,8 @@ public final class SmokeCloud extends Entity implements IEntityWithComplexSpawn
 			cells.put(BlockPos.of(cell.getLong("Pos")), cell.getFloat("Amount"));
 		}
 	}
+
+	enum Kind { SMOKE, NERVE, BACTA }
+
+	public record VisualCell(int particles, float floorOffset) {}
 }

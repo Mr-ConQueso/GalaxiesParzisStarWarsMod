@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -193,19 +194,22 @@ public class ChargeClusterBlock extends WaterloggableBlock
 	{
 		super.onBlockExploded(state, level, pos, explosion);
 		if (level instanceof ServerLevel server)
+			detonate(state, server, pos, explosion.getIndirectSourceEntity());
+	}
+
+	public void detonate(BlockState state, ServerLevel level, BlockPos pos, LivingEntity owner)
+	{
+		int count = state.getValue(sizeProperty());
+		float power = switch (variant)
 		{
-			int count = state.getValue(sizeProperty());
-			float power = switch (variant)
-			{
-				case THERMAL -> count + 4;
-				case FRAGMENTATION, IMPACT, INFERNO -> count / 2 + 2;
-				case CRYOBAN -> count + 3;
-				default -> count;
-			};
-			var charge = GadgetCharge.create(variant, server, Vec3.atBottomCenterOf(pos), explosion.getIndirectSourceEntity());
-			charge.arm(0);
-			charge.setPower(power);
-			server.addFreshEntity(charge);
-		}
+			case THERMAL -> count + 4;
+			case FRAGMENTATION, IMPACT, INFERNO -> count / 2 + 2;
+			case CRYOBAN -> count + 3;
+			default -> count;
+		};
+		var charge = GadgetCharge.create(variant, level, Vec3.atBottomCenterOf(pos), owner);
+		charge.arm(0);
+		charge.setPower(power);
+		level.addFreshEntity(charge);
 	}
 }

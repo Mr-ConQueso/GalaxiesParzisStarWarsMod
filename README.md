@@ -8,6 +8,10 @@ Use a fresh world with Minecraft 1.21.1 and Java 21. Put the PSWG JAR and Curios
 
 Equip jetpacks and backpacks in the Back slot in the Curios inventory. By default, G opens Curios and B toggles blaster patrol posture.
 
+Find Electrobinoculars in PSWG Items. Hold Use to look through them and scroll to adjust the magnification from 2× to 10×. Find the Sonic Imploder in PSWG Gear. Use throws it with a live fuse, and Attack lets you prime it before throwing. The blast leaves blocks intact and briefly muffles audio for players within 24 blocks.
+
+Find the Bacta Bomb in PSWG Gear. Use throws it with a 2.5-second fuse. For 10 seconds, its cyan ground fog restores one heart per second to players and mobs inside it.
+
 Find the 15 archived blasters in the PSWG Blasters tab. J reloads them in survival, and pressing the trigger with an empty magazine also starts a reload. Ammo types and reload times are listed in the [blaster profiles](ASSET_COLLECTION.md#blasters).
 
 ## Development

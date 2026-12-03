@@ -1,5 +1,6 @@
 package dev.pswg.plate;
 
+import dev.pswg.GalaxiesConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -41,7 +42,7 @@ public final class PlateBlockEntity extends BlockEntity
 	{
 		var next = new ArrayList<>(servings);
 		next.add(stack.copyWithCount(1));
-		if (PlateMeal.layout(next).occupancy() > PlateMeal.CAPACITY)
+		if (PlateMeal.layout(next).occupancy() > GalaxiesConfig.PLATE_CAPACITY.getAsInt())
 			return false;
 		servings = List.copyOf(next);
 		setChanged();

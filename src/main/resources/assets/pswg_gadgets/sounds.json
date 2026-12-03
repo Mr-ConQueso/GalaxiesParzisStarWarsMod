@@ -53,6 +53,12 @@
       "pswg_gadgets:c25_explosion_4"
     ]
   },
+  "sonic_imploder.explode": {
+    "subtitle": "subtitle.pswg_gadgets.sonic_imploder.explode",
+    "sounds": [
+      "pswg_gadgets:c25_explosion_4"
+    ]
+  },
   "fragmentationgrenade.beep": {
     "subtitle": "subtitle.pswg_gadgets.fragmentationgrenade.beep",
     "sounds": [

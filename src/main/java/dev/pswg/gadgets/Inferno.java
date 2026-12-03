@@ -1,5 +1,6 @@
 package dev.pswg.gadgets;
 
+import dev.pswg.GalaxiesConfig;
 import dev.pswg.particle.GalaxiesParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +24,7 @@ final class Inferno
 	Inferno(float power)
 	{
 		// Previously saved Inferno charges used zero for the stock power.
-		innerRadius = power > 0 && Float.isFinite(power) ? power : Demolitions.Variant.INFERNO.power;
+		innerRadius = power > 0 && Float.isFinite(power) ? power : Demolitions.Variant.INFERNO.basePower();
 		outerRadius = innerRadius * 2;
 	}
 
@@ -105,6 +106,8 @@ final class Inferno
 
 	private static void burn(ServerLevel level, BlockPos pos, boolean inner)
 	{
+		if (!GalaxiesConfig.ALLOW_DESTRUCTION.isTrue())
+			return;
 		var state = level.getBlockState(pos);
 		if (state.is(Demolitions.INFERNO_CHAR))
 			level.setBlockAndUpdate(pos, Demolitions.CHARRED.get().defaultBlockState());
