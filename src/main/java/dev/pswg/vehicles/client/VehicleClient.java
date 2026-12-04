@@ -11,18 +11,19 @@ import dev.pswg.vehicles.VehicleNetwork;
 import dev.pswg.vehicles.Vehicles;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,8 +34,12 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.List;
@@ -50,6 +55,10 @@ public final class VehicleClient
 			.map(livery -> RenderType.entityTranslucent(texture(Vehicles.Kind.A_WING, livery))).toList();
 	private static float yaw;
 	private static float pitch;
+	private static Ship steeredXWing;
+	private static Quaternionf xWingRotation;
+	private static boolean rotationChanged;
+	private static final XWingChaseCamera X_WING_CAMERA = new XWingChaseCamera();
 	private static Ship cameraShip;
 	private static boolean cameraFront;
 	private static Vec3 previousChaseOffset = Vec3.ZERO;
@@ -97,11 +106,67 @@ public final class VehicleClient
 	public static boolean collectMouse(double horizontal, double vertical)
 	{
 		var player = Minecraft.getInstance().player;
-		if (player == null || !(player.getVehicle() instanceof Ship ship) || !ship.kind().flying() || ship.pilot() != player)
+		if (player == null || !(player.getVehicle() instanceof Ship ship) || !ship.kind().flying()
+				|| ship.kind() == Vehicles.Kind.X_WING || ship.pilot() != player)
 			return false;
 		yaw += (float) (-horizontal * 0.1);
 		pitch += (float) (-vertical * 0.1);
 		return true;
+	}
+
+	public static boolean steerXWing(LocalPlayer player, double horizontal, double vertical)
+	{
+		var ship = mountedXWing(player);
+		if (ship == null)
+			return false;
+		if (player.hasPermissions(GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.getAsInt()))
+		{
+			if (steeredXWing != ship)
+			{
+				clearXWingSteering();
+				steeredXWing = ship;
+				xWingRotation = ship.trackedOrientation();
+			}
+			boolean roll = ROLL.isDown() != GalaxiesConfig.SHIP_ROLL_PRIORITY.isTrue();
+			var next = Ship.steer(new Quaternionf(xWingRotation), -(float) horizontal * 0.1F, -(float) vertical * 0.1F, roll);
+			if (!xWingRotation.equals(next))
+			{
+				xWingRotation = next;
+				ship.setPilotViewRotation(next);
+				rotationChanged = true;
+			}
+		}
+		return true;
+	}
+
+	private static Ship mountedXWing(Entity rider)
+	{
+		return rider != null && rider.getVehicle() instanceof Ship ship && ship.kind() == Vehicles.Kind.X_WING
+				&& ship.pilot() == rider ? ship : null;
+	}
+
+	private static void clearXWingSteering()
+	{
+		if (steeredXWing != null)
+			steeredXWing.setPilotViewRotation(null);
+		steeredXWing = null;
+		xWingRotation = null;
+		rotationChanged = false;
+	}
+
+	@SubscribeEvent
+	public static void renderHand(RenderHandEvent event)
+	{
+		if (mountedXWing(Minecraft.getInstance().getCameraEntity()) != null)
+			event.setCanceled(true);
+	}
+
+	@SubscribeEvent
+	public static void renderPilot(RenderPlayerEvent.Pre event)
+	{
+		var client = Minecraft.getInstance();
+		if (client.screen == null && event.getEntity() == client.getCameraEntity() && mountedXWing(event.getEntity()) != null)
+			event.setCanceled(true);
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
@@ -120,6 +185,14 @@ public final class VehicleClient
 	{
 		var client = Minecraft.getInstance();
 		var player = client.player;
+		if (steeredXWing != null && (mountedXWing(player) != steeredXWing
+				|| !player.hasPermissions(GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.getAsInt())))
+			clearXWingSteering();
+		if (rotationChanged)
+		{
+			PacketDistributor.sendToServer(new VehicleNetwork.Rotation(steeredXWing.getId(), xWingRotation));
+			rotationChanged = false;
+		}
 		if (player != null && player.getVehicle() instanceof Ship ship && ship.pilot() == player)
 		{
 			int bits = 0;
@@ -136,6 +209,7 @@ public final class VehicleClient
 			PacketDistributor.sendToServer(new VehicleNetwork.Control(ship.getId(), bits, yaw, pitch));
 		}
 		yaw = pitch = 0;
+		X_WING_CAMERA.tick(mountedXWing(client.getCameraEntity()), client.options.getCameraType());
 		tickChaseCamera(client);
 		ENGINES.values().removeIf(EngineSound::isStopped);
 		if (client.level != null && player != null)
@@ -153,7 +227,8 @@ public final class VehicleClient
 	{
 		var perspective = client.options.getCameraType();
 		if (perspective.isFirstPerson() || client.getCameraEntity() == null
-				|| !(client.getCameraEntity().getVehicle() instanceof Ship ship) || !ship.kind().flying())
+				|| !(client.getCameraEntity().getVehicle() instanceof Ship ship) || !ship.kind().flying()
+				|| ship.kind() == Vehicles.Kind.X_WING)
 		{
 			cameraShip = null;
 			return;
@@ -177,6 +252,11 @@ public final class VehicleClient
 				: chaseTarget(ship, front, partial);
 	}
 
+	public static Vec3 xWingCameraPosition(Ship ship, float partial)
+	{
+		return X_WING_CAMERA.position(ship, partial);
+	}
+
 	private static Vec3 chaseTarget(Ship ship, boolean front, float partial)
 	{
 		float distance = (float) (9 * GalaxiesConfig.SHIP_CAMERA_BASE_DISTANCE.getAsDouble()
@@ -187,8 +267,8 @@ public final class VehicleClient
 	public static View view(Ship ship, float partial)
 	{
 		var rotation = ship.orientation(partial);
-		var forward = rotation.transform(new org.joml.Vector3f(0, 0, -1));
-		var up = rotation.transform(new org.joml.Vector3f(0, 1, 0));
+		var forward = rotation.transform(new Vector3f(0, 0, -1));
+		var up = rotation.transform(new Vector3f(0, 1, 0));
 		float yaw = (float) Math.toDegrees(Math.atan2(-forward.x, forward.z));
 		float pitch = (float) -Math.toDegrees(Math.asin(Mth.clamp(forward.y, -1, 1)));
 		var levelUp = Vec3.directionFromRotation(pitch - 90, yaw);
@@ -219,6 +299,9 @@ public final class VehicleClient
 		@Override
 		public boolean shouldRender(Ship ship, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z)
 		{
+			var client = Minecraft.getInstance();
+			if (kind == Vehicles.Kind.X_WING && client.options.getCameraType().isFirstPerson() && mountedXWing(client.getCameraEntity()) == ship)
+				return false;
 			return ship.shouldRender(x, y, z) && frustum.isVisible(ship.getBoundingBox().inflate(kind.flying() ? 6 : 2));
 		}
 

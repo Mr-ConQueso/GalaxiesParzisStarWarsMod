@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "pswg:desh_wire"
+    },
+    {
+      "item": "pswg:display_panel"
+    },
+    {
+      "item": "pswg:durasteel_ingot"
+    }
+  ],
+  "result": {
+    "id": "pswg:commtech_reader",
+    "count": 1
+  }
+}

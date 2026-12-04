@@ -59,6 +59,8 @@ public final class Ship extends Entity
 	private final ResourceLocation model;
 	private Quaternionf previousRotation = new Quaternionf();
 	private Quaternionf viewRotation = new Quaternionf();
+	private Quaternionf pilotViewRotation;
+	private Quaternionf pendingRotation;
 	private int previousWings;
 	private int previousCockpit;
 	private int previousGear;
@@ -150,6 +152,8 @@ public final class Ship extends Entity
 		{
 			controls = 0;
 			lastInput = -100;
+			pendingRotation = null;
+			pilotViewRotation = null;
 		}
 		super.removePassenger(passenger);
 	}
@@ -208,7 +212,17 @@ public final class Ship extends Entity
 
 	public Quaternionf orientation(float partial)
 	{
-		return level().isClientSide ? new Quaternionf(previousRotation).slerp(viewRotation, partial) : new Quaternionf(entityData.get(ROTATION));
+		return level().isClientSide ? new Quaternionf(previousRotation).slerp(viewRotation, partial) : trackedOrientation();
+	}
+
+	public Quaternionf trackedOrientation()
+	{
+		return new Quaternionf(entityData.get(ROTATION));
+	}
+
+	public void setPilotViewRotation(Quaternionf rotation)
+	{
+		pilotViewRotation = rotation;
 	}
 
 	public Vec3 rotated(Vec3 offset)
@@ -260,7 +274,8 @@ public final class Ship extends Entity
 	{
 		super.tick();
 		previousRotation = new Quaternionf(viewRotation);
-		viewRotation.slerp(entityData.get(ROTATION), tickCount < 2 ? 1F : 0.65F);
+		var targetRotation = pilotViewRotation == null ? entityData.get(ROTATION) : pilotViewRotation;
+		viewRotation.slerp(targetRotation, kind == Vehicles.Kind.X_WING || tickCount < 2 ? 1F : 0.65F);
 		if (level() instanceof ServerLevel server)
 		{
 			previousWings = entityData.get(WINGS);
@@ -290,6 +305,12 @@ public final class Ship extends Entity
 
 	private void tickServer(ServerLevel level)
 	{
+		if (pendingRotation != null)
+		{
+			if (pilot() instanceof Player player && player.hasPermissions(GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.getAsInt()))
+				setOrientation(pendingRotation);
+			pendingRotation = null;
+		}
 		int input = pilot() instanceof Player && level.getGameTime() - lastInput < 10 ? controls : 0;
 		float throttle = throttle();
 		if (pilot() == null)
@@ -473,20 +494,34 @@ public final class Ship extends Entity
 			return;
 		lastInput = time;
 		controls = bits & VehicleNetwork.MASK;
-		if (kind.flying() && (yaw != 0 || pitch != 0))
+		if (kind.flying() && kind != Vehicles.Kind.X_WING && (yaw != 0 || pitch != 0))
 		{
-			var rotation = new Quaternionf(entityData.get(ROTATION));
-			float radians = Mth.clamp(yaw, -24, 24) * Mth.DEG_TO_RAD;
-			if ((controls & VehicleNetwork.ROLL) != 0)
-				rotation.rotateZ(radians);
-			else
-			{
-				rotation.rotateY(radians);
-				stabilizeRoll(rotation);
-			}
-			rotation.rotateX(Mth.clamp(pitch, -24, 24) * Mth.DEG_TO_RAD);
-			setOrientation(rotation);
+			setOrientation(steer(trackedOrientation(), Mth.clamp(yaw, -24, 24), Mth.clamp(pitch, -24, 24),
+					(controls & VehicleNetwork.ROLL) != 0));
 		}
+	}
+
+	void inputRotation(Player sender, Quaternionf rotation)
+	{
+		if (kind != Vehicles.Kind.X_WING || pilot() != sender || !(level() instanceof ServerLevel)
+				|| !sender.hasPermissions(GalaxiesConfig.VEHICLE_PERMISSION_LEVEL.getAsInt()))
+			return;
+		float lengthSquared = rotation.lengthSquared();
+		if (rotation.isFinite() && Math.abs(lengthSquared - 1) < 0.01F)
+			pendingRotation = new Quaternionf(rotation);
+	}
+
+	public static Quaternionf steer(Quaternionf rotation, float horizontalDegrees, float pitchDegrees, boolean roll)
+	{
+		float radians = horizontalDegrees * Mth.DEG_TO_RAD;
+		if (roll)
+			rotation.rotateZ(radians);
+		else
+		{
+			rotation.rotateY(radians);
+			stabilizeRoll(rotation);
+		}
+		return rotation.rotateX(pitchDegrees * Mth.DEG_TO_RAD).normalize();
 	}
 
 	private static void stabilizeRoll(Quaternionf rotation)

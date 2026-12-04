@@ -130,7 +130,6 @@ public final class DecorativeContent
 		MOS_EISLEY_BARREL = add("mos_eisley_barrel", () -> new Storage(Block.box(3.24, 0, 3.24, 12.76, 16, 12.76)));
 
 		for (String id : List.of(
-				"c1_personal_commlink", "commtech_reader", "tracking_fob",
 				"mm9_rocket", "z6_av_rocket"))
 			ITEMS.registerSimpleItem(id);
 	}

@@ -80,6 +80,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
 
@@ -488,6 +490,58 @@ public final class LegacyGameTests
 			rider.stopRiding();
 			test.assertTrue(ship.getPassengers().isEmpty(), "Dismount clears all seats");
 		}
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void xWingSteeringUsesTheShipsLocalAxes(GameTestHelper test)
+	{
+		var forward = new Vector3f(0, 0, -1);
+		var banked = Ship.steer(new Quaternionf(), 60, 0, true);
+		test.assertTrue(banked.transform(new Vector3f(forward)).equals(forward, 0.0001F), "Rolling holds the nose on course");
+		var up = banked.transform(new Vector3f(0, 1, 0));
+		test.assertTrue(up.x < -0.8F, "The roll banks the ship right around the forward axis");
+		var stabilized = Ship.steer(new Quaternionf(banked), 0, 0, false);
+		test.assertTrue(stabilized.transform(new Vector3f(0, 1, 0)).y > up.y, "Yaw mode levels the bank without a mouse delta");
+		var pitched = Ship.steer(new Quaternionf(banked), 0, 105, true).transform(new Vector3f(forward));
+		test.assertTrue(pitched.dot(up) > 0.9F && pitched.z > 0, "Pitch follows the banked up axis past vertical");
+		var yawed = Ship.steer(new Quaternionf(), 45, 0, false).transform(new Vector3f(forward));
+		test.assertTrue(yawed.x < -0.7F && yawed.z < -0.7F, "Yaw turns the nose about the local up axis");
+		test.succeed();
+	}
+
+	@GameTest(template = "port_test_empty")
+	public static void xWingPilotRotationDrivesServerFlight(GameTestHelper test)
+	{
+		var level = test.getLevel();
+		var ship = Vehicles.type(Vehicles.Kind.X_WING).create(level);
+		ship.setPos(Vec3.atCenterOf(test.absolutePos(new BlockPos(2, 12, 2))));
+		var pilot = serverPlayer(test);
+		new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), pilot,
+				CommonListenerCookie.createInitial(pilot.getGameProfile(), false));
+		test.assertTrue(pilot.startRiding(ship), "The pilot boards the X-wing");
+		var banked = Ship.steer(new Quaternionf(), 50, 20, true);
+		VehicleNetwork.handle(serverPlayer(test), new VehicleNetwork.Rotation(ship.getId(), banked));
+		VehicleNetwork.handle(pilot, new VehicleNetwork.Rotation(ship.getId() + 1, banked));
+		VehicleNetwork.handle(pilot, new VehicleNetwork.Rotation(ship.getId(), new Quaternionf(Float.NaN, 0, 0, 1)));
+		VehicleNetwork.handle(pilot, new VehicleNetwork.Rotation(ship.getId(), new Quaternionf(0, 0, 0, 0)));
+		ship.tick();
+		test.assertTrue(ship.orientation(1).equals(new Quaternionf(), 0.0001F), "Invalid rotations and unauthorized pilots are ignored");
+
+		VehicleNetwork.handle(pilot, new VehicleNetwork.Control(ship.getId(), VehicleNetwork.FORWARD, 0, 0));
+		VehicleNetwork.handle(pilot, new VehicleNetwork.Rotation(ship.getId(), new Quaternionf().rotationY(0.5F)));
+		VehicleNetwork.handle(pilot, new VehicleNetwork.Rotation(ship.getId(), banked));
+		ship.tick();
+		test.assertTrue(ship.orientation(1).equals(banked, 0.0001F), "The latest valid orientation is used for the movement tick");
+		test.assertValueEqual(ship.throttle(), 0.3F, "Throttle increases by the source increment");
+		var expected = new Vec3(banked.transform(new Vector3f(0, 0, -1))).scale(0.3);
+		test.assertTrue(ship.getDeltaMovement().distanceToSqr(expected) < 0.0001, "The server moves the ship down its banked, pitched heading");
+
+		VehicleNetwork.handle(pilot, new VehicleNetwork.Rotation(ship.getId(), new Quaternionf()));
+		pilot.stopRiding();
+		ship.tick();
+		test.assertTrue(ship.orientation(1).equals(banked, 0.0001F), "Dismount discards the queued rotation");
+		test.assertValueEqual(ship.throttle(), 0F, "Unpiloted throttle below one half cuts out");
 		test.succeed();
 	}
 

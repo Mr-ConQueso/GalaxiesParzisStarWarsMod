@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "pswg:desh_wire"
+    },
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "pswg:durasteel_ingot"
+    }
+  ],
+  "result": {
+    "id": "pswg:tracking_fob",
+    "count": 1
+  }
+}

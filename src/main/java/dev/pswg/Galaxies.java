@@ -20,6 +20,7 @@ import dev.pswg.datagen.G3dData;
 import dev.pswg.datagen.TerrainData;
 import dev.pswg.gadgets.Demolitions;
 import dev.pswg.gadgets.Workstations;
+import dev.pswg.gadgets.signals.SignalGadgets;
 import dev.pswg.model.g3d.G3dResources;
 import dev.pswg.plate.Plates;
 import dev.pswg.rendering.p3d.P3dResources;
@@ -69,6 +70,7 @@ public final class Galaxies
 		LegacyUtilities.register(modBus);
 		Demolitions.register(modBus);
 		Workstations.register(modBus);
+		SignalGadgets.register(modBus);
 		DerelictContainer.register(modBus);
 		Crates.register(modBus);
 		DrinkItems.register(modBus);
