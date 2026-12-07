@@ -128,6 +128,11 @@ public final class GalaxiesConfig
 		container.registerConfig(ModConfig.Type.SERVER, SERVER_SPEC);
 	}
 
+	public static <T> T clientValue(ModConfigSpec.ConfigValue<T> value)
+	{
+		return CLIENT_SPEC.isLoaded() ? value.get() : value.getDefault();
+	}
+
 	public static <T> T serverValue(ModConfigSpec.ConfigValue<T> value)
 	{
 		// Entity and item previews can use the default before joining a world.

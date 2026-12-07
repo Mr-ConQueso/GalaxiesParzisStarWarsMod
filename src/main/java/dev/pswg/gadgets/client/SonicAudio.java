@@ -19,26 +19,29 @@ public final class SonicAudio
 		if (blastLevel != level)
 			dampening = 0;
 		blastLevel = level;
-		ticksRemaining = GalaxiesConfig.SONIC_MUFFLE_TICKS.getAsInt();
+		ticksRemaining = GalaxiesConfig.clientValue(GalaxiesConfig.SONIC_MUFFLE_TICKS);
 	}
 
 	public static boolean tick()
 	{
 		float previous = dampening;
-		float fade = 1F / GalaxiesConfig.SONIC_MUFFLE_FADE_TICKS.getAsInt();
 		if (blastLevel == null || blastLevel != Minecraft.getInstance().level)
 		{
 			blastLevel = null;
 			ticksRemaining = 0;
 			dampening = 0;
 		}
-		else if (ticksRemaining > 0)
+		else
 		{
-			ticksRemaining--;
-			dampening = Math.min(dampening + fade, 1F);
+			float fade = 1F / GalaxiesConfig.clientValue(GalaxiesConfig.SONIC_MUFFLE_FADE_TICKS);
+			if (ticksRemaining > 0)
+			{
+				ticksRemaining--;
+				dampening = Math.min(dampening + fade, 1F);
+			}
+			else if (dampening > 0)
+				dampening = Math.max(dampening - fade, 0F);
 		}
-		else if (dampening > 0)
-			dampening = Math.max(dampening - fade, 0F);
 
 		if (ticksRemaining == 0 && dampening == 0)
 			blastLevel = null;
@@ -50,7 +53,7 @@ public final class SonicAudio
 		if (dampening == 0 || Demolitions.SONIC_BLAST_ID.equals(sound.getLocation()))
 			return 1F;
 		// Keep channels alive so loops and music recover at the original volume.
-		return Mth.lerp(dampening, 1F, GalaxiesConfig.SONIC_MUFFLE_VOLUME.get().floatValue());
+		return Mth.lerp(dampening, 1F, GalaxiesConfig.clientValue(GalaxiesConfig.SONIC_MUFFLE_VOLUME).floatValue());
 	}
 
 	private SonicAudio() {}
